@@ -17,4 +17,6 @@ export const GALLERY_IMAGES: string[] = [
   "/gallery/15.webp",
   "/gallery/16.png",
   "/gallery/17.png",
+  "/gallery/18.png",
+  "/gallery/19.png",
 ];
