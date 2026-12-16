@@ -3,20 +3,25 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  clamp,
-  DEFAULT_TIME,
-  mapPointerYToTime,
+  COLUMN_YAW,
+  DEFAULT_COLUMN,
+  DEFAULT_ROW,
+  GRID_COLUMNS,
+  GRID_ROWS,
+  mapPointerToGaze,
+  pickIndex,
+  ROW_PITCH,
   SMOOTHING,
-  TOTAL_DURATION,
 } from "@/lib/cursor-portrait";
 
-const VIDEO_SRC = "/media/cursor-portrait/poyraz-bottom-right.mp4";
+const SPRITE_SRC = "/media/cursor-portrait/poyraz-gaze-sprite.webp";
 const POSTER_SRC = "/media/cursor-portrait/poyraz-bottom-right-poster.webp";
 const NIGHT_SRC = "/media/cursor-portrait/gece.webp";
 
-const SEEK_INTERVAL_MS = 1000 / 60;
-const MIN_TIME_DELTA = 0.002;
-const MIN_SEEK_DELTA = 1 / 120;
+/** Where the face sits inside the square portrait (fractions of its box). */
+const FACE_ANCHOR_X = 0.5;
+const FACE_ANCHOR_Y = 0.35;
+const SETTLE_EPSILON = 0.002;
 
 type DisplayMode =
   | "pending"
@@ -35,17 +40,18 @@ function subscribeToMediaQuery(query: MediaQueryList, listener: () => void) {
   return () => query.removeListener(listener);
 }
 
+function framePosition(column: number, row: number) {
+  const x = (column / (GRID_COLUMNS - 1)) * 100;
+  const y = (row / (GRID_ROWS - 1)) * 100;
+  return `${x}% ${y}%`;
+}
+
 export function PoyrazBottomRightFollower() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const pointerYRef = useRef<number | null>(null);
-  const targetTimeRef = useRef(DEFAULT_TIME);
-  const currentTimeRef = useRef(DEFAULT_TIME);
-  const rafIdRef = useRef<number | null>(null);
-  const lastSeekTimestampRef = useRef(0);
-  const metadataReadyRef = useRef(false);
-  const primedRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const spriteRef = useRef<HTMLDivElement>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>("pending");
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [spriteReady, setSpriteReady] = useState(false);
+  const [spriteFailed, setSpriteFailed] = useState(false);
 
   useEffect(() => {
     const finePointerQuery = window.matchMedia("(pointer: fine)");
@@ -90,143 +96,122 @@ export function PoyrazBottomRightFollower() {
     };
   }, []);
 
+  // Preload the sprite sheet so the first frame swap never flashes.
   useEffect(() => {
-    if (displayMode !== "interactive" || videoFailed) return;
+    if (displayMode !== "interactive" || spriteReady || spriteFailed) return;
 
-    const video = videoRef.current;
-    if (!video) return;
+    const image = new window.Image();
+    image.decoding = "async";
+    image.onload = () => setSpriteReady(true);
+    image.onerror = () => setSpriteFailed(true);
+    image.src = SPRITE_SRC;
 
-    let disposed = false;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [displayMode, spriteReady, spriteFailed]);
 
-    const stopAnimationLoop = () => {
-      if (rafIdRef.current === null) return;
-      window.cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = null;
+  useEffect(() => {
+    if (displayMode !== "interactive" || !spriteReady) return;
+
+    const container = containerRef.current;
+    const sprite = spriteRef.current;
+    if (!container || !sprite) return;
+
+    const target: { yaw: number; pitch: number } = {
+      yaw: COLUMN_YAW[DEFAULT_COLUMN],
+      pitch: ROW_PITCH[DEFAULT_ROW],
+    };
+    const current = { ...target };
+    let column = DEFAULT_COLUMN;
+    let row = DEFAULT_ROW;
+    let rafId: number | null = null;
+    let faceX = 0;
+    let faceY = 0;
+    let lastPointer: { x: number; y: number } | null = null;
+
+    const measureFace = () => {
+      const rect = container.getBoundingClientRect();
+      faceX = rect.left + rect.width * FACE_ANCHOR_X;
+      faceY = rect.top + rect.height * FACE_ANCHOR_Y;
     };
 
-    const seekVideo = (timestamp: number) => {
-      if (
-        !metadataReadyRef.current ||
-        video.seeking ||
-        timestamp - lastSeekTimestampRef.current < SEEK_INTERVAL_MS
-      ) {
-        return;
-      }
+    const applyFrame = () => {
+      const nextColumn = pickIndex(current.yaw, COLUMN_YAW, column);
+      const nextRow = pickIndex(current.pitch, ROW_PITCH, row);
+      if (nextColumn === column && nextRow === row) return;
 
-      const duration = Number.isFinite(video.duration)
-        ? Math.min(video.duration, TOTAL_DURATION)
-        : TOTAL_DURATION;
-      const nextTime = clamp(currentTimeRef.current, 0, duration);
-
-      if (Math.abs(video.currentTime - nextTime) < MIN_SEEK_DELTA) return;
-
-      try {
-        video.currentTime = nextTime;
-        lastSeekTimestampRef.current = timestamp;
-      } catch {
-        // The poster remains visible until the browser exposes seekable metadata.
-      }
+      column = nextColumn;
+      row = nextRow;
+      sprite.style.backgroundPosition = framePosition(column, row);
     };
 
-    const runAnimationFrame = (timestamp: number) => {
-      rafIdRef.current = null;
-      if (disposed || document.hidden) return;
+    const tick = () => {
+      rafId = null;
+      if (document.hidden) return;
 
-      const difference = targetTimeRef.current - currentTimeRef.current;
-      const settled = Math.abs(difference) <= MIN_TIME_DELTA;
-      currentTimeRef.current = settled
-        ? targetTimeRef.current
-        : currentTimeRef.current + difference * SMOOTHING;
+      const dYaw = target.yaw - current.yaw;
+      const dPitch = target.pitch - current.pitch;
+      const settled =
+        Math.abs(dYaw) < SETTLE_EPSILON && Math.abs(dPitch) < SETTLE_EPSILON;
 
-      seekVideo(timestamp);
+      current.yaw = settled ? target.yaw : current.yaw + dYaw * SMOOTHING;
+      current.pitch = settled ? target.pitch : current.pitch + dPitch * SMOOTHING;
+      applyFrame();
 
-      const videoNeedsSeek =
-        metadataReadyRef.current &&
-        (video.seeking ||
-          Math.abs(video.currentTime - targetTimeRef.current) >= MIN_SEEK_DELTA);
-
-      if (!settled || videoNeedsSeek) {
-        rafIdRef.current = window.requestAnimationFrame(runAnimationFrame);
-      }
+      if (!settled) rafId = window.requestAnimationFrame(tick);
     };
 
-    const startAnimationLoop = () => {
-      if (
-        disposed ||
-        document.hidden ||
-        !metadataReadyRef.current ||
-        rafIdRef.current !== null
-      ) {
-        return;
-      }
+    const startLoop = () => {
+      if (rafId !== null || document.hidden) return;
+      rafId = window.requestAnimationFrame(tick);
+    };
 
-      rafIdRef.current = window.requestAnimationFrame(runAnimationFrame);
+    const aimAt = (x: number, y: number) => {
+      const gaze = mapPointerToGaze(
+        x,
+        y,
+        faceX,
+        faceY,
+        window.innerWidth,
+        window.innerHeight,
+      );
+      target.yaw = gaze.yaw;
+      target.pitch = gaze.pitch;
+      startLoop();
     };
 
     const returnToDefault = () => {
-      pointerYRef.current = null;
-      targetTimeRef.current = DEFAULT_TIME;
-      startAnimationLoop();
-    };
-
-    const primeVideo = () => {
-      if (primedRef.current || !metadataReadyRef.current) return;
-      primedRef.current = true;
-
-      const resumeTime = currentTimeRef.current;
-      video.muted = true;
-      void video
-        .play()
-        .then(() => {
-          if (disposed) return;
-          video.pause();
-          video.currentTime = resumeTime;
-        })
-        .catch(() => {
-          video.pause();
-        });
+      lastPointer = null;
+      target.yaw = COLUMN_YAW[DEFAULT_COLUMN];
+      target.pitch = ROW_PITCH[DEFAULT_ROW];
+      startLoop();
     };
 
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-
-      pointerYRef.current = event.clientY;
-      targetTimeRef.current = mapPointerYToTime(event.clientY, window.innerHeight);
-      primeVideo();
-      startAnimationLoop();
+      lastPointer = { x: event.clientX, y: event.clientY };
+      aimAt(event.clientX, event.clientY);
     };
 
     const handleResize = () => {
-      if (pointerYRef.current === null) return;
-      targetTimeRef.current = mapPointerYToTime(
-        pointerYRef.current,
-        window.innerHeight,
-      );
-      startAnimationLoop();
+      measureFace();
+      if (lastPointer) aimAt(lastPointer.x, lastPointer.y);
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        stopAnimationLoop();
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        rafId = null;
         return;
       }
-
-      startAnimationLoop();
+      startLoop();
     };
 
-    const handleLoadedMetadata = () => {
-      video.pause();
-      metadataReadyRef.current = true;
-      targetTimeRef.current = DEFAULT_TIME;
-      currentTimeRef.current = DEFAULT_TIME;
-      video.currentTime = clamp(DEFAULT_TIME, 0, video.duration);
-    };
+    measureFace();
+    sprite.style.backgroundPosition = framePosition(column, row);
 
-    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-      handleLoadedMetadata();
-    }
-
-    video.addEventListener("loadedmetadata", handleLoadedMetadata);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", returnToDefault);
     window.addEventListener("blur", returnToDefault);
@@ -234,26 +219,17 @@ export function PoyrazBottomRightFollower() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      disposed = true;
-      stopAnimationLoop();
-      video.pause();
-      metadataReadyRef.current = false;
-      primedRef.current = false;
-      pointerYRef.current = null;
-      targetTimeRef.current = DEFAULT_TIME;
-      currentTimeRef.current = DEFAULT_TIME;
-      lastSeekTimestampRef.current = 0;
-      video.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
       document.documentElement.removeEventListener("pointerleave", returnToDefault);
       window.removeEventListener("blur", returnToDefault);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [displayMode, videoFailed]);
+  }, [displayMode, spriteReady]);
 
-  const showVideo = displayMode === "interactive" && !videoFailed;
   const showNight = displayMode === "night-static";
+  const showSprite = displayMode === "interactive" && spriteReady && !spriteFailed;
 
   if (displayMode === "pending" || displayMode === "hidden-mobile") {
     return null;
@@ -261,6 +237,7 @@ export function PoyrazBottomRightFollower() {
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
       data-cursor-portrait
       data-portrait-mode={showNight ? "night" : "day"}
@@ -295,18 +272,16 @@ export function PoyrazBottomRightFollower() {
             Z
           </span>
         </>
-      ) : showVideo ? (
-        <video
-          ref={videoRef}
-          src={VIDEO_SRC}
-          muted
-          playsInline
-          preload="auto"
-          poster={POSTER_SRC}
-          draggable={false}
-          disablePictureInPicture
-          className="h-full w-full bg-white object-contain"
-          onError={() => setVideoFailed(true)}
+      ) : showSprite ? (
+        <div
+          ref={spriteRef}
+          data-gaze-sprite
+          className="h-full w-full bg-white bg-no-repeat"
+          style={{
+            backgroundImage: `url(${SPRITE_SRC})`,
+            backgroundSize: `${GRID_COLUMNS * 100}% ${GRID_ROWS * 100}%`,
+            backgroundPosition: framePosition(DEFAULT_COLUMN, DEFAULT_ROW),
+          }}
         />
       ) : (
         <Image
