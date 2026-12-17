@@ -33,6 +33,7 @@ export const TRACKED_EXTERNAL_HREFS = {
   mockupFactory: "https://mockup-factory-mu.vercel.app/",
   ohhike: "https://www.ohhike.com",
   neta: "https://www.takeneta.com",
+  commitKingdom: "https://commitkingdom.com",
   shortcutInjector: "https://github.com/poyrazavsever/shortcut-injector",
   tabAudioRelay: "https://github.com/poyrazavsever/tab-audio-relay",
   hsdFigma: "https://www.figma.com/community/file/1613511833232376739",

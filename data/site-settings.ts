@@ -19,13 +19,13 @@ export const ANNOUNCEMENT_ITEMS: AnnouncementItem[] = [
   {
     id: "main-announcement",
     text: {
-      tr: 'Yeni Projem "Neta" Yayında!',
-      en: 'My New Project "Neta" is Live!',
+      tr: 'Yeni Projem "Commit Kingdom" Yayında!',
+      en: 'My New Project "Commit Kingdom" is Live!',
     },
     actionLabel: {
       tr: "İncele ->",
       en: "Explore ->",
     },
-    actionHref: TRACKED_EXTERNAL_HREFS.neta,
+    actionHref: TRACKED_EXTERNAL_HREFS.commitKingdom,
   },
 ];
