@@ -3,25 +3,28 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  COLUMN_YAW,
-  DEFAULT_COLUMN,
-  DEFAULT_ROW,
-  GRID_COLUMNS,
-  GRID_ROWS,
-  mapPointerToGaze,
-  pickIndex,
-  ROW_PITCH,
-  SMOOTHING,
+  FOLLOW_TIME_CONSTANT_MS,
+  gridPosition,
+  mapPointerToPose,
+  NEUTRAL_POSE,
+  type HeadPose,
 } from "@/lib/cursor-portrait";
+import {
+  GAZE_FRAME_SIZE,
+  GAZE_PATCH,
+  GAZE_PITCHES,
+  GAZE_YAWS,
+} from "@/lib/cursor-portrait-meta";
 
-const SPRITE_SRC = "/media/cursor-portrait/poyraz-gaze-sprite.webp";
+const BASE_SRC = "/media/cursor-portrait/gaze/base.webp";
+const PATCHES_SRC = "/media/cursor-portrait/gaze/patches.webp";
 const POSTER_SRC = "/media/cursor-portrait/poyraz-bottom-right-poster.webp";
 const NIGHT_SRC = "/media/cursor-portrait/gece.webp";
 
 /** Where the face sits inside the square portrait (fractions of its box). */
 const FACE_ANCHOR_X = 0.5;
-const FACE_ANCHOR_Y = 0.35;
-const SETTLE_EPSILON = 0.002;
+const FACE_ANCHOR_Y = 0.36;
+const SETTLE_EPSILON = 0.01;
 
 type DisplayMode =
   | "pending"
@@ -40,18 +43,32 @@ function subscribeToMediaQuery(query: MediaQueryList, listener: () => void) {
   return () => query.removeListener(listener);
 }
 
-function framePosition(column: number, row: number) {
-  const x = (column / (GRID_COLUMNS - 1)) * 100;
-  const y = (row / (GRID_ROWS - 1)) * 100;
-  return `${x}% ${y}%`;
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new window.Image();
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+function createLayer() {
+  const canvas = document.createElement("canvas");
+  canvas.width = GAZE_PATCH.width;
+  canvas.height = GAZE_PATCH.height;
+  return canvas.getContext("2d");
 }
 
 export function PoyrazBottomRightFollower() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const spriteRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>("pending");
-  const [spriteReady, setSpriteReady] = useState(false);
-  const [spriteFailed, setSpriteFailed] = useState(false);
+  const [assets, setAssets] = useState<{
+    base: HTMLImageElement;
+    patches: HTMLImageElement;
+  } | null>(null);
+  const [assetsFailed, setAssetsFailed] = useState(false);
 
   useEffect(() => {
     const finePointerQuery = window.matchMedia("(pointer: fine)");
@@ -96,37 +113,44 @@ export function PoyrazBottomRightFollower() {
     };
   }, []);
 
-  // Preload the sprite sheet so the first frame swap never flashes.
+  // Load (and decode) the base frame and the head-pose sprite sheet once.
   useEffect(() => {
-    if (displayMode !== "interactive" || spriteReady || spriteFailed) return;
+    if (displayMode !== "interactive" || assets || assetsFailed) return;
 
-    const image = new window.Image();
-    image.decoding = "async";
-    image.onload = () => setSpriteReady(true);
-    image.onerror = () => setSpriteFailed(true);
-    image.src = SPRITE_SRC;
+    let cancelled = false;
+    Promise.all([loadImage(BASE_SRC), loadImage(PATCHES_SRC)])
+      .then(async ([base, patches]) => {
+        await Promise.all([base.decode?.(), patches.decode?.()]).catch(() => {});
+        if (!cancelled) setAssets({ base, patches });
+      })
+      .catch(() => {
+        if (!cancelled) setAssetsFailed(true);
+      });
 
     return () => {
-      image.onload = null;
-      image.onerror = null;
+      cancelled = true;
     };
-  }, [displayMode, spriteReady, spriteFailed]);
+  }, [displayMode, assets, assetsFailed]);
 
   useEffect(() => {
-    if (displayMode !== "interactive" || !spriteReady) return;
+    if (displayMode !== "interactive" || !assets) return;
 
     const container = containerRef.current;
-    const sprite = spriteRef.current;
-    if (!container || !sprite) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    const rowLayerA = createLayer();
+    const rowLayerB = createLayer();
+    if (!container || !canvas || !context || !rowLayerA || !rowLayerB) return;
 
-    const target: { yaw: number; pitch: number } = {
-      yaw: COLUMN_YAW[DEFAULT_COLUMN],
-      pitch: ROW_PITCH[DEFAULT_ROW],
-    };
-    const current = { ...target };
-    let column = DEFAULT_COLUMN;
-    let row = DEFAULT_ROW;
+    const { base, patches } = assets;
+    const columns = GAZE_YAWS.length;
+    const rows = GAZE_PITCHES.length;
+    const { x: patchX, y: patchY, width: patchW, height: patchH } = GAZE_PATCH;
+
+    const target: HeadPose = { ...NEUTRAL_POSE };
+    const current: HeadPose = { ...NEUTRAL_POSE };
     let rafId: number | null = null;
+    let lastTimestamp: number | null = null;
     let faceX = 0;
     let faceY = 0;
     let lastPointer: { x: number; y: number } | null = null;
@@ -137,30 +161,86 @@ export function PoyrazBottomRightFollower() {
       faceY = rect.top + rect.height * FACE_ANCHOR_Y;
     };
 
-    const applyFrame = () => {
-      const nextColumn = pickIndex(current.yaw, COLUMN_YAW, column);
-      const nextRow = pickIndex(current.pitch, ROW_PITCH, row);
-      if (nextColumn === column && nextRow === row) return;
-
-      column = nextColumn;
-      row = nextRow;
-      sprite.style.backgroundPosition = framePosition(column, row);
+    /** Blend two horizontally adjacent frames of one sprite row into `layer`. */
+    const drawRow = (
+      layer: CanvasRenderingContext2D,
+      row: number,
+      column: number,
+      nextColumn: number,
+      weight: number,
+    ) => {
+      layer.globalAlpha = 1;
+      layer.drawImage(
+        patches,
+        column * patchW,
+        row * patchH,
+        patchW,
+        patchH,
+        0,
+        0,
+        patchW,
+        patchH,
+      );
+      if (weight > 0.001 && nextColumn !== column) {
+        layer.globalAlpha = weight;
+        layer.drawImage(
+          patches,
+          nextColumn * patchW,
+          row * patchH,
+          patchW,
+          patchH,
+          0,
+          0,
+          patchW,
+          patchH,
+        );
+      }
     };
 
-    const tick = () => {
+    const render = () => {
+      const columnPosition = gridPosition(current.yaw, GAZE_YAWS);
+      const rowPosition = gridPosition(current.pitch, GAZE_PITCHES);
+      const column = Math.floor(columnPosition);
+      const row = Math.floor(rowPosition);
+      const nextColumn = Math.min(column + 1, columns - 1);
+      const nextRow = Math.min(row + 1, rows - 1);
+      const columnWeight = columnPosition - column;
+      const rowWeight = rowPosition - row;
+
+      drawRow(rowLayerA, row, column, nextColumn, columnWeight);
+      context.globalAlpha = 1;
+      context.drawImage(rowLayerA.canvas, patchX, patchY);
+
+      if (rowWeight > 0.001 && nextRow !== row) {
+        drawRow(rowLayerB, nextRow, column, nextColumn, columnWeight);
+        context.globalAlpha = rowWeight;
+        context.drawImage(rowLayerB.canvas, patchX, patchY);
+        context.globalAlpha = 1;
+      }
+    };
+
+    const tick = (timestamp: number) => {
       rafId = null;
       if (document.hidden) return;
 
-      const dYaw = target.yaw - current.yaw;
-      const dPitch = target.pitch - current.pitch;
+      const elapsed = lastTimestamp === null ? 16 : Math.min(timestamp - lastTimestamp, 64);
+      lastTimestamp = timestamp;
+      const easing = 1 - Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS);
+
+      const deltaYaw = target.yaw - current.yaw;
+      const deltaPitch = target.pitch - current.pitch;
       const settled =
-        Math.abs(dYaw) < SETTLE_EPSILON && Math.abs(dPitch) < SETTLE_EPSILON;
+        Math.abs(deltaYaw) < SETTLE_EPSILON && Math.abs(deltaPitch) < SETTLE_EPSILON;
 
-      current.yaw = settled ? target.yaw : current.yaw + dYaw * SMOOTHING;
-      current.pitch = settled ? target.pitch : current.pitch + dPitch * SMOOTHING;
-      applyFrame();
+      current.yaw = settled ? target.yaw : current.yaw + deltaYaw * easing;
+      current.pitch = settled ? target.pitch : current.pitch + deltaPitch * easing;
+      render();
 
-      if (!settled) rafId = window.requestAnimationFrame(tick);
+      if (settled) {
+        lastTimestamp = null;
+      } else {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     const startLoop = () => {
@@ -169,7 +249,7 @@ export function PoyrazBottomRightFollower() {
     };
 
     const aimAt = (x: number, y: number) => {
-      const gaze = mapPointerToGaze(
+      const pose = mapPointerToPose(
         x,
         y,
         faceX,
@@ -177,15 +257,15 @@ export function PoyrazBottomRightFollower() {
         window.innerWidth,
         window.innerHeight,
       );
-      target.yaw = gaze.yaw;
-      target.pitch = gaze.pitch;
+      target.yaw = pose.yaw;
+      target.pitch = pose.pitch;
       startLoop();
     };
 
-    const returnToDefault = () => {
+    const returnToNeutral = () => {
       lastPointer = null;
-      target.yaw = COLUMN_YAW[DEFAULT_COLUMN];
-      target.pitch = ROW_PITCH[DEFAULT_ROW];
+      target.yaw = NEUTRAL_POSE.yaw;
+      target.pitch = NEUTRAL_POSE.pitch;
       startLoop();
     };
 
@@ -204,32 +284,36 @@ export function PoyrazBottomRightFollower() {
       if (document.hidden) {
         if (rafId !== null) window.cancelAnimationFrame(rafId);
         rafId = null;
+        lastTimestamp = null;
         return;
       }
       startLoop();
     };
 
     measureFace();
-    sprite.style.backgroundPosition = framePosition(column, row);
+    context.drawImage(base, 0, 0, GAZE_FRAME_SIZE, GAZE_FRAME_SIZE);
+    render();
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", returnToDefault);
-    window.addEventListener("blur", returnToDefault);
+    document.documentElement.addEventListener("pointerleave", returnToNeutral);
+    window.addEventListener("blur", returnToNeutral);
     window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("scroll", measureFace, { passive: true });
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
-      document.documentElement.removeEventListener("pointerleave", returnToDefault);
-      window.removeEventListener("blur", returnToDefault);
+      document.documentElement.removeEventListener("pointerleave", returnToNeutral);
+      window.removeEventListener("blur", returnToNeutral);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", measureFace);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [displayMode, spriteReady]);
+  }, [displayMode, assets]);
 
   const showNight = displayMode === "night-static";
-  const showSprite = displayMode === "interactive" && spriteReady && !spriteFailed;
+  const showCanvas = displayMode === "interactive" && assets !== null && !assetsFailed;
 
   if (displayMode === "pending" || displayMode === "hidden-mobile") {
     return null;
@@ -272,16 +356,13 @@ export function PoyrazBottomRightFollower() {
             Z
           </span>
         </>
-      ) : showSprite ? (
-        <div
-          ref={spriteRef}
-          data-gaze-sprite
-          className="h-full w-full bg-white bg-no-repeat"
-          style={{
-            backgroundImage: `url(${SPRITE_SRC})`,
-            backgroundSize: `${GRID_COLUMNS * 100}% ${GRID_ROWS * 100}%`,
-            backgroundPosition: framePosition(DEFAULT_COLUMN, DEFAULT_ROW),
-          }}
+      ) : showCanvas ? (
+        <canvas
+          ref={canvasRef}
+          data-gaze-canvas
+          width={GAZE_FRAME_SIZE}
+          height={GAZE_FRAME_SIZE}
+          className="h-full w-full bg-white"
         />
       ) : (
         <Image
