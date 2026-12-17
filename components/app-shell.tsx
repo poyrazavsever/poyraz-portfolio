@@ -78,6 +78,16 @@ export function AppShell({
                 variant="branded"
                 dismissible={false}
                 icon={<Icon icon="mdi:sparkles" width={16} height={16} />}
+                action={
+                  <a
+                    href={announcement.actionHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline underline-offset-4 hover:opacity-80"
+                  >
+                    {getLocalizedValue(announcement.actionLabel, locale)}
+                  </a>
+                }
               >
                 {localizedText}
               </AnnouncementBar>
