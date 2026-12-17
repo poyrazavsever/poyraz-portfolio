@@ -1,28 +1,22 @@
 import { GAZE_PITCHES, GAZE_YAWS } from "@/lib/cursor-portrait-meta";
 
 /**
- * Cursor → head pose mapping for the bottom-right portrait.
+ * Cursor → head pose mapping for the gaze portrait.
  *
  * The portrait frames are LivePortrait renders of one photo on a dense
- * yaw × pitch grid (see lib/cursor-portrait-meta.ts). The pointer offset from
- * the face is turned into a continuous pose, which the component draws by
- * blending the four nearest frames, so the head moves smoothly instead of
- * jumping between a few poses.
+ * yaw × pitch grid (see lib/cursor-portrait-meta.ts), with the pupils turned
+ * along with the head. The pointer offset from the face is turned into a
+ * continuous pose, which the component draws by blending the four nearest
+ * frames, so the head moves smoothly instead of jumping between poses.
  */
 
 /**
  * Fraction of the viewport the pointer must travel from the face before the
  * head is ~70% of the way to its maximum turn.
  */
-const YAW_SOFTNESS_RATIO = 0.45;
-const PITCH_SOFTNESS_RATIO = 0.5;
-const MIN_SOFTNESS = 180;
-/**
- * The portrait sits in the bottom-right corner, so there is little room to its
- * right or below it: those directions react over a much shorter distance.
- */
-const RIGHT_SOFTNESS = 60;
-const DOWN_SOFTNESS = 70;
+const YAW_SOFTNESS_RATIO = 0.32;
+const PITCH_SOFTNESS_RATIO = 0.35;
+const MIN_SOFTNESS = 160;
 
 /** Time constant (ms) of the follow easing: small enough to feel immediate. */
 export const FOLLOW_TIME_CONSTANT_MS = 55;
@@ -56,16 +50,13 @@ export function mapPointerToPose(
   viewportWidth: number,
   viewportHeight: number,
 ): HeadPose {
-  const dx = pointerX - faceX;
-  const dy = faceY - pointerY;
-
   const horizontal = soften(
-    dx,
-    dx > 0 ? RIGHT_SOFTNESS : Math.max(MIN_SOFTNESS, viewportWidth * YAW_SOFTNESS_RATIO),
+    pointerX - faceX,
+    Math.max(MIN_SOFTNESS, viewportWidth * YAW_SOFTNESS_RATIO),
   );
   const vertical = soften(
-    dy,
-    dy < 0 ? DOWN_SOFTNESS : Math.max(MIN_SOFTNESS, viewportHeight * PITCH_SOFTNESS_RATIO),
+    faceY - pointerY,
+    Math.max(MIN_SOFTNESS, viewportHeight * PITCH_SOFTNESS_RATIO),
   );
 
   return {
