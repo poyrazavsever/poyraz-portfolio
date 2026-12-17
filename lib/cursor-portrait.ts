@@ -1,13 +1,16 @@
-import { GAZE_PITCHES, GAZE_YAWS } from "@/lib/cursor-portrait-meta";
+import { GAZE_DAY } from "@/lib/gaze-meta/day";
+
+// Day and night grids are rendered on the same yaw/pitch angles.
+const GAZE_YAWS = GAZE_DAY.yaws;
+const GAZE_PITCHES = GAZE_DAY.pitches;
 
 /**
  * Cursor → head pose mapping for the gaze portrait.
  *
  * The portrait frames are LivePortrait renders of one photo on a dense
- * yaw × pitch grid (see lib/cursor-portrait-meta.ts), with the pupils turned
- * along with the head. The pointer offset from the face is turned into a
- * continuous pose, which the component draws by blending the four nearest
- * frames, so the head moves smoothly instead of jumping between poses.
+ * yaw × pitch grid (see lib/gaze-meta/); in the day set the pupils turn along
+ * with the head. The pointer offset from the face is turned into a continuous,
+ * eased pose and the component draws the nearest frame of the 3° grid.
  */
 
 /**

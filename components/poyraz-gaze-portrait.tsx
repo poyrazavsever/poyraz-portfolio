@@ -9,24 +9,36 @@ import {
   NEUTRAL_POSE,
   type HeadPose,
 } from "@/lib/cursor-portrait";
-import {
-  GAZE_FRAME_SIZE,
-  GAZE_PATCH,
-  GAZE_PITCHES,
-  GAZE_YAWS,
-} from "@/lib/cursor-portrait-meta";
+import { GAZE_DAY } from "@/lib/gaze-meta/day";
+import { GAZE_NIGHT } from "@/lib/gaze-meta/night";
 
-const BASE_SRC = "/media/cursor-portrait/gaze/base.webp";
-const PATCHES_SRC = "/media/cursor-portrait/gaze/patches.webp";
-const POSTER_SRC = "/media/cursor-portrait/gaze/poster.webp";
-const NIGHT_SRC = "/media/cursor-portrait/gaze/night.webp";
+type Variant = "day" | "night";
+
+/**
+ * Day: awake, eyes following the cursor. Night (dark theme): asleep in a
+ * nightcap, eyes closed, head still drifting toward the cursor.
+ */
+const VARIANTS = {
+  day: {
+    base: "/media/cursor-portrait/gaze/base.webp",
+    patches: "/media/cursor-portrait/gaze/patches.webp",
+    poster: "/media/cursor-portrait/gaze/poster.webp",
+    meta: GAZE_DAY,
+  },
+  night: {
+    base: "/media/cursor-portrait/gaze-night/base.webp",
+    patches: "/media/cursor-portrait/gaze-night/patches.webp",
+    poster: "/media/cursor-portrait/gaze-night/poster.webp",
+    meta: GAZE_NIGHT,
+  },
+} as const;
 
 /** Where the face sits inside the square portrait (fractions of its box). */
 const FACE_ANCHOR_X = 0.5;
 const FACE_ANCHOR_Y = 0.33;
 const SETTLE_EPSILON = 0.01;
 
-type DisplayMode = "pending" | "interactive" | "poster" | "night-static" | "hidden";
+type DisplayMode = "pending" | "interactive" | "poster" | "hidden";
 
 /** Below this width the portrait is not shown at all (matches Tailwind `md`). */
 const MIN_VISIBLE_WIDTH_QUERY = "(min-width: 768px)";
@@ -70,11 +82,11 @@ export function PoyrazGazePortrait({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [displayMode, setDisplayMode] = useState<DisplayMode>("pending");
-  const [assets, setAssets] = useState<{
-    base: HTMLImageElement;
-    patches: HTMLImageElement;
-  } | null>(null);
-  const [assetsFailed, setAssetsFailed] = useState(false);
+  const [variant, setVariant] = useState<Variant>("day");
+  const [assets, setAssets] = useState<
+    Partial<Record<Variant, { base: HTMLImageElement; patches: HTMLImageElement }>>
+  >({});
+  const [failedVariants, setFailedVariants] = useState<Partial<Record<Variant, true>>>({});
 
   useEffect(() => {
     const finePointerQuery = window.matchMedia("(pointer: fine)");
@@ -87,11 +99,7 @@ export function PoyrazGazePortrait({
         return;
       }
 
-      if (document.documentElement.dataset.poyrazTheme === "dark") {
-        setDisplayMode("night-static");
-        return;
-      }
-
+      setVariant(document.documentElement.dataset.poyrazTheme === "dark" ? "night" : "day");
       const canFollow = finePointerQuery.matches && !reducedMotionQuery.matches;
       setDisplayMode(canFollow ? "interactive" : "poster");
     };
@@ -125,17 +133,18 @@ export function PoyrazGazePortrait({
 
   // Load (and decode) the base frame and the head-pose sprite sheet once.
   useEffect(() => {
-    if (displayMode !== "interactive" || assets || assetsFailed) return;
+    if (displayMode !== "interactive" || assets[variant] || failedVariants[variant]) return;
 
     let cancelled = false;
+    const { base: baseSrc, patches: patchesSrc } = VARIANTS[variant];
     const load = () => {
-      Promise.all([loadImage(BASE_SRC), loadImage(PATCHES_SRC)])
+      Promise.all([loadImage(baseSrc), loadImage(patchesSrc)])
         .then(async ([base, patches]) => {
           await Promise.all([base.decode?.(), patches.decode?.()]).catch(() => {});
-          if (!cancelled) setAssets({ base, patches });
+          if (!cancelled) setAssets((loaded) => ({ ...loaded, [variant]: { base, patches } }));
         })
         .catch(() => {
-          if (!cancelled) setAssetsFailed(true);
+          if (!cancelled) setFailedVariants((failed) => ({ ...failed, [variant]: true }));
         });
     };
 
@@ -154,18 +163,20 @@ export function PoyrazGazePortrait({
         window.clearTimeout(idleId);
       }
     };
-  }, [displayMode, assets, assetsFailed]);
+  }, [displayMode, variant, assets, failedVariants]);
 
   useEffect(() => {
-    if (displayMode !== "interactive" || !assets) return;
+    const loaded = assets[variant];
+    if (displayMode !== "interactive" || !loaded) return;
 
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!container || !canvas || !context) return;
 
-    const { base, patches } = assets;
-    const { x: patchX, y: patchY, width: patchW, height: patchH } = GAZE_PATCH;
+    const { base, patches } = loaded;
+    const { frameSize, patch, yaws, pitches } = VARIANTS[variant].meta;
+    const { x: patchX, y: patchY, width: patchW, height: patchH } = patch;
 
     const target: HeadPose = { ...NEUTRAL_POSE };
     const current: HeadPose = { ...NEUTRAL_POSE };
@@ -192,8 +203,8 @@ export function PoyrazGazePortrait({
     // Full-resolution frame, assembled 1:1 (no scaling, so neighbouring sprite
     // cells never bleed in), then scaled onto the visible canvas in one draw.
     const frame = document.createElement("canvas");
-    frame.width = GAZE_FRAME_SIZE;
-    frame.height = GAZE_FRAME_SIZE;
+    frame.width = frameSize;
+    frame.height = frameSize;
     const frameContext = frame.getContext("2d");
     if (!frameContext) return;
     frameContext.drawImage(base, 0, 0);
@@ -207,8 +218,8 @@ export function PoyrazGazePortrait({
     };
 
     const render = () => {
-      const column = Math.round(gridPosition(current.yaw, GAZE_YAWS));
-      const row = Math.round(gridPosition(current.pitch, GAZE_PITCHES));
+      const column = Math.round(gridPosition(current.yaw, yaws));
+      const row = Math.round(gridPosition(current.pitch, pitches));
       if (column === drawnColumn && row === drawnRow) return;
       drawnColumn = column;
       drawnRow = row;
@@ -334,10 +345,12 @@ export function PoyrazGazePortrait({
       window.removeEventListener("scroll", measureFace);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [displayMode, assets]);
+  }, [displayMode, variant, assets]);
 
-  const showNight = displayMode === "night-static";
-  const showCanvas = displayMode === "interactive" && assets !== null && !assetsFailed;
+  const showNight = variant === "night";
+  const showCanvas =
+    displayMode === "interactive" && Boolean(assets[variant]) && !failedVariants[variant];
+  const { poster, meta } = VARIANTS[variant];
 
   if (displayMode === "hidden") return null;
 
@@ -349,46 +362,19 @@ export function PoyrazGazePortrait({
       data-portrait-mode={showNight ? "night" : "day"}
       className={`pointer-events-none relative aspect-square shrink-0 select-none overflow-hidden ${className}`}
     >
-      {showNight ? (
-        <>
-          <Image
-            src={NIGHT_SRC}
-            alt=""
-            fill
-            sizes={sizes}
-            draggable={false}
-            className="object-contain"
-          />
-          <span
-            data-sleepy-z="1"
-            className="animate-sleepy-z absolute top-[22%] left-[31%] z-10 font-secondary text-[clamp(11px,1vw,15px)] font-bold text-red-100 drop-shadow-[0_0_5px_rgba(248,113,113,0.75)]"
-          >
-            Z
-          </span>
-          <span
-            data-sleepy-z="2"
-            className="animate-sleepy-z absolute top-[13%] left-[22%] z-10 font-secondary text-[clamp(13px,1.15vw,18px)] font-bold text-red-100 drop-shadow-[0_0_6px_rgba(248,113,113,0.8)]"
-          >
-            Z
-          </span>
-          <span
-            data-sleepy-z="3"
-            className="animate-sleepy-z absolute top-[3%] left-[12%] z-10 font-secondary text-[clamp(15px,1.3vw,21px)] font-bold text-red-100 drop-shadow-[0_0_7px_rgba(248,113,113,0.85)]"
-          >
-            Z
-          </span>
-        </>
-      ) : showCanvas ? (
+      {showCanvas ? (
         <canvas
+          // A fresh element per variant: its context is redrawn from scratch.
+          key={variant}
           ref={canvasRef}
           data-gaze-canvas
-          width={GAZE_FRAME_SIZE}
-          height={GAZE_FRAME_SIZE}
+          width={meta.frameSize}
+          height={meta.frameSize}
           className="h-full w-full"
         />
       ) : (
         <Image
-          src={POSTER_SRC}
+          src={poster}
           alt=""
           fill
           sizes={sizes}
@@ -396,6 +382,28 @@ export function PoyrazGazePortrait({
           className="object-contain"
         />
       )}
+      {showNight ? (
+        <>
+          <span
+            data-sleepy-z="1"
+            className="animate-sleepy-z absolute top-[16%] left-[24%] z-10 font-secondary text-[clamp(11px,1vw,15px)] font-bold text-red-100 drop-shadow-[0_0_5px_rgba(248,113,113,0.75)]"
+          >
+            Z
+          </span>
+          <span
+            data-sleepy-z="2"
+            className="animate-sleepy-z absolute top-[8%] left-[15%] z-10 font-secondary text-[clamp(13px,1.15vw,18px)] font-bold text-red-100 drop-shadow-[0_0_6px_rgba(248,113,113,0.8)]"
+          >
+            Z
+          </span>
+          <span
+            data-sleepy-z="3"
+            className="animate-sleepy-z absolute top-[0%] left-[6%] z-10 font-secondary text-[clamp(15px,1.3vw,21px)] font-bold text-red-100 drop-shadow-[0_0_7px_rgba(248,113,113,0.85)]"
+          >
+            Z
+          </span>
+        </>
+      ) : null}
     </div>
   );
 }
