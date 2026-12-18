@@ -19,4 +19,11 @@ export const GALLERY_IMAGES: string[] = [
   "/gallery/17.png",
   "/gallery/18.png",
   "/gallery/19.png",
+  "/gallery/20.webp",
+  "/gallery/21.webp",
+  "/gallery/22.webp",
+  "/gallery/23.webp",
+  "/gallery/24.webp",
+  "/gallery/25.webp",
+  "/gallery/26.webp",
 ];
