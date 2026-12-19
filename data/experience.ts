@@ -1,5 +1,18 @@
 export const EXPERIENCE = [
   {
+    id: "hosting-dunyam-content",
+    role: {
+      tr: "Teknoloji İçerik Üreticisi (Sözleşmeli)",
+      en: "Technology Content Creator (Contract)",
+    },
+    company: "Hosting Dünyam Bilişim Teknolojileri",
+    period: {
+      tr: "Aralık 2026 - Günümüz",
+      en: "December 2026 - Present",
+    },
+    current: true,
+  },
+  {
     id: "omedya-part-time",
     role: {
       tr: "Fullstack Developer (Part-time)",

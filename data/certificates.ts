@@ -74,8 +74,8 @@ export const certificates = [
     },
     organization: "Scrimba",
     date: {
-      tr: "Temmuz 2026",
-      en: "July 2026",
+      tr: "Haziran 2026",
+      en: "June 2026",
     },
     description: {
       tr: "Scrimba üzerindeki HTML ve CSS sertifikasıyla semantik yapı kurma ve arayüz stil verme konularında temel yetkinlik kazandım.",
