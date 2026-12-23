@@ -39,8 +39,8 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Work Projects",
     },
     description: {
-      tr: "Kurumlar, müşteriler ve ekiplerle birlikte geliştirdiğim; gerçek kullanıcıya ulaşan portal ve platformlar.",
-      en: "Portals and platforms I built with organizations, clients, and teams that ship to real users.",
+      tr: "Omedya'da ekiple birlikte geliştirdiğimiz OSTİM portalları.",
+      en: "OSTİM portals we built as a team at Omedya.",
     },
     items: WORK_PROJECTS,
   },
@@ -52,8 +52,8 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Products",
     },
     description: {
-      tr: "Fikirden yayına kadar uçtan uca tasarlayıp geliştirdiğim girişim, self-hosted ve açık kaynak ürünler.",
-      en: "Startup, self-hosted, and open-source products I designed and built end to end, from idea to launch.",
+      tr: "Tek başıma ve ekiplerle geliştirdiğim ürünler. Bazıları açık kaynak, bazılarını kendi sunucuna kurabiliyorsun.",
+      en: "Products I built alone and with teams. Some are open source, some you can host yourself.",
     },
     items: PRODUCTS,
   },
@@ -65,8 +65,8 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Freelance",
     },
     description: {
-      tr: "İşletmeler için uçtan uca tasarlayıp geliştirdiğim, canlıda çalışan müşteri projeleri.",
-      en: "Client projects I designed and built end to end for businesses, running live in production.",
+      tr: "İşletmeler için yaptığım web siteleri.",
+      en: "Websites I built for businesses.",
     },
     items: FREELANCE_PROJECTS,
   },
@@ -78,8 +78,8 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Extensions",
     },
     description: {
-      tr: "Günlük tarayıcı akışını hızlandıran eklentiler ve tamamen tarayıcıda çalışan araçlar.",
-      en: "Extensions and fully in-browser tools that speed up everyday browsing workflows.",
+      tr: "Tarayıcı eklentileri ve tarayıcıda çalışan küçük araçlar.",
+      en: "Browser extensions and small tools that run in the browser.",
     },
     items: EXTENSIONS,
   },

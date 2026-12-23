@@ -60,65 +60,13 @@
       "sponsors": "Sponsors"
     }
   },
-  "LayoutPromos": {
-    "leftRailLabel": "Featured content",
-    "rightRailLabel": "Partnerships and contact",
-    "slideNavigationLabel": "Promotional slides",
-    "slideCta": "Go to slide {slide}",
-    "slideStatus": "Slide {current} of {total}",
-    "weeklyEyebrow": "This week",
-    "weeklyTitle": "Have you read this week's agenda?",
-    "weeklyFallback": "Weekly developments from software, technology, design, and artificial intelligence.",
-    "weeklyCta": "Read the agenda",
-    "projectsTitle": "Curious how I build my projects?",
-    "projectsDescription": "Explore the decisions, architecture, and outcomes behind selected products through detailed case studies.",
-    "projectsCta": "Explore projects",
-    "latestPostEyebrow": "New post",
-    "latestPostTitle": "What's new on the blog?",
-    "latestPostFallback": "Read my latest notes on software and product development.",
-    "latestPostCta": "Read the post",
-    "anatomyTitle": "Have you watched JavaScript Anatomy?",
-    "anatomyDescription": "Explore my series explaining JavaScript concepts through concise 1-4 minute landscape videos.",
-    "anatomyCta": "Watch the series",
-    "youtubeEyebrow": "YouTube",
-    "youtubeTitle": "Join a community of 10K+ people.",
-    "youtubeDescription": "Watch practical videos about software, artificial intelligence, and product development.",
-    "youtubeCta": "Visit the channel",
-    "designSystemEyebrow": "Poyraz UI",
-    "designSystemTitle": "Explore the design system behind this site.",
-    "designSystemDescription": "See the components, design decisions, and live examples I use across the portfolio.",
-    "designSystemCta": "Open the docs",
-    "communityEyebrow": "Community",
-    "communityTitle": "What do I do beyond writing code?",
-    "communityDescription": "Explore my workshops, hackathons, mentoring, and volunteer community work.",
-    "communityCta": "Community work",
-    "referencesEyebrow": "References",
-    "referencesTitle": "What do the people I work with say?",
-    "referencesDescription": "Read feedback from teammates and people I have built products with.",
-    "referencesCta": "Read references",
-    "sponsorsEyebrow": "Sponsors",
-    "sponsorsTitle": "These brands have sponsored my work so far.",
-    "sponsorsDescription": "Would you like to introduce your brand to my software and technology-focused audience?",
-    "sponsorsCta": "Become a sponsor",
-    "contactTitle": "Have an idea? Let's build it together.",
-    "contactDescription": "Reach out directly for a project, partnership, or content idea.",
-    "contactCta": "Get in touch",
-    "linkedinEyebrow": "LinkedIn",
-    "linkedinTitle": "Follow my professional journey.",
-    "linkedinDescription": "I share my projects, technical experiences, and notes from the industry on LinkedIn.",
-    "linkedinCta": "Visit LinkedIn",
-    "instagramEyebrow": "Instagram",
-    "instagramTitle": "Technology, in a shorter format.",
-    "instagramDescription": "Follow for concise technical videos, moments from events, and a look behind my creative process.",
-    "instagramCta": "Follow on Instagram"
-  },
   "About": {
     "title": "About me",
     "contactCta": "Contact me",
     "educationTitle": "Education",
     "experienceTitle": "Experience",
     "certificatesTitle": "My certificates",
-    "aboutText": "Ever since I met software in middle school, I've been constantly learning and improving. My passion for learning grew in high school, where I explored different web development technologies. Near the end of high school, I stepped into the mobile world. Today, I actively build, develop, and most importantly, I am still learning.",
+    "aboutText": "I got into software in middle school. In high school I tried different web technologies, and towards the end I moved into mobile as well. Today I work as a full-stack developer at Omedya, build my own products and explain what I learn on YouTube.",
     "allCertificates": "All Certificates",
     "referencesTitle": "References",
     "referencesDesc": "View all references on a separate detail page.",
@@ -223,7 +171,7 @@
   },
   "AnimationSources": {
     "title": "Animation Sources",
-    "description": "Production notes, prompts, and reusable code from animations I create for web and mobile products.",
+    "description": "Animations I made for web and mobile: how I built them, the prompts I used and the code.",
     "empty": "No animation sources have been added yet.",
     "back": "Back to animation sources",
     "toc": "Table of Contents",
@@ -233,26 +181,22 @@
   },
   "Links": {
     "title": "My links",
-    "desc": "Here you can find all my social accounts, portfolio pages, and quick access links in one place. Open and share directly.",
-    "socialLinks": "Social media links",
-    "quickLinks": "Quick access",
-    "quickLinksDesc": "Frequently used projects, resources, and resume",
-    "allLinks": "All Links",
-    "allLinksDesc": "Pages, resources, and social profiles",
+    "desc": "My social accounts, the pages on this site and the links I share most.",
     "selectCategory": "Select category",
-    "allCategories": "All categories",
-    "searchPlaceholder": "Search links... github, medium, /blog",
+    "allCategories": "All",
+    "searchPlaceholder": "Search links",
     "searchAriaLabel": "Search links",
     "empty": "No links found matching the selected filter.",
     "categories": {
       "navigation": "Pages",
       "social": "Social",
       "resources": "Resources"
-    }
+    },
+    "clear": "Clear search"
   },
   "Technologies": {
     "title": "Technologies I Use",
-    "description": "The front-end, back-end, database, programming language, design, and development tools I use to build products.",
+    "description": "The languages, frameworks, databases and tools I use in my projects.",
     "categories": {
       "frontend": "Front End",
       "backend": "Back End",
@@ -270,19 +214,19 @@
   "Seo": {
     "home": {
       "title": "Poyraz Avsever | Portfolio",
-      "description": "The portfolio of Poyraz Avsever, featuring full-stack products, AI systems, modern web projects, and practical software content."
+      "description": "Poyraz Avsever is a full-stack developer at Omedya and a technology content creator. Find his projects, articles and videos on this site."
     },
     "about": {
       "title": "About",
-      "description": "Explore Poyraz Avsever's software journey, professional experience, education, certificates, and community work."
+      "description": "Who is Poyraz Avsever? His experience, education, certificates and community work."
     },
     "references": {
       "title": "References",
-      "description": "Read professional testimonials and references from people who have worked with Poyraz Avsever."
+      "description": "References and comments written by people who have worked with Poyraz Avsever."
     },
     "volunteerCommunity": {
       "title": "Volunteering and Community",
-      "description": "Explore Poyraz Avsever's volunteer work, technology community contributions, and event experience."
+      "description": "Poyraz Avsever's communities, events and volunteer work, with dates and roles for each one."
     },
     "blog": {
       "title": "Blog",
@@ -290,11 +234,7 @@
     },
     "projects": {
       "title": "Projects",
-      "description": "Explore Poyraz Avsever's web applications, mobile products, open-source tools, browser extensions, and design work."
-    },
-    "content": {
-      "title": "Content",
-      "description": "Poyraz Avsever's YouTube videos, LinkedIn PDF notes, and JavaScript Anatomy video series."
+      "description": "Web apps, mobile products, open-source tools, browser extensions and designs by Poyraz Avsever."
     },
     "gallery": {
       "title": "Gallery",
@@ -302,11 +242,11 @@
     },
     "technologies": {
       "title": "Technologies I Use",
-      "description": "Explore the front-end, back-end, database, programming language, and development tools Poyraz Avsever uses to build products."
+      "description": "The languages, frameworks, databases and development tools Poyraz Avsever uses in his projects."
     },
     "links": {
       "title": "Links",
-      "description": "Access Poyraz Avsever's social profiles, projects, content, and essential links from one page."
+      "description": "All of Poyraz Avsever's social media accounts, projects and most shared links on one page."
     },
     "contact": {
       "title": "Contact",
@@ -325,22 +265,7 @@
     "footer": "Press {shortcut} to open quickly"
   },
   "Content": {
-    "youtubeTitlePrefix": "Latest",
-    "youtubeTitle": "Videos",
-    "youtubeChannel": "My YouTube channel",
-    "youtubeEmbedTitle": "YouTube video player",
-    "pdfTitle": "PDF Notes",
-    "linkedinProfile": "My LinkedIn profile",
-    "pdfPreviewTitle": "{name} preview",
-    "openPdf": "Open the {name} PDF note",
-    "pdfModalDefaultTitle": "PDF Note",
-    "xTitle": "JavaScript Anatomy",
-    "xSeries": "My JavaScript Anatomy series on X",
-    "xVideoTitle": "JavaScript Anatomy, episode {episode}",
-    "videoUnsupported": "Your browser does not support video playback.",
-    "prev": "Previous",
-    "next": "Next",
-    "pdfNotFound": "No PDF files found inside `/public/pdf`."
+    "youtubeEmbedTitle": "YouTube video player"
   },
   "Contact": {
     "email": "Email",
@@ -359,8 +284,6 @@
     "darkTheme": "Switch to dark theme",
     "allProjects": "All projects",
     "allPosts": "All posts",
-    "video": "Video",
-    "videosAndNotes": "Videos and notes",
     "resources": "Resources",
     "experience": "Experience",
     "education": "Education",
@@ -376,13 +299,12 @@
     "slogan": "Ideas into products, products into stories.",
     "subscribeYoutube": "Subscribe to my YouTube channel",
     "footerTitle": "Got an idea in mind?",
-    "footerText": "Tell me about it in a few sentences. We'll work out where to start together.",
-    "footerCta": "Tell me your idea",
+    "footerText": "Write to me about a project, a collaboration or a question.",
+    "footerCta": "Write to me",
     "backToTop": "Back to top"
   },
   "Landing": {
     "headline": "I turn ideas into products, and products into stories.",
-    "audienceLabel": "Who is it for",
     "experience": "Experience",
     "experienceAll": "About me",
     "workedWith": "Companies I have worked with",
@@ -397,27 +319,8 @@
     "newsletter": "Get new posts by email",
     "caseStudy": "Case study",
     "visit": "Visit site",
-    "audiences": {
-      "everyone": {
-        "tab": "For everyone",
-        "text": "I'm Poyraz, <b>a full-stack developer at Omedya.</b> I build and ship products, with teams and on my own. I also explain how I do it, in plain language, to more than 10,000 people on YouTube.",
-        "cta": "Get to know me"
-      },
-      "recruiters": {
-        "tab": "Recruiters",
-        "text": "I carry a product <b>from the interface down to the database.</b> At Omedya we build OSTİM's portals with .NET and Angular. My case studies cover the decisions I made and why.",
-        "cta": "Read the case studies"
-      },
-      "founders": {
-        "tab": "Founders",
-        "text": "If you have an idea, <b>let's turn it into a working product.</b> I built Bowl Bar's website, online ordering and admin panel end to end. Yours could be next.",
-        "cta": "Tell me your idea"
-      },
-      "developers": {
-        "tab": "Developers",
-        "text": "I share what I learn: <b>open-source packages, videos and articles.</b> My weekly digest sums up what happened in software and AI.",
-        "cta": "Browse the writing"
-      }
-    }
+    "intro": "I'm Poyraz, <b>a full-stack developer at Omedya.</b> I build and ship products, with teams and on my own. I also explain how I do it, in plain language, to more than 10,000 people on YouTube.",
+    "aboutCta": "Get to know me",
+    "projectsCta": "See my projects"
   }
 }

@@ -12,8 +12,8 @@ export const EDUCATION = [
     },
     current: true,
     description: {
-      tr: "Yazılım temelleri, ürün bakış açısı ve disiplinler arası proje geliştirme alanlarında kendimi geliştirmeye devam ediyorum.",
-      en: "Continuing to develop my skills in software foundations, product perspective, and interdisciplinary project development.",
+      tr: "Yazılım mühendisliği okuyorum, şu an 3. sınıftayım.",
+      en: "I study software engineering and I am in my third year.",
     },
   },
   {
@@ -25,8 +25,8 @@ export const EDUCATION = [
     institution: "Tuşba Fen Lisesi",
     period: "2020 - 2024",
     description: {
-      tr: "Temel mühendislik ve analitik düşünme yetkinliklerimi geliştirirken web ve mobil projeler üreterek pratik yaptım.",
-      en: "Practiced by building web and mobile projects while developing my basic engineering and analytical thinking skills.",
+      tr: "İlk web ve mobil projelerimi lisedeyken yaptım.",
+      en: "I built my first web and mobile projects while I was here.",
     },
   },
 ] as const;

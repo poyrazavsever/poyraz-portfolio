@@ -60,65 +60,13 @@
       "sponsors": "Sponsorlar"
     }
   },
-  "LayoutPromos": {
-    "leftRailLabel": "Öne çıkan içerikler",
-    "rightRailLabel": "İş birlikleri ve iletişim",
-    "slideNavigationLabel": "Tanıtım slaytları",
-    "slideCta": "{slide}. slayda git",
-    "slideStatus": "{current} / {total}. slayt",
-    "weeklyEyebrow": "Bu hafta",
-    "weeklyTitle": "Bu haftanın gündemini okudun mu?",
-    "weeklyFallback": "Yazılım, teknoloji, tasarım ve yapay zekâ dünyasından haftalık gelişmeler.",
-    "weeklyCta": "Gündemi oku",
-    "projectsTitle": "Nasıl geliştirdiğimi merak ediyor musun?",
-    "projectsDescription": "Seçili projelerde aldığım kararları, mimariyi ve ortaya çıkan sonuçları vaka çalışmalarıyla incele.",
-    "projectsCta": "Projeleri incele",
-    "latestPostEyebrow": "Yeni yazı",
-    "latestPostTitle": "Blogda yeni ne var?",
-    "latestPostFallback": "Yazılım ve ürün geliştirme üzerine son notlarıma göz at.",
-    "latestPostCta": "Yazıyı oku",
-    "anatomyTitle": "JavaScript Anatomisi'ni izledin mi?",
-    "anatomyDescription": "JavaScript kavramlarını 1-4 dakikalık kısa ve yatay videolarla anlattığım seriyi keşfet.",
-    "anatomyCta": "Seriyi izle",
-    "youtubeEyebrow": "YouTube",
-    "youtubeTitle": "10 B+ kişilik topluluğa katıl.",
-    "youtubeDescription": "Yazılım, yapay zekâ ve ürün geliştirme üzerine uygulamalı videoları izle.",
-    "youtubeCta": "Kanala git",
-    "designSystemEyebrow": "Poyraz UI",
-    "designSystemTitle": "Bu sitenin tasarım sistemini keşfet.",
-    "designSystemDescription": "Kullandığım bileşenleri, tasarım kararlarını ve canlı örnekleri incele.",
-    "designSystemCta": "Dokümantasyonu aç",
-    "communityEyebrow": "Topluluk",
-    "communityTitle": "Kodun dışında neler yapıyorum?",
-    "communityDescription": "Workshop, hackathon, mentörlük ve gönüllülük çalışmalarımı incele.",
-    "communityCta": "Topluluk çalışmaları",
-    "referencesEyebrow": "Referanslar",
-    "referencesTitle": "Birlikte çalıştığım insanlar ne diyor?",
-    "referencesDescription": "Ekip arkadaşlarımdan ve birlikte ürettiğim insanlardan gelen yorumları oku.",
-    "referencesCta": "Referansları oku",
-    "sponsorsEyebrow": "Sponsorlar",
-    "sponsorsTitle": "Bak, bunlar bana şimdiye kadar sponsor oldu.",
-    "sponsorsDescription": "Sen de markanı yazılım ve teknoloji odaklı kitlemle buluşturmak ister misin?",
-    "sponsorsCta": "Sen de sponsor ol",
-    "contactTitle": "Bir fikrin mi var? Birlikte üretelim.",
-    "contactDescription": "Proje, iş birliği veya içerik fikrin için doğrudan iletişime geç.",
-    "contactCta": "İletişime geç",
-    "linkedinEyebrow": "LinkedIn",
-    "linkedinTitle": "Profesyonel yolculuğumu takip et.",
-    "linkedinDescription": "Projelerimi, teknik deneyimlerimi ve sektörden notlarımı LinkedIn'de paylaşıyorum.",
-    "linkedinCta": "LinkedIn'e git",
-    "instagramEyebrow": "Instagram",
-    "instagramTitle": "Teknolojinin daha kısa hâli burada.",
-    "instagramDescription": "Kısa teknik videolar, etkinliklerden anlar ve üretim sürecimin perde arkası için takip et.",
-    "instagramCta": "Instagram'da takip et"
-  },
   "About": {
     "title": "Hakkımda",
     "contactCta": "İletişime geç",
     "educationTitle": "Eğitim",
     "experienceTitle": "Deneyim",
     "certificatesTitle": "Sertifikalarım",
-    "aboutText": "Ortaokulda yazılımla tanıştığımdan beri sürekli öğrenmeye ve kendimi geliştirmeye çalışıyorum. Lise yıllarında öğrenme hevesim daha da arttı ve web geliştirme tarafında farklı teknolojileri keşfetme fırsatı buldum. Lisenin sonlarına doğru mobil dünyasına da adım attım. Şu an aktif olarak üretiyor, geliştiriyor ve en önemlisi hâlâ öğrenmeye devam ediyorum.",
+    "aboutText": "Ortaokulda yazılımla tanıştım. Lisede web tarafında farklı teknolojileri denedim, sonlarına doğru mobile de geçtim. Bugün Omedya'da full-stack geliştirici olarak çalışıyor, kendi ürünlerimi yapıyor ve öğrendiklerimi YouTube'da anlatıyorum.",
     "allCertificates": "Tüm Sertifikalar",
     "referencesTitle": "Referanslar",
     "referencesDesc": "Tüm referansları ayrı bir detay sayfasında görüntüle.",
@@ -223,7 +171,7 @@
   },
   "AnimationSources": {
     "title": "Animasyon Kaynakları",
-    "description": "Web ve mobil ürünler için hazırladığım animasyonların üretim süreçleri, promptları ve uygulanabilir kodları.",
+    "description": "Web ve mobil için yaptığım animasyonlar: nasıl yaptığım, kullandığım promptlar ve kodlar.",
     "empty": "Henüz animasyon kaynağı eklenmedi.",
     "back": "Animasyon kaynaklarına dön",
     "toc": "İçindekiler",
@@ -233,26 +181,22 @@
   },
   "Links": {
     "title": "Bağlantılarım",
-    "desc": "Burada sosyal hesaplarım, portfolyo sayfalarım ve hızlı erişim linklerimin tamamı tek yerde duruyor. Direkt açıp paylaşabilirsin.",
-    "socialLinks": "Sosyal medya bağlantıları",
-    "quickLinks": "Hızlı erişim",
-    "quickLinksDesc": "Sık kullanılan projeler, kaynaklar ve özgeçmiş",
-    "allLinks": "Tüm Linkler",
-    "allLinksDesc": "Sayfalar, kaynaklar ve sosyal profiller",
+    "desc": "Sosyal hesaplarım, sitedeki sayfalar ve sık paylaştığım bağlantılar.",
     "selectCategory": "Kategori seç",
-    "allCategories": "Tüm kategoriler",
-    "searchPlaceholder": "Link ara... github, medium, /blog",
+    "allCategories": "Tümü",
+    "searchPlaceholder": "Bağlantılarda ara",
     "searchAriaLabel": "Bağlantılarda ara",
     "empty": "Seçili filtreye uygun link bulunamadı.",
     "categories": {
       "navigation": "Sayfalar",
       "social": "Sosyal",
       "resources": "Kaynaklar"
-    }
+    },
+    "clear": "Aramayı temizle"
   },
   "Technologies": {
     "title": "Kullandığım Teknolojiler",
-    "description": "Ürün geliştirirken kullandığım ön yüz, arka yüz, veritabanı, programlama dili, tasarım ve geliştirme araçları.",
+    "description": "Projelerimde kullandığım diller, framework'ler, veritabanları ve araçlar.",
     "categories": {
       "frontend": "Ön Yüz",
       "backend": "Arka Yüz",
@@ -270,19 +214,19 @@
   "Seo": {
     "home": {
       "title": "Poyraz Avsever | Portfolyo",
-      "description": "Full-stack ürünler, yapay zeka sistemleri, modern web projeleri ve uygulanabilir yazılım içerikleri üreten Poyraz Avsever'in portfolyosu."
+      "description": "Poyraz Avsever, Omedya'da çalışan full-stack geliştirici ve teknoloji içerik üreticisi. Projeleri, yazıları ve videoları bu sitede."
     },
     "about": {
       "title": "Hakkımda",
-      "description": "Poyraz Avsever'in yazılım yolculuğunu, deneyimini, eğitimini, sertifikalarını ve topluluk çalışmalarını keşfedin."
+      "description": "Poyraz Avsever kimdir? Deneyimi, eğitimi, sertifikaları ve topluluk çalışmaları."
     },
     "references": {
       "title": "Referanslar",
-      "description": "Birlikte çalıştığım kişilerin Poyraz Avsever hakkındaki profesyonel değerlendirmelerini ve referanslarını inceleyin."
+      "description": "Poyraz Avsever ile birlikte çalışan kişilerin yazdığı referanslar ve yorumlar."
     },
     "volunteerCommunity": {
       "title": "Gönüllülük ve Topluluk",
-      "description": "Poyraz Avsever'in gönüllülük çalışmalarını, teknoloji topluluklarına katkılarını ve etkinlik deneyimlerini inceleyin."
+      "description": "Poyraz Avsever'in yer aldığı topluluklar, düzenlediği etkinlikler ve gönüllülük çalışmaları."
     },
     "blog": {
       "title": "Blog",
@@ -290,11 +234,7 @@
     },
     "projects": {
       "title": "Projeler",
-      "description": "Poyraz Avsever'in web uygulamaları, mobil ürünleri, açık kaynak araçları, tarayıcı eklentileri ve tasarım çalışmalarını keşfedin."
-    },
-    "content": {
-      "title": "İçerikler",
-      "description": "Poyraz Avsever'in YouTube videoları, LinkedIn PDF notları ve JavaScript Anatomisi video serisi."
+      "description": "Poyraz Avsever'in web uygulamaları, mobil ürünleri, açık kaynak araçları, tarayıcı eklentileri ve tasarımları."
     },
     "gallery": {
       "title": "Galeri",
@@ -302,11 +242,11 @@
     },
     "technologies": {
       "title": "Kullandığım Teknolojiler",
-      "description": "Poyraz Avsever'in ürün geliştirirken kullandığı ön yüz, arka yüz, veritabanı, programlama dili ve geliştirme araçlarını inceleyin."
+      "description": "Poyraz Avsever'in projelerinde kullandığı diller, framework'ler, veritabanları ve geliştirme araçları."
     },
     "links": {
       "title": "Bağlantılar",
-      "description": "Poyraz Avsever'in sosyal medya hesaplarına, projelerine, içeriklerine ve hızlı erişim bağlantılarına tek sayfadan ulaşın."
+      "description": "Poyraz Avsever'in sosyal medya hesapları, projeleri ve sık paylaştığı bağlantıların tamamı tek sayfada."
     },
     "contact": {
       "title": "İletişim",
@@ -325,22 +265,7 @@
     "footer": "Hızlıca açmak için {shortcut} kullan"
   },
   "Content": {
-    "youtubeTitlePrefix": "Son",
-    "youtubeTitle": "Videoları",
-    "youtubeChannel": "YouTube kanalım",
-    "youtubeEmbedTitle": "YouTube video oynatıcı",
-    "pdfTitle": "PDF Notları",
-    "linkedinProfile": "LinkedIn profilim",
-    "pdfPreviewTitle": "{name} önizleme",
-    "openPdf": "{name} PDF notunu aç",
-    "pdfModalDefaultTitle": "PDF Notu",
-    "xTitle": "JavaScript Anatomisi",
-    "xSeries": "X'teki JavaScript Anatomisi serim",
-    "xVideoTitle": "JavaScript Anatomisi, bölüm {episode}",
-    "videoUnsupported": "Tarayıcınız video oynatmayı desteklemiyor.",
-    "prev": "Önceki",
-    "next": "Sonraki",
-    "pdfNotFound": "/public/pdf içinde PDF bulunamadı."
+    "youtubeEmbedTitle": "YouTube video oynatıcı"
   },
   "Contact": {
     "email": "E-posta",
@@ -359,8 +284,6 @@
     "darkTheme": "Koyu temaya geç",
     "allProjects": "Tüm projeler",
     "allPosts": "Tüm yazılar",
-    "video": "Video",
-    "videosAndNotes": "Videolar ve notlar",
     "resources": "Kaynaklar",
     "experience": "Deneyim",
     "education": "Eğitim",
@@ -376,13 +299,12 @@
     "slogan": "Fikirden ürüne, üründen hikâyeye.",
     "subscribeYoutube": "YouTube kanalıma abone ol",
     "footerTitle": "Aklında bir fikir mi var?",
-    "footerText": "Birkaç cümleyle anlat. Nereden başlayacağımızı birlikte bulalım.",
-    "footerCta": "Fikrini anlat",
+    "footerText": "Proje, iş birliği ya da aklına takılan bir soru için bana yazabilirsin.",
+    "footerCta": "Bana yaz",
     "backToTop": "Başa dön"
   },
   "Landing": {
     "headline": "Fikri ürüne, ürünü hikâyeye dönüştürüyorum.",
-    "audienceLabel": "Kimin için",
     "experience": "Deneyim",
     "experienceAll": "Hakkımda",
     "workedWith": "Birlikte çalıştığım firmalar",
@@ -397,27 +319,8 @@
     "newsletter": "Yeni yazılar e-postana gelsin",
     "caseStudy": "Vaka çalışması",
     "visit": "Siteyi aç",
-    "audiences": {
-      "everyone": {
-        "tab": "Herkes için",
-        "text": "Ben Poyraz, <b>Omedya'da full-stack geliştiriciyim.</b> Ekiplerle ve tek başıma ürünler geliştirip yayına alıyorum. Nasıl yaptığımı da YouTube'da 10.000'den fazla kişiye sade bir dille anlatıyorum.",
-        "cta": "Beni tanı"
-      },
-      "recruiters": {
-        "tab": "İşe alanlar",
-        "text": "Bir ürünü <b>arayüzden veritabanına kadar taşıyorum.</b> Omedya'da OSTİM'in portallarını .NET ve Angular ile geliştiriyoruz. Aldığım kararları ve gerekçelerini vaka çalışmalarında okuyabilirsin.",
-        "cta": "Vaka çalışmalarını oku"
-      },
-      "founders": {
-        "tab": "Kurucular",
-        "text": "Elinde bir fikir varsa <b>çalışan bir ürüne çevirelim.</b> Bowl Bar'ın sitesini, online siparişini ve yönetim panelini uçtan uca kurdum. Sıradaki seninki olabilir.",
-        "cta": "Fikrini anlat"
-      },
-      "developers": {
-        "tab": "Geliştiriciler",
-        "text": "Öğrendiklerimi saklamıyorum: <b>açık kaynak paketler, videolar ve yazılar.</b> Haftalık gündemde de yazılım ve yapay zekâ dünyasında olanı özetliyorum.",
-        "cta": "Yazılara göz at"
-      }
-    }
+    "intro": "Ben Poyraz, <b>Omedya'da full-stack geliştiriciyim.</b> Ekiplerle ve tek başıma ürünler geliştirip yayına alıyorum. Nasıl yaptığımı da YouTube'da 10.000'den fazla kişiye sade bir dille anlatıyorum.",
+    "aboutCta": "Beni tanı",
+    "projectsCta": "Projelerime bak"
   }
 }

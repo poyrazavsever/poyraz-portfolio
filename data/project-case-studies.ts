@@ -153,7 +153,7 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
     overview: {
       tr: [
         "OSTİM ekosistemi; ana kurumsal portalın yanı sıra ARUS, HTK, ENERJİK, İSİM, KAUÇUK, MEDİKAL ve OSSA kümelerine hizmet veriyor. Her yapı kendi içeriğini, menüsünü, alan adını ve marka kimliğini korurken ortak bir backend ve yönetim panelinden yararlanıyor.",
-        "Projede backend, yönetim paneli ve herkese açık web katmanında full-stack geliştirici olarak görev aldım. Sorumluluğum yalnızca ekran geliştirmek değil; tenant çözümleme, veri erişimi, modüler içerik alanları, yeniden kullanılabilir yönetim arayüzleri ve tema üretim hattı gibi sistemi taşıyan kararların uygulamasını da kapsıyordu.",
+        "Projede backend, yönetim paneli ve herkese açık web katmanında full-stack geliştirici olarak görev aldım. Ekranların yanında tenant çözümleme, veri erişimi, modüler içerik alanları, ortak yönetim arayüzleri ve tema üretim hattını da geliştirdim.",
       ],
       en: [
         "The OSTİM ecosystem serves the main corporate portal together with ARUS, HTK, ENERJİK, İSİM, KAUÇUK, MEDİKAL, and OSSA. Each organization keeps its own content, navigation, domain, and visual identity while sharing one backend and administration system.",
@@ -823,11 +823,11 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
     overview: {
       tr: [
         "Neta, bağımsız çalışanların günlük görevlerini, proje kilometre taşlarını, müşteri ilişkilerini ve finansal görünümünü ayrı SaaS ürünlerine dağıtmadan yönetebilmesi için tasarlandı.",
-        "Ürünü fikirden arayüze, frontend'den API'ye ve self-hosted kullanım senaryosuna kadar tek başıma geliştiriyorum. Bu proje benim için yalnızca özellik üretmek değil; ürün kapsamı belirleme, teknik kararların bakım maliyetini tartma ve gerçek bir sistemi uçtan uca sahiplenme çalışması.",
+        "Tasarımını, arayüzünü, API'sini ve kendi sunucuna kurulum kısmını tek başıma geliştiriyorum. Bu projede en çok kapsamı dar tutmayı ve aldığım teknik kararların sonradan ne kadar bakım istediğini öğrendim.",
       ],
       en: [
         "Neta is designed for independent professionals who want to manage daily tasks, project milestones, client relationships, and financial visibility without scattering their work across separate SaaS products.",
-        "I develop the product alone from concept and interface design to frontend, API, and the self-hosted usage model. It is not only an exercise in shipping features; it is a way to practice product scoping, evaluate the maintenance cost of technical decisions, and own a real system end to end.",
+        "I work on the design, interface, API and self-hosted setup alone. What this project taught me most is keeping the scope small and seeing how much upkeep each technical decision asks for later.",
       ],
     },
     problem: {
