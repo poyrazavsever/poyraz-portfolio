@@ -12,7 +12,6 @@ import {
   Typography,
 } from "poyraz-ui/atoms";
 import { HomeNewsCard } from "@/components/home-news-card";
-import { PoyrazGazePortrait } from "@/components/poyraz-gaze-portrait";
 import { getResumeHref } from "@/lib/links";
 
 type HomeHeroProps = {
@@ -36,11 +35,6 @@ export function HomeHero({ children, news }: HomeHeroProps) {
   return (
     <section>
       <div className="relative flex min-h-[150px] gap-6 overflow-hidden border-b border-border pt-4 sm:pt-5">
-        {/* Rises straight out of the hero's bottom rule, no frame around it. */}
-        <PoyrazGazePortrait
-          className="-ml-3 hidden size-[184px] self-end md:block"
-          sizes="184px"
-        />
         <div className="flex max-w-2xl min-w-0 flex-col justify-center gap-2 self-center pb-4 sm:pb-5">
           <Typography
             variant="h2"

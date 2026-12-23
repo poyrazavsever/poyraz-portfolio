@@ -28,11 +28,13 @@ export function HomeNewsCard({
     >
       <div className="flex min-h-28">
         <div className="relative w-28 shrink-0 overflow-hidden border-r border-border">
+          {/* 16:9 covers are cropped to fill the box height, so they render about
+              twice as wide as the 112px column; size the source for that. */}
           <Image
             src={image}
             alt=""
             fill
-            sizes="112px"
+            sizes="256px"
             preload={priority}
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
