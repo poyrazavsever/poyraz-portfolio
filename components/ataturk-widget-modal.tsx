@@ -24,7 +24,7 @@ export function AtaturkWidgetModal({ theme }: AtaturkWidgetModalProps) {
         <button
           type="button"
           title={t("title")}
-          className={`fixed bottom-4 left-4 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-line bg-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${isOpen ? "z-40" : "z-[80]"}`}
+          className={`flex size-8 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:fixed lg:bottom-4 lg:left-4 lg:size-11 ${isOpen ? "lg:z-40" : "lg:z-[80]"}`}
           aria-label={t("title")}
         >
           <div className="relative h-full w-full">

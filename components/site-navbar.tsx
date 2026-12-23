@@ -15,6 +15,11 @@ import { getResumeHref, YOUTUBE_SUBSCRIBE_HREF } from "@/lib/links";
 import { getMenuGroups, type MenuCovers } from "@/lib/navigation";
 import { useKeyboardShortcutLabel } from "@/lib/use-keyboard-shortcut-label";
 
+const AtaturkWidgetModal = dynamic(
+  () => import("@/components/ataturk-widget-modal").then((mod) => mod.AtaturkWidgetModal),
+  { ssr: false },
+);
+
 const SearchCommand = dynamic(
   () => import("@/components/search-command").then((mod) => mod.SearchCommand),
   { ssr: false },
@@ -96,6 +101,10 @@ export function SiteNavbar({
             ))}
           </div>
           <div className="flex items-center gap-1.5">
+            {/* Sits in this row on narrow screens, floats beside the column on wide ones. */}
+            <span className="mr-1 size-8 shrink-0 lg:contents">
+              <AtaturkWidgetModal theme={theme} />
+            </span>
             <LanguageSwitcher />
             <button
               type="button"

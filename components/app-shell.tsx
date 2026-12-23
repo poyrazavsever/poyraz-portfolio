@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Announcement } from "@/components/announcement";
 import { MotionRoot } from "@/components/motion";
@@ -11,11 +10,6 @@ import { SiteThemeContext } from "@/components/site-theme-context";
 import { ENABLE_NEKO_FOLLOWER } from "@/data/site-settings";
 import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
 import type { MenuCovers } from "@/lib/navigation";
-
-const AtaturkWidgetModal = dynamic(
-  () => import("@/components/ataturk-widget-modal").then((mod) => mod.AtaturkWidgetModal),
-  { ssr: false },
-);
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -54,7 +48,6 @@ export function AppShell({ children, animationSources, menuCovers }: AppShellPro
 
   return (
     <SiteThemeContext.Provider value={activeTheme}>
-      <AtaturkWidgetModal theme={activeTheme} />
       {ENABLE_NEKO_FOLLOWER ? <NekoFollower /> : null}
       <MotionRoot />
       <SiteNavbar
