@@ -6,6 +6,12 @@ export type AnnouncementItem = {
     tr: string;
     en: string;
   };
+  /** Second half of the line, hidden on phones. */
+  detail?: {
+    tr: string;
+    en: string;
+  };
+  icon?: string;
   actionLabel: {
     tr: string;
     en: string;
@@ -19,12 +25,17 @@ export const ANNOUNCEMENT_ITEMS: AnnouncementItem[] = [
   {
     id: "main-announcement",
     text: {
-      tr: 'Yeni Projem "Commit Kingdom" Yayında!',
-      en: 'My New Project "Commit Kingdom" is Live!',
+      tr: "Yeni projem Commit Kingdom yayında.",
+      en: "My new project Commit Kingdom is live.",
     },
+    detail: {
+      tr: "Yazdığın kod krallığını büyütüyor.",
+      en: "The code you write grows your kingdom.",
+    },
+    icon: "/projects/shots/commit-kingdom-icon.webp",
     actionLabel: {
-      tr: "İncele ->",
-      en: "Explore ->",
+      tr: "İncele",
+      en: "Explore",
     },
     actionHref: TRACKED_EXTERNAL_HREFS.commitKingdom,
   },

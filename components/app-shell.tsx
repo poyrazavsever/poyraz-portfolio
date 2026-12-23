@@ -1,31 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Icon } from "@iconify/react";
-import { AnnouncementBar } from "poyraz-ui/organisms";
-import { SiteNavbar } from "@/components/site-navbar";
-import { NekoFollower } from "@/components/neko-follower";
-import { ANNOUNCEMENT_ITEMS, ENABLE_NEKO_FOLLOWER } from "@/data/site-settings";
-import { useLocale } from "next-intl";
-import { getLocalizedValue } from "@/lib/locale";
+
 import dynamic from "next/dynamic";
-import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
-import {
-  LayoutLeftPromoRail,
-  LayoutRightPromoRail,
-  type LayoutContentPromo,
-} from "@/components/layout-promo-rails";
+import { useEffect, useState } from "react";
+import { Announcement } from "@/components/announcement";
+import { NekoFollower } from "@/components/neko-follower";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteNavbar } from "@/components/site-navbar";
 import { SiteThemeContext } from "@/components/site-theme-context";
+import { ENABLE_NEKO_FOLLOWER } from "@/data/site-settings";
+import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
 
 const AtaturkWidgetModal = dynamic(
   () => import("@/components/ataturk-widget-modal").then((mod) => mod.AtaturkWidgetModal),
-  { ssr: false }
+  { ssr: false },
 );
 
 type AppShellProps = {
   children: React.ReactNode;
   animationSources: AnimationSourceSearchItem[];
-  latestAgenda: LayoutContentPromo | null;
-  latestPost: LayoutContentPromo | null;
 };
 
 export type ThemeMode = "light" | "dark";
@@ -39,64 +31,34 @@ function getInitialTheme(): ThemeMode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function AppShell({
-  children,
-  animationSources,
-  latestAgenda,
-  latestPost,
-}: AppShellProps) {
-  const locale = useLocale();
-  const announcement = ANNOUNCEMENT_ITEMS[0];
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+export function AppShell({ children, animationSources }: AppShellProps) {
+  // The server always renders light; the stored theme is picked up after
+  // hydration. The inline script in the layout prevents a flash meanwhile.
+  const [theme, setTheme] = useState<ThemeMode | null>(null);
+  const activeTheme = theme ?? "light";
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(getInitialTheme());
+  }, []);
+
+  useEffect(() => {
+    if (!theme) return;
     document.documentElement.dataset.poyrazTheme = theme;
     document.documentElement.style.colorScheme = theme;
     localStorage.setItem("poyraz-theme", theme);
   }, [theme]);
 
-  const localizedText = announcement ? getLocalizedValue(announcement.text, locale) : "";
-
   return (
-    <SiteThemeContext.Provider value={theme}>
-      <AtaturkWidgetModal theme={theme} />
+    <SiteThemeContext.Provider value={activeTheme}>
+      <AtaturkWidgetModal theme={activeTheme} />
       {ENABLE_NEKO_FOLLOWER ? <NekoFollower /> : null}
-      <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-4 px-4 min-[1420px]:grid-cols-[220px_minmax(0,896px)_220px] min-[1420px]:justify-between">
-        <LayoutLeftPromoRail
-          latestAgenda={latestAgenda}
-          latestPost={latestPost}
-        />
-        <div className="min-w-0 w-full max-w-4xl justify-self-center min-[1420px]:max-w-none">
-          <div className="pt-4">
-            <SiteNavbar
-              theme={theme}
-              onThemeChange={setTheme}
-              animationSources={animationSources}
-            />
-            {announcement ? (
-              <AnnouncementBar
-                variant="branded"
-                dismissible={false}
-                icon={<Icon icon="mdi:sparkles" width={16} height={16} />}
-                action={
-                  <a
-                    href={announcement.actionHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold underline underline-offset-4 hover:opacity-80"
-                  >
-                    {getLocalizedValue(announcement.actionLabel, locale)}
-                  </a>
-                }
-              >
-                {localizedText}
-              </AnnouncementBar>
-            ) : null}
-          </div>
-          <main className="min-w-0 py-4">{children}</main>
-        </div>
-        <LayoutRightPromoRail />
+      <SiteNavbar theme={activeTheme} onThemeChange={setTheme} animationSources={animationSources} />
+      <div className="page-column">
+        <Announcement />
+        <main className="min-w-0 pt-6">{children}</main>
       </div>
+      <SiteFooter />
     </SiteThemeContext.Provider>
   );
 }

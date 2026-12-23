@@ -2,29 +2,31 @@
 
 import { useLocale } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/routing";
-import { Button } from "poyraz-ui/atoms";
 
 export function LanguageSwitcher() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
-  const toggleLanguage = () => {
-    const nextLocale = locale === "tr" ? "en" : "tr";
-    router.replace(pathname, { locale: nextLocale });
-  };
-
   return (
-    <Button
-      type="button"
-      variant="secondary"
-      size="icon-sm"
-      radius="sm"
-      onClick={toggleLanguage}
-      className="min-w-9 cursor-pointer text-xs font-semibold"
-      aria-label={locale === "tr" ? "Switch to English" : "Türkçe'ye geç"}
-    >
-      {locale === "tr" ? "EN" : "TR"}
-    </Button>
+    <div role="group" aria-label={locale === "tr" ? "Dil" : "Language"} className="flex items-center gap-0.5 text-[13px]">
+      {(["tr", "en"] as const).map((item) => (
+        <button
+          key={item}
+          type="button"
+          lang={item}
+          aria-pressed={locale === item}
+          aria-label={item === "tr" ? "Türkçe" : "English"}
+          onClick={() => {
+            if (locale !== item) router.replace(pathname, { locale: item });
+          }}
+          className={`h-7 cursor-pointer rounded-[7px] px-1.5 transition-colors ${
+            locale === item ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {item === "tr" ? "TR" : "EN"}
+        </button>
+      ))}
+    </div>
   );
 }

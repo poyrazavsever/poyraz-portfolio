@@ -153,7 +153,13 @@
     "emptyGithub": "GitHub API response is currently empty.",
     "projectCount": "projects",
     "backToProjects": "Projects",
-    "folderBreadcrumb": "Project folder location"
+    "folderBreadcrumb": "Project folder location",
+    "title": "Projects",
+    "description": "Products, portals, tools and designs I built with teams and on my own.",
+    "openFolder": "Open folder",
+    "all": "All",
+    "openSource": "Open source",
+    "contributions": "GitHub contributions"
   },
   "ProjectCaseStudy": {
     "back": "Back to all projects",
@@ -344,5 +350,69 @@
   "AtaturkWidget": {
     "title": "Atatürk's Quote of the Day",
     "alt": "Mustafa Kemal Atatürk"
+  },
+  "Menu": {
+    "mainNavigation": "Main navigation",
+    "subscribe": "Subscribe",
+    "close": "Close",
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme",
+    "allProjects": "All projects",
+    "allPosts": "All posts",
+    "video": "Video",
+    "videosAndNotes": "Videos and notes",
+    "resources": "Resources",
+    "experience": "Experience",
+    "education": "Education",
+    "certificates": "Certificates",
+    "people": "Community",
+    "accounts": "Accounts",
+    "follow": "Follow",
+    "codeAndWriting": "Code and writing",
+    "email": "Email",
+    "coffee": "Buy me a coffee",
+    "pages": "Pages",
+    "more": "More",
+    "slogan": "Ideas into products, products into stories."
+  },
+  "Landing": {
+    "headline": "I turn ideas into products, and products into stories.",
+    "audienceLabel": "Who is it for",
+    "experience": "Experience",
+    "experienceAll": "About me",
+    "workedWith": "Companies I have worked with",
+    "work": "Selected work",
+    "workAll": "All projects",
+    "writing": "Latest writing",
+    "writingAll": "All posts",
+    "references": "What people I worked with say",
+    "referencesAll": "All references",
+    "videos": "Latest videos",
+    "videosAll": "My YouTube channel",
+    "newsletter": "Get new posts by email",
+    "caseStudy": "Case study",
+    "visit": "Visit site",
+    "audiences": {
+      "everyone": {
+        "tab": "For everyone",
+        "text": "I'm Poyraz, <b>a full-stack developer at Omedya.</b> I build and ship products, with teams and on my own. I also explain how I do it, in plain language, to more than 10,000 people on YouTube.",
+        "cta": "Get to know me"
+      },
+      "recruiters": {
+        "tab": "Recruiters",
+        "text": "I carry a product <b>from the interface down to the database.</b> At Omedya we build OSTİM's portals with .NET and Angular. My case studies cover the decisions I made and why.",
+        "cta": "Read the case studies"
+      },
+      "founders": {
+        "tab": "Founders",
+        "text": "If you have an idea, <b>let's turn it into a working product.</b> I built Bowl Bar's website, online ordering and admin panel end to end. Yours could be next.",
+        "cta": "Tell me your idea"
+      },
+      "developers": {
+        "tab": "Developers",
+        "text": "I share what I learn: <b>open-source packages, videos and articles.</b> My weekly digest sums up what happened in software and AI.",
+        "cta": "Browse the writing"
+      }
+    }
   }
 }

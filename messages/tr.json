@@ -153,7 +153,13 @@
     "emptyGithub": "GitHub API yanıtı şu anda boş.",
     "projectCount": "proje",
     "backToProjects": "Projeler",
-    "folderBreadcrumb": "Proje klasörü konumu"
+    "folderBreadcrumb": "Proje klasörü konumu",
+    "title": "Projeler",
+    "description": "Ekiplerle ve tek başıma geliştirdiğim ürünler, portallar, araçlar ve tasarımlar.",
+    "openFolder": "Klasörü aç",
+    "all": "Tümü",
+    "openSource": "Açık kaynak",
+    "contributions": "GitHub katkıları"
   },
   "ProjectCaseStudy": {
     "back": "Tüm projelere dön",
@@ -344,5 +350,69 @@
   "AtaturkWidget": {
     "title": "Bugünün Atatürk Sözü",
     "alt": "Mustafa Kemal Atatürk"
+  },
+  "Menu": {
+    "mainNavigation": "Ana navigasyon",
+    "subscribe": "Abone ol",
+    "close": "Kapat",
+    "lightTheme": "Açık temaya geç",
+    "darkTheme": "Koyu temaya geç",
+    "allProjects": "Tüm projeler",
+    "allPosts": "Tüm yazılar",
+    "video": "Video",
+    "videosAndNotes": "Videolar ve notlar",
+    "resources": "Kaynaklar",
+    "experience": "Deneyim",
+    "education": "Eğitim",
+    "certificates": "Sertifikalar",
+    "people": "Topluluk",
+    "accounts": "Hesaplar",
+    "follow": "Takip et",
+    "codeAndWriting": "Kod ve yazı",
+    "email": "E-posta",
+    "coffee": "Kahve ısmarla",
+    "pages": "Sayfalar",
+    "more": "Daha fazla",
+    "slogan": "Fikirden ürüne, üründen hikâyeye."
+  },
+  "Landing": {
+    "headline": "Fikri ürüne, ürünü hikâyeye dönüştürüyorum.",
+    "audienceLabel": "Kimin için",
+    "experience": "Deneyim",
+    "experienceAll": "Hakkımda",
+    "workedWith": "Birlikte çalıştığım firmalar",
+    "work": "Seçili işler",
+    "workAll": "Tüm projeler",
+    "writing": "Son yazılar",
+    "writingAll": "Tüm yazılar",
+    "references": "Birlikte çalıştıklarım ne diyor",
+    "referencesAll": "Tüm referanslar",
+    "videos": "Son videolar",
+    "videosAll": "YouTube kanalım",
+    "newsletter": "Yeni yazılar e-postana gelsin",
+    "caseStudy": "Vaka çalışması",
+    "visit": "Siteyi aç",
+    "audiences": {
+      "everyone": {
+        "tab": "Herkes için",
+        "text": "Ben Poyraz, <b>Omedya'da full-stack geliştiriciyim.</b> Ekiplerle ve tek başıma ürünler geliştirip yayına alıyorum. Nasıl yaptığımı da YouTube'da 10.000'den fazla kişiye sade bir dille anlatıyorum.",
+        "cta": "Beni tanı"
+      },
+      "recruiters": {
+        "tab": "İşe alanlar",
+        "text": "Bir ürünü <b>arayüzden veritabanına kadar taşıyorum.</b> Omedya'da OSTİM'in portallarını .NET ve Angular ile geliştiriyoruz. Aldığım kararları ve gerekçelerini vaka çalışmalarında okuyabilirsin.",
+        "cta": "Vaka çalışmalarını oku"
+      },
+      "founders": {
+        "tab": "Kurucular",
+        "text": "Elinde bir fikir varsa <b>çalışan bir ürüne çevirelim.</b> Bowl Bar'ın sitesini, online siparişini ve yönetim panelini uçtan uca kurdum. Sıradaki seninki olabilir.",
+        "cta": "Fikrini anlat"
+      },
+      "developers": {
+        "tab": "Geliştiriciler",
+        "text": "Öğrendiklerimi saklamıyorum: <b>açık kaynak paketler, videolar ve yazılar.</b> Haftalık gündemde de yazılım ve yapay zekâ dünyasında olanı özetliyorum.",
+        "cta": "Yazılara göz at"
+      }
+    }
   }
 }

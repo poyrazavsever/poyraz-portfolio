@@ -1,0 +1,139 @@
+/* Adapted from the drapeui mega-menu block: the panel is laid out at full size
+   and only its clip-path moves, so switching items never reflows the page. */
+.header {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100px;
+  height: 2px;
+  background: var(--poyraz-primary);
+  transform: scaleX(0.4);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--ease), opacity 0.2s ease;
+}
+
+.header[data-open="false"] .line {
+  opacity: 0;
+}
+
+.panel {
+  --l: 0px;
+  --r: 0px;
+  --b: 0px;
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  display: grid;
+  align-items: start;
+  background: var(--panel);
+  color: var(--poyraz-foreground);
+  clip-path: inset(0 var(--r) var(--b) var(--l) round 14px);
+  transition: clip-path 0.5s var(--ease), visibility 0s;
+}
+
+.panel[data-open="false"] {
+  visibility: hidden;
+  clip-path: inset(0 var(--r) 100% var(--l) round 14px);
+  transition: clip-path 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.28s;
+}
+
+.pane {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 10px;
+  width: var(--width);
+  padding: 10px 10px 20px;
+  transition: transform 0.5s var(--ease), visibility 0s;
+}
+
+.pane[data-place="before"] {
+  transform: translateX(-60px);
+}
+
+.pane[data-place="after"] {
+  transform: translateX(60px);
+}
+
+.pane:not([data-place="on"]) {
+  z-index: 0;
+  visibility: hidden;
+  transition: transform 0.5s var(--ease), visibility 0s 0.36s;
+}
+
+.card {
+  position: relative;
+  display: block;
+  height: var(--card);
+  overflow: hidden;
+  border-radius: 8px;
+  transition: opacity 0.12s ease;
+}
+
+.pane:not([data-place="on"]) .card {
+  opacity: 0;
+  transition: opacity 0.24s ease 0.1s;
+}
+
+.reveal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  clip-path: inset(0);
+  transition: clip-path 0.62s var(--ease) calc(var(--n) * 30ms);
+}
+
+.pane[data-place="after"] .reveal {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0s 0.36s;
+}
+
+.pane[data-place="before"] .reveal {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0s 0.36s;
+}
+
+.reveal img {
+  transition: transform 0.8s var(--ease) calc(var(--n) * 30ms);
+}
+
+.pane:not([data-place="on"]) .reveal img {
+  transform: scale(1.14);
+  transition: transform 0s 0.36s;
+}
+
+.card:hover .reveal img {
+  transform: scale(1.04);
+  transition: transform 0.6s var(--ease);
+}
+
+.links {
+  transition: opacity 0.3s ease 0.06s;
+}
+
+.pane:not([data-place="on"]) .links {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .pane,
+  .reveal,
+  .reveal img,
+  .line,
+  .card,
+  .links {
+    transition: none !important;
+  }
+}
