@@ -13,10 +13,10 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const LEVEL_CLASSES: Record<GithubContributionDay["level"], string> = {
   0: "github-contribution-empty",
-  1: "fill-[#ff7373]",
-  2: "fill-[#ff5959]",
+  1: "fill-[#f8b9bc]",
+  2: "fill-[#ee7178]",
   3: "fill-[#dc2626]",
-  4: "fill-[#b01e1e]",
+  4: "fill-[#991218]",
 };
 
 type ContributionGraphLabels = {
@@ -140,7 +140,7 @@ export function GithubContributionGraph({
   const tooltipBelow = Boolean(activeDay && activeDay.y < 48);
 
   return (
-    <div className="overflow-x-auto rounded-sm">
+    <div className="no-scrollbar overflow-x-auto">
       <div
         className="relative min-w-[740px]"
         style={{ aspectRatio: `${graph.width} / ${GRAPH_HEIGHT}` }}
@@ -188,7 +188,7 @@ export function GithubContributionGraph({
                       y={day.y}
                       width={CELL_SIZE}
                       height={CELL_SIZE}
-                      rx="1"
+                      rx="2"
                       role="gridcell"
                       tabIndex={0}
                       aria-label={label}
@@ -208,7 +208,7 @@ export function GithubContributionGraph({
         {activeDay ? (
           <div
             role="tooltip"
-            className="pointer-events-none absolute z-10 max-w-56 -translate-x-1/2 rounded-sm border border-border bg-popover px-2 py-1 text-center text-xs text-popover-foreground shadow-md"
+            className="pointer-events-none absolute z-10 max-w-56 -translate-x-1/2 rounded-[7px] border border-line bg-popover px-2 py-1 text-center text-xs text-popover-foreground"
             style={{
               left: `${(tooltipX / graph.width) * 100}%`,
               top: `${
