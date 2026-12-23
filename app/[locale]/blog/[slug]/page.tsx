@@ -1,12 +1,14 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { Metadata } from "next";
 import { BlogDetailContent } from "@/components/blog-detail-content";
-import { ArticleJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ArticleJsonLd } from "@/components/json-ld";
 import { getBlogDetailBySlug, getBlogTranslations } from "@/data/blog-detail";
 import { isNewsletterCategory } from "@/data/blog";
 import { getShareCardPath } from "@/lib/article-share";
 import {
+  clipDescription,
   createAlternates,
+  fitTitle,
   getAbsoluteUrl,
   getLocalizedUrl,
   type SiteLocale,
@@ -29,10 +31,7 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
   const siteLocale = locale as SiteLocale;
   const translations = await getBlogTranslations(post);
   const paths = Object.fromEntries(
-    translations.map((translation) => [
-      translation.lang,
-      `/blog/${translation.slug}`,
-    ]),
+    translations.map((translation) => [translation.lang, `/blog/${translation.slug}`]),
   );
   const url = getLocalizedUrl(siteLocale, `/blog/${post.slug}`);
   const socialImage = getAbsoluteUrl(
@@ -45,8 +44,8 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
   );
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: fitTitle(post.title),
+    description: clipDescription(post.excerpt),
     alternates: createAlternates(siteLocale, paths),
     openGraph: {
       title: post.title,
@@ -55,10 +54,7 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
       type: "article",
       siteName: "Poyraz Avsever",
       locale: locale === "en" ? "en_US" : "tr_TR",
-      alternateLocale:
-        translations.length > 1
-          ? [locale === "en" ? "tr_TR" : "en_US"]
-          : undefined,
+      alternateLocale: translations.length > 1 ? [locale === "en" ? "tr_TR" : "en_US"] : undefined,
       publishedTime: post.date,
       authors: [post.author],
       images: [
@@ -102,6 +98,11 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         datePublished={post.date}
         authorName={post.author}
         locale={locale as SiteLocale}
+      />
+      <BreadcrumbJsonLd
+        locale={locale as SiteLocale}
+        url={getLocalizedUrl(locale as SiteLocale, `/blog/${post.slug}`)}
+        title={post.title}
       />
       <BlogDetailContent post={post} />
     </>

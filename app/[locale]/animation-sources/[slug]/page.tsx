@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AnimationSourceDetailContent } from "@/components/animation-source-detail-content";
-import { ArticleJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ArticleJsonLd } from "@/components/json-ld";
+import { getAnimationSourceBySlug, listAnimationSources } from "@/data/animation-sources";
 import {
-  getAnimationSourceBySlug,
-  listAnimationSources,
-} from "@/data/animation-sources";
-import {
+  clipDescription,
+  fitTitle,
   createAlternates,
   getAbsoluteUrl,
   getLocalizedUrl,
@@ -39,13 +38,16 @@ export async function generateMetadata({
 
   const siteLocale = locale as SiteLocale;
   const path = `/animation-sources/${source.slug}`;
+  // Only name the languages this source really exists in.
+  const translations = (await listAnimationSources()).filter((item) => item.slug === source.slug);
+  const paths = Object.fromEntries(translations.map((item) => [item.lang, path]));
   const url = getLocalizedUrl(siteLocale, path);
   const socialImageUrl = getAbsoluteUrl(source.coverImage);
 
   return {
-    title: source.title,
-    description: source.excerpt,
-    alternates: createAlternates(siteLocale, { tr: path, en: path }),
+    title: fitTitle(source.title),
+    description: clipDescription(source.excerpt),
+    alternates: createAlternates(siteLocale, paths),
     openGraph: {
       title: source.title,
       description: source.excerpt,
@@ -89,10 +91,7 @@ export default async function AnimationSourceDetailPage({
 
   if (!source) notFound();
 
-  const url = getLocalizedUrl(
-    locale as SiteLocale,
-    `/animation-sources/${source.slug}`,
-  );
+  const url = getLocalizedUrl(locale as SiteLocale, `/animation-sources/${source.slug}`);
 
   return (
     <>
@@ -105,6 +104,7 @@ export default async function AnimationSourceDetailPage({
         authorName={source.author}
         locale={locale === "en" ? "en" : "tr"}
       />
+      <BreadcrumbJsonLd locale={locale as SiteLocale} url={url} title={source.title} />
       <AnimationSourceDetailContent source={source} />
     </>
   );

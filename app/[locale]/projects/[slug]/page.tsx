@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectCaseStudyContent } from "@/components/project-case-study-content";
-import { ProjectCaseStudyJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ProjectCaseStudyJsonLd } from "@/components/json-ld";
 import {
   getProjectCaseStudy,
   PROJECT_CASE_STUDY_SLUGS,
   type ProjectCaseStudyLocale,
 } from "@/data/project-case-studies";
-import {
-  createAlternates,
-  getAbsoluteUrl,
-  getLocalizedUrl,
-} from "@/lib/seo";
+import { clipDescription, createAlternates, getAbsoluteUrl, getLocalizedUrl } from "@/lib/seo";
 
 type ProjectCaseStudyPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -25,9 +21,7 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export async function generateMetadata({
-  params,
-}: ProjectCaseStudyPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProjectCaseStudyPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
   const siteLocale: ProjectCaseStudyLocale = locale === "en" ? "en" : "tr";
   const project = getProjectCaseStudy(slug, siteLocale);
@@ -43,8 +37,8 @@ export async function generateMetadata({
   const socialImageUrl = getAbsoluteUrl(project.image);
 
   return {
-    title: project.title,
-    description: project.summary,
+    title: `${project.title}: ${siteLocale === "en" ? "Case Study" : "Vaka Çalışması"}`,
+    description: clipDescription(project.summary),
     alternates: createAlternates(siteLocale, { tr: path, en: path }),
     openGraph: {
       title: project.title,
@@ -73,9 +67,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectCaseStudyPage({
-  params,
-}: ProjectCaseStudyPageProps) {
+export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyPageProps) {
   const { locale, slug } = await params;
   const siteLocale: ProjectCaseStudyLocale = locale === "en" ? "en" : "tr";
   const project = getProjectCaseStudy(slug, siteLocale);
@@ -97,6 +89,7 @@ export default async function ProjectCaseStudyPage({
         technologies={project.technologies}
         features={project.results.map((result) => result.description)}
       />
+      <BreadcrumbJsonLd locale={siteLocale} url={url} title={project.title} />
       <ProjectCaseStudyContent project={project} />
     </>
   );

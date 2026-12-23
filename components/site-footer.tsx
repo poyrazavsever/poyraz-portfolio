@@ -14,7 +14,7 @@ const SOCIAL_BUTTONS = ["youtube", "github", "linkedin", "instagram", "x", "tikt
 function FooterColumn({ title, links }: { title: string; links: MenuLink[] }) {
   return (
     <div>
-      <h2 className="text-[13.5px] font-semibold text-white">{title}</h2>
+      <p className="text-[13.5px] font-semibold text-white">{title}</p>
       <ul className="mt-3">
         {links.map((link) => (
           <li key={`${link.label}-${link.href}`}>
@@ -94,7 +94,6 @@ export function SiteFooter() {
               { label: t("projects"), href: "/projects" },
               { label: "Blog", href: "/blog" },
               { label: t("agenda"), href: "/agenda" },
-              { label: t("content"), href: "/content" },
               { label: t("gallery"), href: "/gallery" },
               { label: t("contact"), href: "/contact" },
             ]}

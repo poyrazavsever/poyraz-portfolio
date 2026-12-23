@@ -153,16 +153,22 @@ export function ArticleMarkdown({
   markdown: string;
   slugify: (text: string) => string;
 }) {
+  // Some posts start at h3; lift them so the outline has no gap after the title.
+  const outline = markdown.replace(/```[\s\S]*?```/g, "");
+  const lift = !/^#{1,2}\s/m.test(outline);
+  const Third = lift ? "h2" : "h3";
+  const Fourth = lift ? "h3" : "h4";
+
   return (
-    <div className={styles.prose}>
+    <div data-reveal-group className={styles.prose}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           // The page header owns the only h1.
           h1: ({ children }) => <h2 id={slugify(extractText(children))}>{children}</h2>,
           h2: ({ children }) => <h2 id={slugify(extractText(children))}>{children}</h2>,
-          h3: ({ children }) => <h3 id={slugify(extractText(children))}>{children}</h3>,
-          h4: ({ children }) => <h4 id={slugify(extractText(children))}>{children}</h4>,
+          h3: ({ children }) => <Third id={slugify(extractText(children))}>{children}</Third>,
+          h4: ({ children }) => <Fourth id={slugify(extractText(children))}>{children}</Fourth>,
           p: ({ node, children }) => {
             const hasImage = node?.children.some(
               (child) => child.type === "element" && child.tagName === "img",

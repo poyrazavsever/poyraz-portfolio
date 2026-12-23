@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 const FEED_PATH = "/rss.xml";
 const FEED_TITLE = "Poyraz Avsever Blog";
 const FEED_DESCRIPTION =
-  "Poyraz Avsever'in blog yazilari, yazilim notlari ve teknik icerikleri.";
+  "Poyraz Avsever'in blog yazıları, yazılım notları ve haftalık gündemi.";
 
 function toAbsoluteUrl(pathOrUrl: string) {
   try {

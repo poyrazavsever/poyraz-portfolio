@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ExperienceList } from "@/components/experience-list";
+import { HomeJsonLd } from "@/components/json-ld";
 import { HomeHero } from "@/components/home-hero";
 import { HomePostsSection } from "@/components/home-posts-section";
 import { HomeProjectsSection } from "@/components/home-projects-section";
@@ -31,13 +32,15 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const [posts, t] = await Promise.all([
+  const [posts, t, seo] = await Promise.all([
     getHomeBlogNews(locale, 5),
     getTranslations({ locale, namespace: "Landing" }),
+    getTranslations({ locale, namespace: "Seo.home" }),
   ]);
 
   return (
     <div className="flex flex-col gap-20 sm:gap-24">
+      <HomeJsonLd locale={locale === "en" ? "en" : "tr"} description={seo("description")} />
       <HomeHero />
       <section>
         <SectionHeader title={t("experience")} href="/about" linkLabel={t("experienceAll")} />
@@ -55,9 +58,7 @@ export default async function Home({
       <HomeVideosSection />
       <section>
         <SectionHeader title={t("newsletter")} />
-        <div data-reveal>
-          <NewsletterSubscriptionOptions />
-        </div>
+        <NewsletterSubscriptionOptions />
       </section>
     </div>
   );

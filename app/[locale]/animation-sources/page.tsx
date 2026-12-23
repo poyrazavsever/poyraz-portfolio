@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageJsonLd } from "@/components/json-ld";
 import { AnimationSourcesContent } from "@/components/animation-sources-content";
 import { listAnimationSources } from "@/data/animation-sources";
-import {
-  createAlternates,
-  getAbsoluteUrl,
-  getLocalizedUrl,
-  type SiteLocale,
-} from "@/lib/seo";
+import { createAlternates, getAbsoluteUrl, getLocalizedUrl, type SiteLocale } from "@/lib/seo";
 
 type AnimationSourcesPageProps = {
   params: Promise<{ locale: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: AnimationSourcesPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: AnimationSourcesPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "AnimationSources" });
   const siteLocale = locale as SiteLocale;
@@ -56,9 +50,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function AnimationSourcesPage({
-  params,
-}: AnimationSourcesPageProps) {
+export default async function AnimationSourcesPage({ params }: AnimationSourcesPageProps) {
   const { locale } = await params;
   const [sources, t] = await Promise.all([
     listAnimationSources(locale),
@@ -66,11 +58,19 @@ export default async function AnimationSourcesPage({
   ]);
 
   return (
-    <AnimationSourcesContent
-      title={t("title")}
-      description={t("description")}
-      sources={sources}
-      emptyLabel={t("empty")}
-    />
+    <>
+      <PageJsonLd
+        locale={locale}
+        namespace="AnimationSources"
+        path="/animation-sources"
+        type="CollectionPage"
+      />
+      <AnimationSourcesContent
+        title={t("title")}
+        description={t("description")}
+        sources={sources}
+        emptyLabel={t("empty")}
+      />
+    </>
   );
 }

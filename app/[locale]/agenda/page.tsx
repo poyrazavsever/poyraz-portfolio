@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/json-ld";
 import { getTranslations } from "next-intl/server";
 import { BlogContent } from "@/components/blog-content";
 import { getAgendaPageData } from "@/data/blog";
@@ -28,12 +29,15 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
   const { locale } = await params;
   const resolved = searchParams ? await searchParams : undefined;
   const pageParam = Array.isArray(resolved?.page) ? resolved.page[0] : resolved?.page;
-  const searchParam = Array.isArray(resolved?.search)
-    ? resolved.search[0]
-    : resolved?.search;
+  const searchParam = Array.isArray(resolved?.search) ? resolved.search[0] : resolved?.search;
   const page = Number(pageParam ?? "1");
   const currentPage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
   const data = await getAgendaPageData(locale, currentPage, 12, searchParam);
 
-  return <BlogContent data={data} section="agenda" />;
+  return (
+    <>
+      <PageJsonLd locale={locale} namespace="Agenda" path="/agenda" type="CollectionPage" />
+      <BlogContent data={data} section="agenda" />
+    </>
+  );
 }

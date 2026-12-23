@@ -28,7 +28,6 @@ type StaticSeoPage =
   | "volunteerCommunity"
   | "blog"
   | "projects"
-  | "content"
   | "gallery"
   | "technologies"
   | "links"
@@ -54,6 +53,20 @@ export function getLocalizedUrl(locale: SiteLocale, path: string) {
   return getAbsoluteUrl(getLocalizedPath(locale, path));
 }
 
+/** Cuts a description at a word so search results never show half a sentence. */
+export function clipDescription(value: string, max = 158) {
+  const text = value.replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const sentence = text.slice(0, max + 1).match(/^.{80,}[.!?](?=\s)/)?.[0];
+  if (sentence) return sentence;
+  return `${text.slice(0, max - 1).replace(/[\s,;:.]+\S*$/, "")}…`;
+}
+
+/** Long titles go without the site name, so the title itself is not cut. */
+export function fitTitle(title: string): Metadata["title"] {
+  return title.length > 48 ? { absolute: title } : title;
+}
+
 export function createAlternates(
   locale: SiteLocale,
   paths: LocalePaths,
@@ -77,6 +90,7 @@ export function createAlternates(
   return {
     canonical: getLocalizedUrl(locale, currentPath),
     languages,
+    types: { "application/rss+xml": getAbsoluteUrl("/rss.xml") },
   };
 }
 

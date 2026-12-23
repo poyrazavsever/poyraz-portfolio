@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageJsonLd } from "@/components/json-ld";
 import { MediaKitContent } from "@/components/media-kit-content";
 import type { MediaKitLocale } from "@/data/media-kit";
 import { createPageMetadata } from "@/lib/seo";
@@ -9,18 +10,26 @@ type MediaKitPageProps = {
   params: Promise<{ locale: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: MediaKitPageProps): Promise<Metadata> {
+const META = {
+  tr: {
+    title: "Medya Kiti",
+    description:
+      "Poyraz Avsever'in YouTube kanal verileri, izleyici profili, birlikte çalıştığı markalar ve iş birliği formatları.",
+  },
+  en: {
+    title: "Media Kit",
+    description:
+      "Poyraz Avsever's YouTube channel figures, audience profile, past brand partners and collaboration formats.",
+  },
+};
+
+export async function generateMetadata({ params }: MediaKitPageProps): Promise<Metadata> {
   const { locale } = await params;
   const isTurkish = locale === "tr";
 
   return createPageMetadata({
     locale: isTurkish ? "tr" : "en",
-    title: isTurkish ? "Medya Kiti" : "Media Kit",
-    description: isTurkish
-      ? "Poyraz Avsever sponsorluk ve marka iş birlikleri medya kiti."
-      : "Poyraz Avsever media kit for sponsorships and brand partnerships.",
+    ...META[isTurkish ? "tr" : "en"],
     path: "/media-kit",
   });
 }
@@ -35,9 +44,9 @@ export default async function MediaKitPage({ params }: MediaKitPageProps) {
   const youtubeStats = await getYouTubeChannelStats();
 
   return (
-    <MediaKitContent
-      locale={locale as MediaKitLocale}
-      youtubeStats={youtubeStats}
-    />
+    <>
+      <PageJsonLd locale={locale} path="/media-kit" {...META[locale]} />
+      <MediaKitContent locale={locale as MediaKitLocale} youtubeStats={youtubeStats} />
+    </>
   );
 }

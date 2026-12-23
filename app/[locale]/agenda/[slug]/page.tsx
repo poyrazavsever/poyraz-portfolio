@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogDetailContent } from "@/components/blog-detail-content";
-import { ArticleJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ArticleJsonLd } from "@/components/json-ld";
 import { getBlogDetailBySlug, getBlogTranslations } from "@/data/blog-detail";
 import { isNewsletterCategory } from "@/data/blog";
 import { getShareCardPath } from "@/lib/article-share";
 import {
+  clipDescription,
   createAlternates,
+  fitTitle,
   getAbsoluteUrl,
   getLocalizedUrl,
   type SiteLocale,
@@ -16,9 +18,7 @@ type AgendaDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: AgendaDetailPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: AgendaDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await getBlogDetailBySlug(slug);
 
@@ -29,10 +29,7 @@ export async function generateMetadata({
   const siteLocale = locale as SiteLocale;
   const translations = await getBlogTranslations(post);
   const paths = Object.fromEntries(
-    translations.map((translation) => [
-      translation.lang,
-      `/agenda/${translation.slug}`,
-    ]),
+    translations.map((translation) => [translation.lang, `/agenda/${translation.slug}`]),
   );
   const url = getLocalizedUrl(siteLocale, `/agenda/${post.slug}`);
   const socialImage = getAbsoluteUrl(
@@ -45,8 +42,8 @@ export async function generateMetadata({
   );
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: fitTitle(post.title),
+    description: clipDescription(post.excerpt),
     alternates: createAlternates(siteLocale, paths),
     openGraph: {
       title: post.title,
@@ -55,10 +52,7 @@ export async function generateMetadata({
       type: "article",
       siteName: "Poyraz Avsever",
       locale: locale === "en" ? "en_US" : "tr_TR",
-      alternateLocale:
-        translations.length > 1
-          ? [locale === "en" ? "tr_TR" : "en_US"]
-          : undefined,
+      alternateLocale: translations.length > 1 ? [locale === "en" ? "tr_TR" : "en_US"] : undefined,
       publishedTime: post.date,
       authors: [post.author],
       images: [
@@ -88,10 +82,7 @@ export default async function AgendaDetailPage({ params }: AgendaDetailPageProps
     notFound();
   }
 
-  const url = getLocalizedUrl(
-    locale as SiteLocale,
-    `/agenda/${post.slug}`,
-  );
+  const url = getLocalizedUrl(locale as SiteLocale, `/agenda/${post.slug}`);
 
   return (
     <>
@@ -103,6 +94,11 @@ export default async function AgendaDetailPage({ params }: AgendaDetailPageProps
         datePublished={post.date}
         authorName={post.author}
         locale={locale as SiteLocale}
+      />
+      <BreadcrumbJsonLd
+        locale={locale as SiteLocale}
+        url={getLocalizedUrl(locale as SiteLocale, `/agenda/${post.slug}`)}
+        title={post.title}
       />
       <BlogDetailContent post={post} section="agenda" />
     </>

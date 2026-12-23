@@ -1,10 +1,15 @@
+import { PageJsonLd } from "@/components/json-ld";
 import { BlogContent } from "@/components/blog-content";
 import { getBlogPageData } from "@/data/blog";
 import { getStaticPageMetadata } from "@/lib/seo";
 
 type BlogPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ page?: string | string[]; category?: string | string[]; search?: string | string[] }>;
+  searchParams?: Promise<{
+    page?: string | string[];
+    category?: string | string[];
+    search?: string | string[];
+  }>;
 };
 
 export async function generateMetadata({ params }: BlogPageProps) {
@@ -24,5 +29,10 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
   const currentPage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
   const data = await getBlogPageData(locale, currentPage, 12, categoryParam, searchParam);
 
-  return <BlogContent data={data} />;
+  return (
+    <>
+      <PageJsonLd locale={locale} page="blog" path="/blog" type="CollectionPage" />
+      <BlogContent data={data} />
+    </>
+  );
 }

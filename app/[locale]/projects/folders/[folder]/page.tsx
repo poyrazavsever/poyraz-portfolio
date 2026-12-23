@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectFolderContent } from "@/components/project-folder-content";
-import { ProjectsJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ProjectsJsonLd } from "@/components/json-ld";
 import {
   getProjectFolder,
   getProjectFolderPath,
   PROJECT_FOLDER_SLUGS,
 } from "@/data/project-folders";
 import { getLocalizedValue } from "@/lib/locale";
-import {
-  createAlternates,
-  getLocalizedUrl,
-  type SiteLocale,
-} from "@/lib/seo";
+import { clipDescription, createPageMetadata, getLocalizedUrl, type SiteLocale } from "@/lib/seo";
 
 type ProjectFolderPageProps = {
   params: Promise<{ locale: string; folder: string }>;
@@ -26,9 +22,7 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export async function generateMetadata({
-  params,
-}: ProjectFolderPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ProjectFolderPageProps): Promise<Metadata> {
   const { locale, folder: slug } = await params;
   const siteLocale: SiteLocale = locale === "en" ? "en" : "tr";
   const folder = getProjectFolder(slug);
@@ -45,25 +39,17 @@ export async function generateMetadata({
   }`;
   const description = getLocalizedValue(folder.description, siteLocale);
 
-  return {
+  const names = folder.items.map((item) => getLocalizedValue(item.title, siteLocale)).join(", ");
+
+  return createPageMetadata({
+    locale: siteLocale,
     title,
-    description,
-    alternates: createAlternates(siteLocale, { tr: path, en: path }),
-    openGraph: {
-      title,
-      description,
-      url: getLocalizedUrl(siteLocale, path),
-      siteName: "Poyraz Avsever",
-      type: "website",
-      locale: siteLocale === "en" ? "en_US" : "tr_TR",
-      alternateLocale: siteLocale === "en" ? ["tr_TR"] : ["en_US"],
-    },
-  };
+    description: clipDescription(`${description} ${names}.`),
+    path,
+  });
 }
 
-export default async function ProjectFolderPage({
-  params,
-}: ProjectFolderPageProps) {
+export default async function ProjectFolderPage({ params }: ProjectFolderPageProps) {
   const { locale, folder: slug } = await params;
   const siteLocale: SiteLocale = locale === "en" ? "en" : "tr";
   const folder = getProjectFolder(slug);
@@ -84,6 +70,11 @@ export default async function ProjectFolderPage({
           url: project.href,
           technologies: project.technologies,
         }))}
+      />
+      <BreadcrumbJsonLd
+        locale={siteLocale}
+        url={getLocalizedUrl(siteLocale, getProjectFolderPath(folder.slug))}
+        title={getLocalizedValue(folder.title, siteLocale)}
       />
       <ProjectFolderContent folder={folder} />
     </>
