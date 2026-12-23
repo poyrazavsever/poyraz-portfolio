@@ -5,7 +5,8 @@
 
 /*
  * Design system
- * - One 840px column, hairlines instead of boxes, no decorative shadows.
+ * - One 840px column, hairlines instead of boxes. Only buttons and device
+ *   frames are raised.
  * - Plus Jakarta Sans for headings, Geist for everything else, Geist Mono for
  *   data such as versions and dates in tables.
  * - Red is an accent: active state, highlights and links. Never a surface.
@@ -106,23 +107,77 @@ html[data-poyraz-theme="dark"] {
     transform: scale(0.98);
   }
 
-  .btn-solid {
-    background: var(--poyraz-foreground);
-    color: var(--poyraz-background);
-  }
-
-  .btn-solid:hover {
-    background: color-mix(in srgb, var(--poyraz-foreground) 84%, transparent);
+  /*
+   * Raised buttons: a lit top edge, a shaded bottom edge and a soft shadow.
+   * line = paper, solid = ink, glow = brand red with a coloured glow.
+   */
+  .btn-line,
+  .btn-solid,
+  .btn-glow {
+    border: 0;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease,
+      filter 180ms ease;
   }
 
   .btn-line {
-    border-color: var(--line);
-    background: var(--poyraz-background);
+    background: linear-gradient(180deg, #ffffff, #f3f3f5);
     color: var(--poyraz-foreground);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.05), 0 0 0 1px rgb(12 12 16 / 0.1),
+      0 1px 2px rgb(12 12 16 / 0.08), 0 6px 12px -6px rgb(12 12 16 / 0.18);
   }
 
-  .btn-line:hover {
-    border-color: color-mix(in srgb, var(--poyraz-foreground) 28%, transparent);
+  html[data-poyraz-theme="dark"] .btn-line,
+  .btn-line.btn-on-dark {
+    background: linear-gradient(180deg, #2f2f35, #202024);
+    color: #f1f1f3;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.35),
+      0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4),
+      0 8px 14px -7px rgb(0 0 0 / 0.7);
+  }
+
+  .btn-solid {
+    background: linear-gradient(180deg, #3a3a42, #141417 70%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -2px 4px rgb(0 0 0 / 0.4),
+      0 0 0 1px #0b0b0d, 0 1px 2px rgb(12 12 16 / 0.2), 0 9px 16px -8px rgb(12 12 16 / 0.55);
+  }
+
+  html[data-poyraz-theme="dark"] .btn-solid {
+    background: linear-gradient(180deg, #ffffff, #dcdce1);
+    color: #0b0b0d;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgb(0 0 0 / 0.1), 0 0 0 1px #ffffff1f,
+      0 9px 20px -9px rgb(255 255 255 / 0.28);
+  }
+
+  .btn-glow {
+    background: radial-gradient(90% 75% at 50% 0%, rgb(255 255 255 / 0.2), transparent 70%),
+      linear-gradient(180deg, #e8303a, #d0121a);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 6px rgb(255 255 255 / 0.18),
+      inset 0 -2px 4px rgb(110 0 6 / 0.35), 0 0 0 1px #b80f17, 0 1px 2px rgb(120 6 12 / 0.3),
+      0 10px 20px -7px rgb(226 27 35 / 0.6);
+  }
+
+  @media (hover: hover) {
+    .btn-line:hover,
+    .btn-solid:hover,
+    .btn-glow:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .btn-glow:hover {
+      filter: brightness(1.07) saturate(1.05);
+    }
+  }
+
+  .btn-line:active,
+  .btn-solid:active,
+  .btn-glow:active {
+    transform: translateY(1px) scale(0.985);
+    filter: brightness(0.97);
+    transition-duration: 70ms;
   }
 
   .btn-quiet {
@@ -158,6 +213,14 @@ html[data-poyraz-theme="dark"] {
   .btn-nudge:hover svg:last-child,
   .link-arrow:hover svg {
     transform: translate(2px, 0);
+  }
+
+  .btn-back svg {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-back:hover svg {
+    transform: translateX(-3px);
   }
 
   .link-arrow {
@@ -229,6 +292,28 @@ html[data-poyraz-theme="dark"] {
     image-rendering: pixelated;
   }
 
+  /* Tabs with a sliding underline (components/motion.tsx) */
+  .tab-bar {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+
+  .tab-bar-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--poyraz-primary);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tab-bar-line[data-placed] {
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   .edge-fade {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
@@ -245,6 +330,50 @@ html[data-poyraz-theme="dark"] {
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * Entrances. `.enter` plays with the first paint (order with --i); reveals are
+ * driven by MotionRoot and only hide anything while html[data-motion] is set.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(5px);
+  }
+}
+
+.enter {
+  animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 75ms);
+}
+
+html[data-motion] :is([data-reveal], [data-reveal-group] > *):not([data-shown]) {
+  opacity: 0;
+}
+
+html[data-motion] [data-shown] {
+  animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@media print {
+  html[data-motion] :is([data-reveal], [data-reveal-group] > *) {
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  html[data-motion] [data-shown] {
+    animation: none;
+  }
+
+  .tab-bar-line[data-placed],
+  .btn {
+    transition: none;
   }
 }
 

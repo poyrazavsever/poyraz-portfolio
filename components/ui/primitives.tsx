@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/routing";
 
@@ -54,7 +54,7 @@ export function SectionHeader({
   id?: string;
 }) {
   return (
-    <div className="mb-5 flex items-baseline justify-between gap-4">
+    <div data-reveal className="mb-5 flex items-baseline justify-between gap-4">
       <h2
         id={id}
         className="font-display text-[19px] font-bold tracking-[-0.025em] text-foreground"
@@ -76,39 +76,59 @@ export function PageHeader({
   title,
   description,
   back,
+  inlineBack,
   children,
 }: {
   title: string;
   description?: ReactNode;
   back?: { href: string; label: string };
+  /** Puts the back button next to the title instead of above it. */
+  inlineBack?: boolean;
   children?: ReactNode;
 }) {
   return (
     <header className="pt-4 pb-9 sm:pt-8 sm:pb-11">
-      {back ? (
-        <Link href={back.href} className="link-arrow mb-6">
+      {back && !inlineBack ? (
+        <Link href={back.href} className="enter btn btn-sm btn-line btn-back mb-6">
           <Icon icon="lucide:arrow-left" width={15} height={15} aria-hidden="true" />
           {back.label}
         </Link>
       ) : null}
-      <h1 className="font-display text-[30px] leading-[1.12] font-extrabold tracking-[-0.035em] text-balance sm:text-[38px]">
-        {title}
-      </h1>
+      <div className="enter flex items-center gap-3.5" style={{ "--i": 1 } as CSSProperties}>
+        {back && inlineBack ? (
+          <Link
+            href={back.href}
+            aria-label={back.label}
+            title={back.label}
+            className="btn btn-icon btn-line btn-back"
+          >
+            <Icon icon="lucide:arrow-left" width={17} height={17} aria-hidden="true" />
+          </Link>
+        ) : null}
+        <h1 className="font-display text-[30px] leading-[1.12] font-extrabold tracking-[-0.035em] text-balance sm:text-[38px]">
+          {title}
+        </h1>
+      </div>
       {description ? (
-        <p className="mt-3 max-w-[60ch] text-[16px] leading-[1.6] text-pretty text-muted-foreground">
+        <p
+          className="enter mt-3 max-w-[60ch] text-[16px] leading-[1.6] text-pretty text-muted-foreground"
+          style={{ "--i": 2 } as CSSProperties}
+        >
           {description}
         </p>
       ) : null}
-      {children}
+      {children ? (
+        <div className="enter" style={{ "--i": 3 } as CSSProperties}>
+          {children}
+        </div>
+      ) : null}
     </header>
   );
 }
 
-/** Pill-free text tabs used for page filters. */
+/** Text tabs; TabBar draws the sliding underline. */
 export function tabClass(active: boolean) {
-  return `inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 text-[14px] no-underline transition-colors ${
-    active
-      ? "border-primary text-foreground"
-      : "border-transparent text-muted-foreground hover:text-foreground"
+  return `inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 text-[14px] no-underline transition-colors duration-200 ${
+    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
   }`;
 }
