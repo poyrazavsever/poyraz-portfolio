@@ -1,90 +1,68 @@
-
+import { Icon } from "@iconify/react";
 import Image from "next/image";
-import { Card, CardContent } from "poyraz-ui/atoms";
-import { StarRating } from "poyraz-ui/molecules";
-import { REFERENCES } from "@/data/references";
 import { useLocale } from "next-intl";
+import { ArrowOut } from "@/components/ui/primitives";
+import { REFERENCES } from "@/data/references";
 import { getLocalizedValue } from "@/lib/locale";
 
-type ReferenceCardsProps = {
-  className?: string;
-  cardClassName?: string;
-  lineClamp?: boolean;
-  showRating?: boolean;
-};
-
-export function ReferenceCards({
-  className,
-  cardClassName,
-  lineClamp,
-  showRating = true,
-}: ReferenceCardsProps) {
+export function ReferenceCards() {
   const locale = useLocale();
-  const hoverClassName =
-    "transition-colors duration-200 group-hover:border-red-600/40 group-hover:bg-muted/30";
 
   return (
-    <div className={className}>
+    <ul>
       {REFERENCES.map((item) => {
-        const quoteText = getLocalizedValue(item.quote, locale);
-
-        const card = (
-          <Card
-            className={`group flex h-full flex-col rounded-sm ${hoverClassName} ${cardClassName || "w-70 shrink-0"}`}
-          >
-            <CardContent className="flex h-full flex-1 flex-col p-5">
-              <span className="font-secondary text-4xl leading-none text-primary">
-                “
-              </span>
-              <blockquote
-                className={`mt-1 text-sm leading-relaxed text-secondary-foreground ${lineClamp ? "line-clamp-4" : ""}`}
-              >
-                {quoteText}
-              </blockquote>
-              {showRating && item.rating != null ? (
-                <StarRating rating={item.rating} className="mt-3" />
-              ) : null}
-              <div className="mt-auto flex items-center gap-3 border-t border-border pt-4">
-                <Image
-                  src={item.avatar}
-                  alt=""
-                  width={36}
-                  height={36}
-                  sizes="36px"
-                  className="size-9 rounded-full object-cover"
-                />
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold">
-                    {item.author}
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {getLocalizedValue(item.role, locale)}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        );
-
         const href = item.documentHref || item.profileHref;
 
-        if (!href) {
-          return <div key={item.id} className="h-full">{card}</div>;
-        }
-
         return (
-          <a
+          <li
             key={item.id}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${item.author} bağlantısı`}
-            className="group block h-full"
+            id={item.id}
+            className="grid gap-x-10 gap-y-5 border-t border-line py-8 last:border-b md:grid-cols-[230px_minmax(0,1fr)]"
           >
-            {card}
-          </a>
+            <div className="flex items-start gap-3">
+              <Image
+                src={item.avatar}
+                alt=""
+                width={88}
+                height={88}
+                className="size-11 shrink-0 rounded-full object-cover"
+              />
+              <div className="min-w-0 text-[14px] leading-snug">
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[15px] font-semibold text-foreground no-underline transition-colors hover:text-primary"
+                  >
+                    {item.author}
+                    <ArrowOut size={13} />
+                  </a>
+                ) : (
+                  <p className="text-[15px] font-semibold">{item.author}</p>
+                )}
+                <p className="mt-0.5 text-[13.5px] text-muted-foreground">
+                  {getLocalizedValue(item.role, locale)}
+                </p>
+                {item.rating != null ? (
+                  <p
+                    role="img"
+                    aria-label={`${item.rating} / 5`}
+                    className="mt-2 flex gap-0.5 text-foreground"
+                  >
+                    {Array.from({ length: item.rating }, (_, index) => (
+                      <Icon key={index} icon="mdi:star" width={14} height={14} aria-hidden="true" />
+                    ))}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <blockquote className="max-w-[62ch] text-[16px] leading-[1.65] text-pretty">
+              {getLocalizedValue(item.quote, locale)}
+            </blockquote>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

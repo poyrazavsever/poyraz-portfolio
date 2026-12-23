@@ -1,53 +1,49 @@
-import { Link } from "@/i18n/routing";
-import { Card, Typography } from "poyraz-ui/atoms";
+import { useLocale, useTranslations } from "next-intl";
+import { ArrowOut, PageHeader, SmartLink } from "@/components/ui/primitives";
 import { VOLUNTEER_COMMUNITY_ITEMS } from "@/data/volunteer-community";
-import { useTranslations, useLocale } from "next-intl";
 import { getLocalizedValue } from "@/lib/locale";
+
+const DESCRIPTION = {
+  tr: "Etkinlik düzenlediğim, konuştuğum ve başkalarının ilk projesini yayına almasına yardım ettiğim yerler.",
+  en: "Places where I organize events, give talks and help others ship their first project.",
+};
 
 export function VolunteerCommunityContent() {
   const t = useTranslations("About");
   const locale = useLocale();
 
   return (
-    <section className="flex h-full flex-col gap-4 overflow-y-auto">
-      <Link
-        href="/about"
-        className="inline-flex w-fit items-center rounded-sm border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {t("backToAbout")}
-      </Link>
-
-      <div className="grid gap-3">
+    <div>
+      <PageHeader
+        title={t("volunteerTitle")}
+        description={getLocalizedValue(DESCRIPTION, locale)}
+        back={{ href: "/about", label: t("title") }}
+      />
+      <ul>
         {VOLUNTEER_COMMUNITY_ITEMS.map((item) => (
-          <Card key={item.id} className="rounded-sm border-border p-4">
-            <Typography variant="large" className="text-base leading-tight">
-              {item.title}
-            </Typography>
-
-            <Typography variant="small" className="mt-2 text-muted-foreground">
-              <span className="font-semibold text-foreground">{t("timelineLabel")}</span> {getLocalizedValue(item.timeline, locale)}
-            </Typography>
-
-            {item.link ? (
-              <Typography variant="small" className="mt-1 text-muted-foreground">
-                <span className="font-semibold text-foreground">{t("linkLabel")}</span>{" "}
-                <Link
-                  href={item.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-red-600 hover:underline"
-                >
-                  {item.link.replace("https://", "")}
-                </Link>
-              </Typography>
-            ) : null}
-
-            <Typography variant="small" className="mt-1 text-muted-foreground">
-              <span className="font-semibold text-foreground">{t("focusLabel")}</span> {getLocalizedValue(item.focus, locale)}
-            </Typography>
-          </Card>
+          <li
+            key={item.id}
+            id={item.id}
+            className="grid gap-x-10 gap-y-1 border-t border-line py-5 last:border-b sm:grid-cols-[150px_minmax(0,1fr)]"
+          >
+            <p className="text-[13.5px] leading-[1.7] text-muted-foreground tabular-nums">
+              {getLocalizedValue(item.timeline, locale)}
+            </p>
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{item.title}</h2>
+              <p className="mt-1.5 max-w-[64ch] text-[14.5px] leading-[1.6] text-pretty text-muted-foreground">
+                {getLocalizedValue(item.focus, locale)}
+              </p>
+              {item.link ? (
+                <SmartLink href={item.link} className="link-arrow mt-2 max-w-full">
+                  <span className="truncate">{item.link.replace("https://", "")}</span>
+                  <ArrowOut />
+                </SmartLink>
+              ) : null}
+            </div>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </div>
   );
 }

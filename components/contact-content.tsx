@@ -1,8 +1,8 @@
-import { Link } from "@/i18n/routing";
 import { Icon } from "@iconify/react";
-import { Card, Typography } from "poyraz-ui/atoms";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { ArrowOut, ArrowRight, PageHeader, SmartLink } from "@/components/ui/primitives";
 import { TRACKED_SOCIAL_HREFS } from "@/lib/links";
+import { getLocalizedValue } from "@/lib/locale";
 
 export const CONTACT_LINKS = [
   {
@@ -28,32 +28,54 @@ export const CONTACT_LINKS = [
   },
 ] as const;
 
+const DESCRIPTION = {
+  tr: "Bir proje, iş birliği ya da soru için bana buradan ulaşabilirsin. Uzun konular için en iyisi e-posta.",
+  en: "Reach me here about a project, a collaboration or a question. Email works best for longer topics.",
+};
+
+const ALL_ACCOUNTS = { tr: "Tüm hesaplarım", en: "All my accounts" };
+
 export function ContactContent() {
   const t = useTranslations("Contact");
+  const seoT = useTranslations("Seo.contact");
+  const locale = useLocale();
 
   return (
-    <section className="grid gap-3 md:grid-cols-3">
-      {CONTACT_LINKS.map((item) => (
-        <Link
-          key={item.id}
-          href={item.href}
-          target={item.id === "email" ? undefined : "_blank"}
-          rel={item.id === "email" ? undefined : "noreferrer"}
-          className="block"
-        >
-          <Card className="h-full rounded-sm border-border p-4 transition-colors hover:border-zinc-700">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border text-muted-foreground">
-              <Icon icon={item.icon} width={18} height={18} />
-            </div>
-            <Typography variant="large" className="mt-3 text-base leading-tight">
-              {t(item.id)}
-            </Typography>
-            <Typography variant="small" className="mt-1 text-muted-foreground">
-              {item.value}
-            </Typography>
-          </Card>
-        </Link>
-      ))}
-    </section>
+    <div>
+      <PageHeader title={seoT("title")} description={getLocalizedValue(DESCRIPTION, locale)} />
+      <ul>
+        {CONTACT_LINKS.map((item) => (
+          <li key={item.id} className="border-t border-line last:border-b">
+            <SmartLink
+              href={item.href}
+              className="group flex items-center gap-4 py-5 text-foreground no-underline"
+            >
+              <Icon
+                icon={item.icon}
+                width={20}
+                height={20}
+                aria-hidden="true"
+                className="shrink-0 text-muted-foreground"
+              />
+              <span className="min-w-0 flex-1 sm:flex sm:items-baseline">
+                <span className="block w-32 shrink-0 text-[14px] text-muted-foreground">
+                  {t(item.id)}
+                </span>
+                <span className="block truncate text-[17px] font-semibold tracking-[-0.015em] transition-colors group-hover:text-primary sm:text-[19px]">
+                  {item.value}
+                </span>
+              </span>
+              <span className="shrink-0 text-muted-foreground">
+                <ArrowOut size={17} />
+              </span>
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
+      <SmartLink href="/links" className="link-arrow mt-6">
+        {getLocalizedValue(ALL_ACCOUNTS, locale)}
+        <ArrowRight />
+      </SmartLink>
+    </div>
   );
 }

@@ -1,24 +1,19 @@
-import { Link } from "@/i18n/routing";
-import { ReferenceCards } from "@/components/reference-cards";
 import { useTranslations } from "next-intl";
+import { ReferenceCards } from "@/components/reference-cards";
+import { PageHeader } from "@/components/ui/primitives";
 
 export function ReferencesDetailContent() {
   const t = useTranslations("About");
+  const landingT = useTranslations("Landing");
 
   return (
-    <section className="flex flex-col gap-4 overflow-x-hidden">
-      <Link
-        href="/about"
-        className="inline-flex w-fit items-center rounded-sm border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        {t("backToAbout")}
-      </Link>
-
-      <ReferenceCards
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 items-start"
-        cardClassName="w-full h-auto"
-        lineClamp={false}
+    <div>
+      <PageHeader
+        title={t("referencesTitle")}
+        description={landingT("references")}
+        back={{ href: "/about", label: t("title") }}
       />
-    </section>
+      <ReferenceCards />
+    </div>
   );
 }
