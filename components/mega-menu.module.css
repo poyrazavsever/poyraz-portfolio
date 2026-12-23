@@ -32,6 +32,8 @@
   right: 0;
   display: grid;
   align-items: start;
+  /* Waiting panes sit 60px off to the side; keep them out of the page width. */
+  overflow: clip;
   background: var(--panel);
   color: var(--poyraz-foreground);
   clip-path: inset(0 var(--r) var(--b) var(--l) round 14px);
