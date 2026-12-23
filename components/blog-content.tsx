@@ -1,31 +1,38 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { Link, useRouter } from "@/i18n/routing";
 import { Icon } from "@iconify/react";
-import { useTranslations } from "next-intl";
-import { Badge, Card, Typography } from "poyraz-ui/atoms";
-import {
-  ArticleCard,
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "poyraz-ui/molecules";
-import { StaggerContainer, StaggerItem } from "@/components/motion-wrapper";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { ArticleRow } from "@/components/article-row";
 import { NewsletterSubscribeForm } from "@/components/newsletter-subscribe-form";
+import { PageHeader, SectionHeader, tabClass } from "@/components/ui/primitives";
 import type { BlogPageData } from "@/data/blog";
+import { Link, useRouter } from "@/i18n/routing";
+import { formatArticleDate, formatReadTime } from "@/lib/article-date";
+import { getLocalizedValue } from "@/lib/locale";
+
+type Section = "blog" | "agenda";
 
 type BlogContentProps = {
   data: BlogPageData;
-  section?: "blog" | "agenda";
+  section?: Section;
+};
+
+const TEXT = {
+  title: { tr: "Yazılar", en: "Writing" },
+  description: {
+    tr: "Ürün geliştirirken öğrendiklerim: arayüz, mimari, araçlar ve verdiğim kararlar.",
+    en: "What I learn while building products: interfaces, architecture, tools and the decisions behind them.",
+  },
+  all: { tr: "Tümü", en: "All" },
+  pages: { tr: "Sayfalar", en: "Pages" },
+  previous: { tr: "Önceki", en: "Previous" },
+  next: { tr: "Sonraki", en: "Next" },
 };
 
 function buildHref(
   params: { page?: number; category?: string; search?: string },
-  section: "blog" | "agenda",
+  section: Section,
 ) {
   const qs = new URLSearchParams();
 
@@ -34,257 +41,214 @@ function buildHref(
   if (params.search) qs.set("search", params.search);
 
   const query = qs.toString();
-  const basePath = section === "agenda" ? "/agenda" : "/blog";
-  return query ? `${basePath}?${query}` : basePath;
+  return query ? `/${section}?${query}` : `/${section}`;
 }
 
 export function BlogContent({ data, section = "blog" }: BlogContentProps) {
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations("Blog");
   const agendaT = useTranslations("Agenda");
   const isAgenda = section === "agenda";
+  const sectionT = isAgenda ? agendaT : t;
   const [searchInput, setSearchInput] = useState(data.searchQuery);
-  const pageNumbers = Array.from({ length: data.totalPages }, (_, i) => i + 1);
-  const hasArticles = data.articles.length > 0;
+  const filtered = Boolean(data.searchQuery) || data.selectedCategory !== "All";
+  const { currentPage, totalPages } = data;
 
-  const submitSearch = useCallback(
-    (value: string) => {
-      const trimmed = value.trim();
-      router.push(buildHref({ category: data.selectedCategory, search: trimmed }, section));
-    },
-    [router, data.selectedCategory, section],
-  );
-
-  const clearFilters = useCallback(() => {
+  const text = (key: keyof typeof TEXT) => getLocalizedValue(TEXT[key], locale);
+  const pageHref = (page: number) =>
+    buildHref({ page, category: data.selectedCategory, search: data.searchQuery }, section);
+  const metaOf = (post: BlogPageData["articles"][number]) => [
+    post.category,
+    formatArticleDate(post.date, locale),
+    formatReadTime(post.readTime, t("readTime")),
+  ];
+  const submitSearch = (value: string) =>
+    router.push(buildHref({ category: data.selectedCategory, search: value.trim() }, section));
+  const clearFilters = () => {
     setSearchInput("");
-    router.push(section === "agenda" ? "/agenda" : "/blog");
-  }, [router, section]);
+    router.push(`/${section}`);
+  };
+
+  // Only the newest entry of the unfiltered first page gets the large cover.
+  const featured = !filtered && currentPage === 1 ? data.articles[0] : undefined;
+  const rows = featured ? data.articles.slice(1) : data.articles;
 
   return (
-    <section
-      className={
-        isAgenda
-          ? "flex h-full flex-col gap-4"
-          : "flex h-full flex-col gap-4 overflow-y-auto"
-      }
-    >
-      <div className="grid gap-2 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] sm:items-center">
-        <Typography variant="large" component="h1" className="text-base leading-5">
-          {isAgenda ? agendaT("feedTitle") : t("feedTitle")}
-        </Typography>
-        <div className="min-w-0">
-          <NewsletterSubscribeForm
-            className="w-full"
-            publication={isAgenda ? "agenda" : "blog"}
-          />
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title={isAgenda ? agendaT("title") : text("title")}
+        description={isAgenda ? agendaT("description") : text("description")}
+      />
 
-      {/* Filtre Çubuğu */}
-      <Card className="rounded-sm border-border p-4">
-        <div className="flex flex-col gap-3">
-          {/* Kategoriler */}
-          {!isAgenda && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Typography variant="small" className="mr-1 text-muted-foreground">
-                {t("categories")}:
-              </Typography>
-              {data.categories.map((category) => (
+      <div className="flex flex-col-reverse gap-x-8 gap-y-3 border-b border-line sm:flex-row sm:items-end sm:justify-between">
+        {isAgenda ? null : (
+          <nav aria-label={t("categories")} className="no-scrollbar -mb-px flex min-w-0 gap-5 overflow-x-auto">
+            {data.categories.map((category) => {
+              const active = category === data.selectedCategory;
+              return (
                 <Link
                   key={category}
                   href={buildHref({ category, search: data.searchQuery }, section)}
+                  aria-current={active ? "page" : undefined}
+                  className={tabClass(active)}
                 >
-                  <Badge
-                    variant={category === data.selectedCategory ? "default" : "outline"}
-                    className="cursor-pointer rounded-sm transition-colors"
-                  >
-                    {category}
-                  </Badge>
+                  {category === "All" ? text("all") : category}
                 </Link>
-              ))}
-            </div>
-          )}
-
-          {/* Arama */}
-          <div className="relative">
-            <Icon
-              icon="mdi:magnify"
-              width={18}
-              height={18}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              id={isAgenda ? "agenda-search" : "blog-search"}
-              aria-label={isAgenda ? agendaT("searchPlaceholder") : t("searchPlaceholder")}
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") submitSearch(searchInput);
+              );
+            })}
+          </nav>
+        )}
+        <form
+          role="search"
+          className={`relative mb-2 shrink-0 ${isAgenda ? "w-full" : "sm:w-[220px]"}`}
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitSearch(searchInput);
+          }}
+        >
+          <Icon
+            icon="lucide:search"
+            width={15}
+            height={15}
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            id={`${section}-search`}
+            aria-label={sectionT("searchPlaceholder")}
+            type="text"
+            enterKeyHint="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={sectionT("searchPlaceholder")}
+            className="h-9 w-full rounded-[9px] bg-panel pr-9 pl-9 text-[14px] text-foreground placeholder:text-muted-foreground max-sm:text-[16px]"
+          />
+          {searchInput ? (
+            <button
+              type="button"
+              aria-label={t("clear")}
+              onClick={() => {
+                setSearchInput("");
+                if (data.searchQuery) submitSearch("");
               }}
-              placeholder={isAgenda ? agendaT("searchPlaceholder") : t("searchPlaceholder")}
-              className="w-full rounded-sm border border-border bg-background py-2 pr-10 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-red-600 focus:ring-1 focus:ring-red-600/30 focus:outline-none"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput("");
-                  submitSearch("");
-                }}
-                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <Icon icon="mdi:close" width={16} height={16} />
-              </button>
-            )}
-          </div>
-        </div>
-      </Card>
+              className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Icon icon="lucide:x" width={15} height={15} />
+            </button>
+          ) : null}
+        </form>
+      </div>
 
-      {/* Aktif filtre göstergesi */}
-      {(data.searchQuery || data.selectedCategory !== "All") && (
-        <div className="flex items-center gap-2">
-          <Typography variant="small" className="text-muted-foreground">
-            {data.articles.length} {t("results")}
-            {data.searchQuery ? ` · "${data.searchQuery}"` : ""}
-            {data.selectedCategory !== "All" ? ` · ${data.selectedCategory}` : ""}
-          </Typography>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Icon icon="mdi:filter-remove-outline" width={14} height={14} />
-            {t("clear")}
+      {filtered ? (
+        <div className="flex items-center justify-between gap-4 pt-4 text-[14px] text-muted-foreground">
+          <p>
+            {[
+              `${data.articles.length} ${t("results")}`,
+              data.searchQuery && `“${data.searchQuery}”`,
+              data.selectedCategory !== "All" && data.selectedCategory,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <button type="button" onClick={clearFilters} className="btn btn-sm btn-quiet">
+            {t("clearFilters")}
           </button>
         </div>
+      ) : null}
+
+      {featured ? (
+        <div className="pt-8 pb-5">
+          <ArticleRow
+            href={featured.href}
+            title={featured.title}
+            excerpt={featured.excerpt}
+            meta={metaOf(featured)}
+            image={featured.image}
+            featured
+          />
+        </div>
+      ) : null}
+
+      {data.articles.length > 0 ? (
+        <ul>
+          {rows.map((post, index) => (
+            <li
+              key={post.id}
+              className={index > 0 || featured ? "border-t border-line" : undefined}
+            >
+              <ArticleRow
+                href={post.href}
+                title={post.title}
+                excerpt={post.excerpt}
+                meta={metaOf(post)}
+                image={post.image}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="py-14 text-[15px] text-muted-foreground">
+          {data.searchQuery
+            ? sectionT("noSearch", { search: data.searchQuery })
+            : data.selectedCategory === "All"
+              ? sectionT("empty")
+              : t("emptyCategory", { category: data.selectedCategory })}
+        </p>
       )}
 
-      {/* Yazı Kartları */}
-      <div className="space-y-3">
-        {hasArticles ? (
-          <StaggerContainer className="grid gap-3 md:grid-cols-3">
-            {data.articles.map((post) => (
-              <StaggerItem key={post.id}>
-                {post.external ? (
-                  <a
-                    href={post.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block text-inherit no-underline"
-                  >
-                    <ArticleCard
-                      image={post.image}
-                      category={post.category}
-                      title={post.title}
-                      excerpt={post.excerpt}
-                      date={post.date}
-                      readTime={post.readTime}
-                      className="h-full rounded-sm border-border [&_h3]:line-clamp-2 [&_h3]:min-h-[2.5rem] [&_p]:line-clamp-3"
-                      author={{ name: post.author, avatar: "/logo/logo-96.webp" }}
-                    />
-                  </a>
-                ) : (
-                  <ArticleCard
-                    image={post.image}
-                    category={post.category}
-                    title={post.title}
-                    excerpt={post.excerpt}
-                    date={post.date}
-                    readTime={post.readTime}
-                    href={post.href}
-                    className="h-full rounded-sm border-border [&_h3]:line-clamp-2 [&_h3]:min-h-[2.5rem] [&_p]:line-clamp-3"
-                    author={{ name: post.author, avatar: "/logo/logo-96.webp" }}
-                  />
-                )}
-              </StaggerItem>
+      {totalPages > 1 ? (
+        <nav
+          aria-label={text("pages")}
+          className="flex items-center justify-between gap-2 border-t border-line pt-5"
+        >
+          {currentPage > 1 ? (
+            <Link href={pageHref(currentPage - 1)} rel="prev" className="btn btn-sm btn-line">
+              <Icon icon="lucide:arrow-left" width={14} height={14} aria-hidden="true" />
+              {text("previous")}
+            </Link>
+          ) : (
+            <span className="btn btn-sm btn-line pointer-events-none opacity-40">
+              <Icon icon="lucide:arrow-left" width={14} height={14} aria-hidden="true" />
+              {text("previous")}
+            </span>
+          )}
+          <ul className="flex items-center gap-1">
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+              <li key={page}>
+                <Link
+                  href={pageHref(page)}
+                  aria-current={page === currentPage ? "page" : undefined}
+                  className={`btn btn-sm btn-icon tabular-nums ${
+                    page === currentPage ? "bg-panel text-foreground" : "btn-quiet"
+                  }`}
+                >
+                  {page}
+                </Link>
+              </li>
             ))}
-          </StaggerContainer>
-        ) : (
-          <Card className="rounded-sm border-border p-8 text-center">
-            <Icon
-              icon="mdi:file-search-outline"
-              width={40}
-              height={40}
-              className="mx-auto mb-3 text-muted-foreground/50"
-            />
-            <Typography variant="p" className="text-muted-foreground">
-              {data.searchQuery
-                ? isAgenda
-                  ? agendaT("noSearch", { search: data.searchQuery })
-                  : t("noSearch", { search: data.searchQuery })
-                : data.selectedCategory === "All"
-                  ? isAgenda
-                    ? agendaT("empty")
-                    : t("empty")
-                  : t("emptyCategory", { category: data.selectedCategory })}
-            </Typography>
-            {(data.searchQuery || data.selectedCategory !== "All") && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <Icon icon="mdi:filter-remove-outline" width={16} height={16} />
-                {t("clearFilters")}
-              </button>
-            )}
-          </Card>
-        )}
+          </ul>
+          {currentPage < totalPages ? (
+            <Link href={pageHref(currentPage + 1)} rel="next" className="btn btn-sm btn-line btn-nudge">
+              {text("next")}
+              <Icon icon="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
+            </Link>
+          ) : (
+            <span className="btn btn-sm btn-line pointer-events-none opacity-40">
+              {text("next")}
+              <Icon icon="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
+            </span>
+          )}
+        </nav>
+      ) : null}
 
-        {/* Sayfalama */}
-        {data.totalPages > 1 && (
-          <Pagination className="mx-0 mt-4 justify-start">
-            <PaginationContent className="justify-start">
-              <PaginationItem>
-                <PaginationPrevious
-                  href={buildHref(
-                    {
-                      page: Math.max(1, data.currentPage - 1),
-                      category: data.selectedCategory,
-                      search: data.searchQuery,
-                    },
-                    section,
-                  )}
-                  aria-disabled={data.currentPage <= 1}
-                />
-              </PaginationItem>
-
-              {pageNumbers.map((page) => (
-                <PaginationItem key={page}>
-                  <PaginationLink
-                    href={buildHref(
-                      {
-                        page,
-                        category: data.selectedCategory,
-                        search: data.searchQuery,
-                      },
-                      section,
-                    )}
-                    isActive={page === data.currentPage}
-                  >
-                    {page}
-                  </PaginationLink>
-                </PaginationItem>
-              ))}
-
-              <PaginationItem>
-                <PaginationNext
-                  href={buildHref(
-                    {
-                      page: Math.min(data.totalPages, data.currentPage + 1),
-                      category: data.selectedCategory,
-                      search: data.searchQuery,
-                    },
-                    section,
-                  )}
-                  aria-disabled={data.currentPage >= data.totalPages}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
-      </div>
-    </section>
+      <section className="mt-20">
+        <SectionHeader title={sectionT("feedTitle")} />
+        <NewsletterSubscribeForm
+          className="max-w-[480px]"
+          publication={isAgenda ? "agenda" : "blog"}
+        />
+        <p className="mt-2 text-[13.5px] text-muted-foreground">{sectionT("feedDescription")}</p>
+      </section>
+    </div>
   );
 }

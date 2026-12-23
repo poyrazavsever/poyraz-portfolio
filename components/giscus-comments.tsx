@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useEffect, useRef } from "react";
+import { useSiteTheme } from "@/components/site-theme-context";
 
 type GiscusCommentsProps = {
   repo: string;
@@ -17,6 +19,8 @@ export function GiscusComments({
   categoryId,
   term,
 }: GiscusCommentsProps) {
+  const locale = useLocale();
+  const theme = useSiteTheme();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,8 +39,8 @@ export function GiscusComments({
     script.setAttribute("data-reactions-enabled", "1");
     script.setAttribute("data-emit-metadata", "0");
     script.setAttribute("data-input-position", "top");
-    script.setAttribute("data-theme", "light");
-    script.setAttribute("data-lang", "tr");
+    script.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    script.setAttribute("data-lang", locale);
     script.setAttribute("data-loading", "lazy");
     script.crossOrigin = "anonymous";
     script.async = true;
@@ -46,7 +50,7 @@ export function GiscusComments({
     return () => {
       container.innerHTML = "";
     };
-  }, [repo, repoId, category, categoryId, term]);
+  }, [repo, repoId, category, categoryId, term, locale, theme]);
 
-  return <div ref={containerRef} className="mt-6" />;
+  return <div ref={containerRef} />;
 }

@@ -1,110 +1,90 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Typography } from "poyraz-ui/atoms";
-import { parseMarkdownHeadings } from "@/lib/markdown-headings";
+import { Icon } from "@iconify/react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import type { MarkdownHeading } from "@/lib/markdown-headings";
 
 type ArticleTocProps = {
-  markdown: string;
+  headings: MarkdownHeading[];
   title: string;
   onNavigate?: () => void;
 };
 
-export function ArticleToc({ markdown, title, onNavigate }: ArticleTocProps) {
-  const headings = useMemo(() => parseMarkdownHeadings(markdown), [markdown]);
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+export function ArticleToc({ headings, title, onNavigate }: ArticleTocProps) {
+  const t = useTranslations("Blog");
   const [activeId, setActiveId] = useState("");
-  const rafRef = useRef(0);
-
-  const handleClick = useCallback(
-    (id: string) => {
-      const target = document.getElementById(id);
-      if (!target) return;
-
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      setActiveId(id);
-      onNavigate?.();
-    },
-    [onNavigate],
-  );
 
   useEffect(() => {
-    if (headings.length === 0) return;
+    const elements = headings.flatMap(({ id }) => document.getElementById(id) ?? []);
+    if (elements.length === 0) return;
+    let frame = 0;
 
-    const headingElements = headings
-      .map((heading) => ({
-        id: heading.id,
-        element: document.getElementById(heading.id),
-      }))
-      .filter((item): item is { id: string; element: HTMLElement } =>
-        Boolean(item.element),
-      );
-
-    if (headingElements.length === 0) return;
-
-    const updateActive = () => {
-      let current = headingElements[0].id;
-
-      for (const item of headingElements) {
-        if (item.element.getBoundingClientRect().top <= 120) {
-          current = item.id;
-          continue;
-        }
-        break;
-      }
-
-      setActiveId(current);
+    const update = () => {
+      const passed = elements.filter((element) => element.getBoundingClientRect().top <= 120);
+      setActiveId((passed.at(-1) ?? elements[0]).id);
     };
-
     const observer = new IntersectionObserver(
       () => {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = requestAnimationFrame(updateActive);
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
       },
-      {
-        rootMargin: "-120px 0px -65% 0px",
-        threshold: [0, 1],
-      },
+      { rootMargin: "-120px 0px -65% 0px", threshold: [0, 1] },
     );
 
-    for (const item of headingElements) {
-      observer.observe(item.element);
-    }
-
-    const timer = window.setTimeout(updateActive, 200);
-
+    for (const element of elements) observer.observe(element);
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(rafRef.current);
-      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
     };
   }, [headings]);
 
-  if (headings.length < 2) return null;
-
   return (
-    <nav
-      aria-label={title}
-      className="max-h-[calc(100vh-7rem)] space-y-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
-    >
-      <Typography variant="small" className="mb-2 font-semibold text-foreground">
-        {title}
-      </Typography>
-      {headings.map((heading, index) => (
-        <button
-          key={`${heading.id}-${index}`}
-          type="button"
-          onClick={() => handleClick(heading.id)}
-          className={[
-            "block w-full cursor-pointer truncate border-l-2 text-left text-xs leading-relaxed transition-colors",
-            heading.level === 3 ? "pl-5" : "pl-3",
-            activeId === heading.id
-              ? "border-red-600 text-red-600"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          ].join(" ")}
-        >
-          {heading.text}
-        </button>
-      ))}
+    <nav aria-label={title}>
+      <ul className="space-y-0.5">
+        {headings.map((heading, index) => (
+          <li key={`${heading.id}-${index}`}>
+            <button
+              type="button"
+              aria-current={activeId === heading.id ? "location" : undefined}
+              onClick={() => {
+                // Fold first: closing the list above moves the headings.
+                onNavigate?.();
+                requestAnimationFrame(() => {
+                  document
+                    .getElementById(heading.id)
+                    ?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+                });
+                setActiveId(heading.id);
+              }}
+              className={`block w-full cursor-pointer py-1 text-left text-[13px] leading-snug text-pretty transition-colors ${
+                heading.level === 3 ? "pl-3" : ""
+              } ${
+                activeId === heading.id
+                  ? "font-medium text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {heading.text}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          window.scrollTo({ top: 0, behavior: scrollBehavior() });
+        }}
+        className="link-arrow mt-3 cursor-pointer text-[13px]!"
+      >
+        {t("backToTop")}
+        <Icon icon="lucide:arrow-up" width={14} height={14} aria-hidden="true" />
+      </button>
     </nav>
   );
 }

@@ -101,10 +101,10 @@ export function SearchCommand({
 
   return (
     <CommandPalette open={open} onOpenChange={handleOpenChange}>
-      <CommandPaletteContent className=" rounded-none p-0 pt-3 w-72 sm:w-full sm:max-w-xl sm:rounded-sm sm:p-0 sm:pt-2">
+      <CommandPaletteContent className="w-[calc(100%-2rem)] rounded-[14px] border-line bg-background p-0 pt-2 shadow-none sm:max-w-xl sm:p-0 sm:pt-2">
         <CommandPaletteInput
           placeholder={t("placeholder")}
-          className="mt-2 pr-10"
+          className="pr-10 outline-none!"
           onValueChange={setQuery}
         />
         <CommandPaletteList>
@@ -114,7 +114,7 @@ export function SearchCommand({
             filteredGroups.map((group, index) => (
               <div key={group.id}>
                 {index > 0 && <CommandPaletteSeparator />}
-                <CommandPaletteGroup heading={group.heading}>
+                <CommandPaletteGroup heading={group.heading} className="[&_*]:tracking-normal! [&_*]:normal-case!">
                   {group.items.map((item) => (
                     <CommandPaletteItem
                       key={item.id}

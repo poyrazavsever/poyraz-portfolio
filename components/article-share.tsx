@@ -15,7 +15,7 @@ type ArticleShareProps = Pick<
   "slug" | "title" | "excerpt" | "author" | "lang"
 > & {
   section: ArticleSection;
-  placement?: "sidebar" | "footer";
+  placement?: "header" | "footer";
 };
 
 type ShareStatus = "idle" | "preparing" | "downloaded" | "failed";
@@ -42,7 +42,7 @@ export function ArticleShare({
 }: ArticleShareProps) {
   const t = useTranslations("Blog");
   const [storyStatus, setStoryStatus] = useState<ShareStatus>("idle");
-  const isSidebar = placement === "sidebar";
+  const isHeader = placement === "header";
 
   const articlePath = getArticlePath({ locale: lang, section, slug });
 
@@ -112,69 +112,52 @@ export function ArticleShare({
           ? t("shareFailed")
           : null;
 
-  const buttonClass = [
-    "inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-border bg-background text-foreground transition-colors hover:border-red-600 hover:text-red-600 disabled:cursor-wait disabled:opacity-60",
-    isSidebar ? "min-h-9 px-2 text-xs" : "min-h-10 px-3 text-sm",
-  ].join(" ");
-  const storyButtonClass = [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-background text-foreground transition-colors hover:border-red-600 hover:text-red-600 disabled:cursor-wait disabled:opacity-60",
-    isSidebar ? "size-9" : "size-10",
-  ].join(" ");
+  const storyLoading = storyStatus === "preparing";
 
   return (
     <section
       aria-label={t("shareTitle")}
-      className={
-        isSidebar
-          ? "mb-4 border-b border-border pb-4"
-          : "rounded-sm border border-border bg-muted/20 p-4"
-      }
+      className={isHeader ? "" : "sm:flex sm:items-center sm:justify-between sm:gap-8"}
     >
-      <div className={isSidebar ? "mb-2" : "mb-3"}>
-        <p className="text-sm font-semibold text-foreground">{t("shareTitle")}</p>
-        {!isSidebar ? (
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {t("shareDescription")}
-          </p>
-        ) : null}
-      </div>
+      {isHeader ? null : (
+        <div className="mb-4 sm:mb-0">
+          <p className="text-[15px] font-semibold">{t("shareTitle")}</p>
+          <p className="mt-0.5 text-[14px] text-muted-foreground">{t("shareDescription")}</p>
+        </div>
+      )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={() => void shareToStory()}
-          disabled={storyStatus === "preparing"}
-          className={storyButtonClass}
+          disabled={storyLoading}
+          className={`btn btn-sm btn-line disabled:cursor-wait disabled:opacity-60 ${isHeader ? "btn-icon" : ""}`}
           aria-label={t("shareStoryAria")}
         >
           <Icon
-            icon={storyStatus === "preparing" ? "mdi:loading" : "mdi:instagram"}
-            width={17}
-            height={17}
-            className={storyStatus === "preparing" ? "animate-spin" : undefined}
+            icon={storyLoading ? "lucide:loader-circle" : "mdi:instagram"}
+            width={16}
+            height={16}
+            className={storyLoading ? "animate-spin" : undefined}
           />
+          {isHeader ? null : "Instagram"}
         </button>
-
         <button
           type="button"
           onClick={shareToX}
-          className={buttonClass}
+          className={`btn btn-sm btn-line ${isHeader ? "btn-icon" : ""}`}
           aria-label={t("shareXAria")}
         >
-          <Icon icon="fa6-brands:x-twitter" width={15} height={15} />
-          <span>{isSidebar ? "X" : t("shareX")}</span>
+          <Icon icon="fa6-brands:x-twitter" width={14} height={14} />
+          {isHeader ? null : t("shareX")}
         </button>
       </div>
 
       <p
         aria-live="polite"
-        className={[
-          "overflow-hidden text-xs transition-all",
-          statusLabel
-            ? "mt-2 max-h-10 text-muted-foreground opacity-100"
-            : "mt-0 max-h-0 opacity-0",
-          storyStatus === "failed" ? "text-red-600" : "",
-        ].join(" ")}
+        className={`text-[13px] ${statusLabel ? "mt-2" : ""} ${
+          storyStatus === "failed" ? "text-primary" : "text-muted-foreground"
+        }`}
       >
         {statusLabel}
       </p>

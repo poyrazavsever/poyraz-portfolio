@@ -67,6 +67,8 @@ export default async function AnimationSourcesPage({
 
   return (
     <AnimationSourcesContent
+      title={t("title")}
+      description={t("description")}
       sources={sources}
       emptyLabel={t("empty")}
     />
