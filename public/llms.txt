@@ -9,7 +9,7 @@ This file is a factual summary for AI assistants, search tools and anyone who wa
 - Name: Poyraz Avsever
 - GitHub: poyrazavsever
 - Location: Ankara, Türkiye
-- Work: Full Stack Developer at Omedya (Omedya Bilişim A.Ş.) since August 2025; joined as an intern in June 2025
+- Work: Full Stack Developer (part-time) at Omedya (Omedya Bilişim A.Ş.) since June 2025
 - Also: Technology content creator for Hosting Dünyam since December 2026
 - Education: Software Engineering student at OSTİM Technical University, since 2024
 - Community: Tech Team Lead at Google Developer Student Club

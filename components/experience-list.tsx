@@ -15,32 +15,29 @@ export function ExperienceList() {
   const locale = useLocale();
 
   return (
-    <ul>
+    <ul data-reveal-group>
       {EXPERIENCE.map((item) => {
         const logo = COMPANY_LOGOS.find(([prefix]) => item.id.startsWith(prefix))?.[1];
 
         return (
-          <li key={item.id} className="flex items-center gap-4 py-2.5">
-            <span className="relative h-9 w-[76px] shrink-0">
+          <li key={item.id} className="flex items-center gap-4 py-3">
+            <span className="relative h-10 w-[112px] shrink-0">
               {logo
                 ? (["", "-dark"] as const).map((suffix) => (
                     <Image
                       key={suffix}
                       src={`/companies/${logo}${suffix}.png`}
-                      alt=""
+                      alt={item.company}
                       fill
-                      sizes="76px"
+                      sizes="112px"
                       className={`object-contain object-left ${suffix ? "logo-on-dark" : "logo-on-light"}`}
                     />
                   ))
                 : null}
             </span>
             <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
-              <p className="min-w-0 text-[15px] leading-snug">
-                <span className="font-semibold">{item.company}</span>
-                <span className="text-muted-foreground max-sm:block sm:before:mx-2 sm:before:content-['·']">
-                  {getLocalizedValue(item.role, locale)}
-                </span>
+              <p className="min-w-0 text-[15px] leading-snug font-semibold">
+                {getLocalizedValue(item.role, locale)}
               </p>
               <span className="leader max-sm:hidden" aria-hidden="true" />
               <p className="shrink-0 text-[13.5px] text-muted-foreground tabular-nums max-sm:mt-0.5">

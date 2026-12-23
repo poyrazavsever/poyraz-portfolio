@@ -20,22 +20,10 @@ export const EXPERIENCE = [
     },
     company: "Omedya Bilişim A.Ş.",
     period: {
-      tr: "Ağustos 2025 - Günümüz",
-      en: "August 2025 - Present",
+      tr: "Haziran 2025 - Günümüz",
+      en: "June 2025 - Present",
     },
     current: true,
-  },
-  {
-    id: "omedya-intern",
-    role: {
-      tr: "Fullstack Developer Stajyeri",
-      en: "Fullstack Developer Intern",
-    },
-    company: "Omedya Bilişim A.Ş.",
-    period: {
-      tr: "Haziran 2025 - Ağustos 2025",
-      en: "June 2025 - August 2025",
-    },
   },
   {
     id: "arc-intern",
