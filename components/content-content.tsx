@@ -1,16 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { Button, ButtonIcon, ButtonLabel, Card, Typography } from "poyraz-ui/atoms";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { Modal, ModalContent, ModalTitle } from "poyraz-ui/molecules";
-import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { ArrowOut, PageHeader, SectionHeader } from "@/components/ui/primitives";
 import { YoutubeLiteEmbed } from "@/components/youtube-lite-embed";
-import type { XVideo } from "@/data/x-videos";
-import { X_JAVASCRIPT_ANATOMY_URL } from "@/data/x-videos";
+import { X_JAVASCRIPT_ANATOMY_URL, type XVideo } from "@/data/x-videos";
 import type { PdfNote } from "@/lib/content-page";
 import { TRACKED_SOCIAL_HREFS } from "@/lib/links";
+import { getLocalizedValue } from "@/lib/locale";
+
+const COPY = {
+  title: { tr: "Videolar ve notlar", en: "Videos and notes" },
+  description: {
+    tr: "YouTube videolarım, LinkedIn'de paylaştığım PDF notları ve JavaScript Anatomisi serisi.",
+    en: "My YouTube videos, the PDF notes I share on LinkedIn and the JavaScript Anatomy series.",
+  },
+  latest: { tr: "Son videolarım", en: "Latest videos" },
+  newTab: { tr: "Yeni sekmede aç", en: "Open in a new tab" },
+};
 
 type ContentContentProps = {
   youtubeLinks: readonly string[];
@@ -18,241 +28,155 @@ type ContentContentProps = {
   xVideos: readonly XVideo[];
 };
 
-type SectionHeadingProps = {
-  title: string;
-  titlePrefix?: string;
-  titleIcon: string;
-  titleIconClassName?: string;
-  href: string;
-  label: string;
-  handle: string;
-  icon: string;
-};
-
-function SectionHeading({
-  title,
-  titlePrefix,
-  titleIcon,
-  titleIconClassName,
-  href,
-  label,
-  handle,
-  icon,
-}: SectionHeadingProps) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <Typography
-        variant="large"
-        className="inline-flex items-center gap-1.5 text-base"
-      >
-        {titlePrefix ? <span>{titlePrefix}</span> : null}
-        <Icon
-          icon={titleIcon}
-          width={18}
-          height={18}
-          aria-hidden="true"
-          className={titleIconClassName}
-        />
-        <span>{title}</span>
-      </Typography>
-      <Button asChild variant="outline" effect="swap" size="xs" radius="sm">
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={label}
-        >
-          <ButtonIcon>
-            <Icon icon={icon} width={15} height={15} />
-          </ButtonIcon>
-          <ButtonLabel>{handle}</ButtonLabel>
-        </a>
-      </Button>
-    </div>
-  );
-}
-
-export function ContentContent({
-  youtubeLinks,
-  pdfFiles,
-  xVideos,
-}: ContentContentProps) {
+export function ContentContent({ youtubeLinks, pdfFiles, xVideos }: ContentContentProps) {
   const t = useTranslations("Content");
+  const locale = useLocale();
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [activePdfIndex, setActivePdfIndex] = useState(0);
-
   const activePdf = pdfFiles[activePdfIndex] ?? null;
-  const canGoPrev = activePdfIndex > 0;
-  const canGoNext = activePdfIndex < pdfFiles.length - 1;
-  const embeddedVideos = useMemo(
-    () => youtubeLinks.slice(0, 3),
-    [youtubeLinks],
-  );
-
-  const openPdfModal = (index: number) => {
-    setActivePdfIndex(index);
-    setPdfModalOpen(true);
-  };
 
   return (
-    <section className="flex h-full flex-col gap-4 overflow-y-auto">
-      <section className="space-y-2" aria-labelledby="youtube-section-title">
-        <div id="youtube-section-title">
-          <SectionHeading
-            title={t("youtubeTitle")}
-            titlePrefix={t("youtubeTitlePrefix")}
-            titleIcon="mdi:youtube"
-            titleIconClassName="text-red-600"
+    <div>
+      <PageHeader
+        title={getLocalizedValue(COPY.title, locale)}
+        description={getLocalizedValue(COPY.description, locale)}
+      />
+
+      <div className="flex flex-col gap-20 sm:gap-24">
+        <section>
+          <SectionHeader
+            title={getLocalizedValue(COPY.latest, locale)}
             href={TRACKED_SOCIAL_HREFS.youtube}
-            label={t("youtubeChannel")}
-            handle="@poyrazavsever"
-            icon="mdi:youtube"
+            linkLabel={t("youtubeChannel")}
           />
-        </div>
-        <div className="grid gap-2 md:grid-cols-3">
-          {embeddedVideos.map((link, index) => (
-            <Card
-              key={link}
-              className={`overflow-hidden rounded-sm border-border p-0 ${index > 0 ? "hidden md:block" : ""}`}
-            >
-              <YoutubeLiteEmbed link={link} title={t("youtubeEmbedTitle")} />
-            </Card>
-          ))}
-        </div>
-      </section>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {youtubeLinks.map((link) => (
+              <div key={link} className="overflow-hidden rounded-[12px]">
+                <YoutubeLiteEmbed link={link} title={t("youtubeEmbedTitle")} />
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <section className="space-y-2" aria-labelledby="linkedin-section-title">
-        <div id="linkedin-section-title">
-          <SectionHeading
+        <section>
+          <SectionHeader
             title={t("pdfTitle")}
-            titleIcon="mdi:linkedin"
-            titleIconClassName="text-[#0a66c2]"
             href={TRACKED_SOCIAL_HREFS.linkedin}
-            label={t("linkedinProfile")}
-            handle="@poyrazavsever"
-            icon="mdi:linkedin"
+            linkLabel={t("linkedinProfile")}
           />
-        </div>
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-          {pdfFiles.map((pdf, index) => (
-            <button
-              key={pdf.fileName}
-              type="button"
-              onClick={() => openPdfModal(index)}
-              className={`cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${index > 1 ? "hidden md:block" : ""}`}
-              aria-label={t("openPdf", { name: pdf.title })}
-            >
-              <Card className="relative aspect-4/5 overflow-hidden rounded-sm border-border bg-muted/20 p-0 transition-colors hover:border-zinc-700">
-                {pdf.thumbnailSrc ? (
-                  <Image
-                    src={pdf.thumbnailSrc}
-                    alt={t("pdfPreviewTitle", { name: pdf.title })}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 50vw, 33vw"
-                  />
-                ) : (
-                  <span className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-muted-foreground">
-                    <Icon icon="mdi:file-pdf-box" width={34} height={34} />
-                    <Typography variant="small">{pdf.title}</Typography>
+          {pdfFiles.length === 0 ? (
+            <p className="text-[15px] text-muted-foreground">{t("pdfNotFound")}</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">
+              {pdfFiles.map((pdf, index) => (
+                <button
+                  key={pdf.fileName}
+                  type="button"
+                  onClick={() => {
+                    setActivePdfIndex(index);
+                    setPdfModalOpen(true);
+                  }}
+                  className="group cursor-pointer self-start text-left"
+                  aria-label={t("openPdf", { name: pdf.title })}
+                >
+                  <span className="relative flex aspect-4/5 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-panel text-muted-foreground">
+                    {pdf.thumbnailSrc ? (
+                      <Image
+                        src={pdf.thumbnailSrc}
+                        alt=""
+                        fill
+                        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
+                        sizes="(max-width: 640px) 46vw, 270px"
+                      />
+                    ) : (
+                      <Icon icon="lucide:file-text" width={30} height={30} />
+                    )}
                   </span>
-                )}
-              </Card>
-            </button>
-          ))}
-        </div>
-      </section>
+                  <span className="mt-2.5 line-clamp-2 text-[14.5px] leading-snug font-medium transition-colors group-hover:text-primary">
+                    {pdf.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section className="space-y-2" aria-labelledby="x-section-title">
-        <div id="x-section-title">
-          <SectionHeading
+        <section>
+          <SectionHeader
             title={t("xTitle")}
-            titleIcon="ri:twitter-x-fill"
             href={X_JAVASCRIPT_ANATOMY_URL}
-            label={t("xSeries")}
-            handle="@poyrazavsever"
-            icon="ri:twitter-x-fill"
+            linkLabel={t("xSeries")}
           />
-        </div>
-        <div className="grid gap-2 md:grid-cols-2">
-          {xVideos.map((video, index) => (
-            <Card
-              key={video.src}
-              className={`relative aspect-video overflow-hidden rounded-sm border-border bg-black p-0 ${index > 0 ? "hidden md:block" : ""}`}
-            >
+          <div className="grid gap-4 sm:grid-cols-2">
+            {xVideos.map((video, index) => (
               <video
+                key={video.src}
                 controls
                 playsInline
                 preload={index === 0 ? "metadata" : "none"}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="aspect-video w-full rounded-[12px] bg-black object-cover"
                 aria-label={t("xVideoTitle", { episode: video.episode })}
               >
                 <source src={video.src} type="video/mp4" />
                 {t("videoUnsupported")}
               </video>
-            </Card>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      </div>
 
       <Modal open={pdfModalOpen} onOpenChange={setPdfModalOpen}>
-        <ModalContent size="xl" className="rounded-sm p-4">
-          <ModalTitle>
+        <ModalContent
+          size="xl"
+          className="rounded-[14px] border border-line bg-background p-4 shadow-none"
+        >
+          <ModalTitle className="pr-10 text-[17px] font-semibold">
             {activePdf?.title ?? t("pdfModalDefaultTitle")}
           </ModalTitle>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <Typography variant="small" className="text-muted-foreground">
-              {pdfFiles.length === 0
-                ? "0 / 0"
-                : `${activePdfIndex + 1} / ${pdfFiles.length}`}
-            </Typography>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-sm"
-                disabled={!canGoPrev}
-                onClick={() =>
-                  setActivePdfIndex((previous) => Math.max(0, previous - 1))
-                }
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-sm btn-line disabled:pointer-events-none disabled:opacity-40"
+              disabled={activePdfIndex === 0}
+              onClick={() => setActivePdfIndex(activePdfIndex - 1)}
+            >
+              {t("prev")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-line disabled:pointer-events-none disabled:opacity-40"
+              disabled={activePdfIndex >= pdfFiles.length - 1}
+              onClick={() => setActivePdfIndex(activePdfIndex + 1)}
+            >
+              {t("next")}
+            </button>
+            <span className="ml-1 text-[13.5px] text-muted-foreground tabular-nums">
+              {pdfFiles.length === 0 ? 0 : activePdfIndex + 1} / {pdfFiles.length}
+            </span>
+            {activePdf ? (
+              <a
+                href={activePdf.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-arrow ml-auto"
               >
-                {t("prev")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-sm"
-                disabled={!canGoNext}
-                onClick={() =>
-                  setActivePdfIndex((previous) =>
-                    Math.min(pdfFiles.length - 1, previous + 1),
-                  )
-                }
-              >
-                {t("next")}
-              </Button>
-            </div>
+                {getLocalizedValue(COPY.newTab, locale)}
+                <ArrowOut />
+              </a>
+            ) : null}
           </div>
-
           {activePdf ? (
-            <div className="mt-3 h-[70dvh] overflow-hidden rounded-sm border border-border">
-              <iframe
-                src={activePdf.href}
-                title={activePdf.title}
-                className="h-full w-full"
-                loading="lazy"
-              />
-            </div>
+            <iframe
+              src={activePdf.href}
+              title={activePdf.title}
+              className="mt-3 h-[70dvh] w-full rounded-[10px] border border-line"
+              loading="lazy"
+            />
           ) : (
-            <Card className="mt-3 rounded-sm border-border p-3">
-              <Typography variant="small" className="text-muted-foreground">
-                {t("pdfNotFound")}
-              </Typography>
-            </Card>
+            <p className="mt-3 text-[15px] text-muted-foreground">{t("pdfNotFound")}</p>
           )}
         </ModalContent>
       </Modal>
-    </section>
+    </div>
   );
 }

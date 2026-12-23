@@ -1,159 +1,155 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { Typography } from "poyraz-ui/atoms";
-import { StaggerContainer, StaggerItem } from "@/components/motion-wrapper";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { PageHeader } from "@/components/ui/primitives";
+import { getLocalizedValue } from "@/lib/locale";
 
-type GalleryContentProps = {
-  images: string[];
+const COPY = {
+  title: { tr: "Galeri", en: "Gallery" },
+  description: {
+    tr: "Etkinliklerden, sunumlardan ve topluluk çalışmalarından kareler.",
+    en: "Moments from events, talks and community work.",
+  },
+  photo: { tr: "Galeri görseli", en: "Gallery image" },
 };
 
-export function GalleryContent({ images }: GalleryContentProps) {
+function ControlButton({
+  label,
+  className,
+  onClick,
+  children,
+}: {
+  label: string;
+  className: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={`btn btn-line btn-icon absolute z-10 ${className}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function GalleryContent({ images }: { images: string[] }) {
   const t = useTranslations("Gallery");
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const locale = useLocale();
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const isOpen = activeIndex !== null;
 
-  // Keyboard navigation for lightbox
+  const go = useCallback(
+    (step: number) =>
+      setActiveIndex((index) =>
+        index === null ? index : Math.min(images.length - 1, Math.max(0, index + step)),
+      ),
+    [images.length],
+  );
+
+  // The native dialog brings the focus trap, Escape and focus return.
   useEffect(() => {
-    if (lightboxIndex === null) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setLightboxIndex(null);
-      } else if (e.key === "ArrowLeft") {
-        setLightboxIndex((prev) =>
-          prev !== null && prev > 0 ? prev - 1 : prev,
-        );
-      } else if (e.key === "ArrowRight") {
-        setLightboxIndex((prev) =>
-          prev !== null && prev < images.length - 1 ? prev + 1 : prev,
-        );
-      }
-    };
-
-    // Prevent body scroll when lightbox is open
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    dialog?.showModal();
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
+      dialog?.close();
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [lightboxIndex, images.length]);
+  }, [isOpen]);
 
-  const openLightbox = useCallback((index: number) => {
-    setLightboxIndex(index);
-  }, []);
-
-  const closeLightbox = useCallback(() => {
-    setLightboxIndex(null);
-  }, []);
-
-  if (images.length === 0) {
-    return (
-      <section className="flex h-full items-center justify-center">
-        <div className="rounded-xl border border-dashed border-border py-20 px-10 text-center">
-          <Typography variant="muted">
-            {t("empty")}
-          </Typography>
-        </div>
-      </section>
-    );
-  }
+  const photoLabel = (index: number) =>
+    `${getLocalizedValue(COPY.photo, locale)} ${index + 1}`;
 
   return (
-    <>
-      <section className="flex h-full flex-col gap-6 overflow-y-auto pb-10">
-        <StaggerContainer className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4">
+    <div>
+      <PageHeader
+        title={getLocalizedValue(COPY.title, locale)}
+        description={getLocalizedValue(COPY.description, locale)}
+      />
+
+      {images.length === 0 ? (
+        <p className="text-[15px] text-muted-foreground">{t("empty")}</p>
+      ) : (
+        <div className="columns-2 gap-3 sm:columns-3">
           {images.map((src, index) => (
-            <StaggerItem key={src} className="mb-4 break-inside-avoid">
-              <div
-                className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-border bg-muted/20"
-                onClick={() => openLightbox(index)}
-              >
-                <Image
-                  src={src}
-                  alt={`Gallery ${index + 1}`}
-                  width={800}
-                  height={600}
-                  className="h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                />
-              </div>
-            </StaggerItem>
+            <button
+              key={src}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className="group mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-[12px] bg-panel"
+            >
+              <Image
+                src={src}
+                alt={photoLabel(index)}
+                width={800}
+                height={600}
+                className="h-auto w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
+                sizes="(max-width: 640px) 50vw, 280px"
+              />
+            </button>
           ))}
-        </StaggerContainer>
-      </section>
-
-      {/* Lightbox */}
-      {lightboxIndex !== null && (
-        <div
-          className="fixed inset-0 z-100 flex items-center justify-center bg-white/95 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={closeLightbox}
-        >
-          {/* Close */}
-          <button
-            type="button"
-            className="absolute top-4 right-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-zinc-100 text-zinc-900 transition-colors hover:bg-zinc-200 shadow-sm border border-zinc-200"
-            onClick={closeLightbox}
-            aria-label={t("close")}
-          >
-            <Icon icon="mdi:close" width={24} height={24} />
-          </button>
-
-          {/* Previous */}
-          {lightboxIndex > 0 && (
-            <button
-              type="button"
-              className="absolute left-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-zinc-100 text-zinc-900 transition-colors hover:bg-zinc-200 shadow-sm border border-zinc-200"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex(lightboxIndex - 1);
-              }}
-              aria-label={t("prev")}
-            >
-              <Icon icon="mdi:chevron-left" width={32} height={32} />
-            </button>
-          )}
-
-          {/* Next */}
-          {lightboxIndex < images.length - 1 && (
-            <button
-              type="button"
-              className="absolute right-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-zinc-100 text-zinc-900 transition-colors hover:bg-zinc-200 shadow-sm border border-zinc-200"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex(lightboxIndex + 1);
-              }}
-              aria-label={t("next")}
-            >
-              <Icon icon="mdi:chevron-right" width={32} height={32} />
-            </button>
-          )}
-
-          {/* Image */}
-          <div
-            className="relative flex max-h-[90vh] max-w-[90vw] overflow-hidden rounded-lg animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Image
-              src={images[lightboxIndex]}
-              alt={`Gallery ${lightboxIndex + 1}`}
-              width={1920}
-              height={1080}
-              className="h-full max-h-[90vh] w-auto object-contain"
-              sizes="100vw"
-              priority
-            />
-          </div>
-
-          {/* Counter */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-zinc-100/90 px-4 py-1.5 text-sm text-zinc-900 shadow-sm border border-zinc-200 backdrop-blur-md">
-            {lightboxIndex + 1} / {images.length}
-          </div>
         </div>
       )}
-    </>
+
+      <dialog
+        ref={dialogRef}
+        aria-label={getLocalizedValue(COPY.title, locale)}
+        onClose={() => setActiveIndex(null)}
+        onClick={() => setActiveIndex(null)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") go(-1);
+          if (event.key === "ArrowRight") go(1);
+        }}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center bg-background text-foreground backdrop:bg-transparent open:flex"
+      >
+        {activeIndex !== null ? (
+          <>
+            <ControlButton
+              label={t("close")}
+              className="top-4 right-4"
+              onClick={() => setActiveIndex(null)}
+            >
+              <Icon icon="lucide:x" width={17} height={17} />
+            </ControlButton>
+            {activeIndex > 0 ? (
+              <ControlButton label={t("prev")} className="bottom-4 left-4 sm:bottom-auto" onClick={() => go(-1)}>
+                <Icon icon="lucide:arrow-left" width={17} height={17} />
+              </ControlButton>
+            ) : null}
+            {activeIndex < images.length - 1 ? (
+              <ControlButton label={t("next")} className="right-4 bottom-4 sm:bottom-auto" onClick={() => go(1)}>
+                <Icon icon="lucide:arrow-right" width={17} height={17} />
+              </ControlButton>
+            ) : null}
+            <Image
+              key={images[activeIndex]}
+              src={images[activeIndex]}
+              alt={photoLabel(activeIndex)}
+              width={1920}
+              height={1080}
+              sizes="100vw"
+              loading="eager"
+              onClick={(event) => event.stopPropagation()}
+              className="h-auto max-h-[80dvh] w-auto max-w-[92vw] rounded-[12px] object-contain sm:max-w-[calc(100vw-140px)]"
+            />
+            <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[13.5px] text-muted-foreground tabular-nums">
+              {activeIndex + 1} / {images.length}
+            </p>
+          </>
+        ) : null}
+      </dialog>
+    </div>
   );
 }

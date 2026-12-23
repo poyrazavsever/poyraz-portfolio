@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Card, Typography } from "poyraz-ui/atoms";
+import { PageHeader, tabClass } from "@/components/ui/primitives";
 import type { Snippet } from "@/data/snippets";
 
 type SnippetsContentProps = {
@@ -14,90 +14,52 @@ function extractCode(markdown: string) {
   return match ? match[1].trim() : markdown;
 }
 
-export function SnippetsContent({
-  snippets,
-  categories,
-}: SnippetsContentProps) {
+export function SnippetsContent({ snippets, categories }: SnippetsContentProps) {
   const [selected, setSelected] = useState("All");
-
   const filtered =
-    selected === "All"
-      ? snippets
-      : snippets.filter((s) => s.category === selected);
+    selected === "All" ? snippets : snippets.filter((item) => item.category === selected);
 
   return (
-    <section className="flex h-full flex-col gap-3 overflow-y-auto">
-      <Card className="rounded-sm border-border p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <Typography variant="h3">
-              Kod{" "}
-              <span className="font-secondary text-red-600">Parçacıkları</span>
-            </Typography>
-            <Typography variant="small" className="mt-1 text-muted-foreground">
-              Sıkça kullandığım, tekrar kullanılabilir kod parçacıkları.
-            </Typography>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {categories.map((cat) => (
-              <button key={cat} type="button" onClick={() => setSelected(cat)}>
-                <Badge
-                  variant={cat === selected ? "default" : "outline"}
-                  className="cursor-pointer rounded-sm"
-                >
-                  {cat}
-                </Badge>
-              </button>
-            ))}
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid gap-3 md:grid-cols-2">
-        {filtered.map((snippet) => (
-          <div key={snippet.slug}>
-            <Card className="flex h-full flex-col rounded-sm border-border">
-              <div className="flex items-start justify-between gap-2 p-4 pb-2">
-                <div>
-                  <Typography
-                    variant="large"
-                    className="text-base leading-tight"
-                  >
-                    {snippet.title}
-                  </Typography>
-                  <Typography
-                    variant="small"
-                    className="mt-1 text-muted-foreground"
-                  >
-                    {snippet.description}
-                  </Typography>
-                </div>
-                <Badge variant="outline" className="shrink-0 rounded-sm">
-                  {snippet.language}
-                </Badge>
-              </div>
-              <div className="flex-1 px-4 pb-4">
-                <Card className="overflow-hidden rounded-sm border-border p-0">
-                  <div className="border-b border-border bg-muted/40 px-3 py-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {snippet.language || "code"}
-                  </div>
-                  <pre className="overflow-x-auto bg-zinc-950/95 p-3 text-[13px] leading-6 text-zinc-100">
-                    <code>{extractCode(snippet.markdown)}</code>
-                  </pre>
-                </Card>
-              </div>
-            </Card>
-          </div>
+    <div>
+      <PageHeader
+        title="Kod parçacıkları"
+        description="Sıkça kullandığım, tekrar kullanılabilir kod parçacıkları."
+      />
+      <div className="no-scrollbar flex gap-5 overflow-x-auto border-b border-line">
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={category === selected}
+            onClick={() => setSelected(category)}
+            className={tabClass(category === selected)}
+          >
+            {category}
+          </button>
         ))}
       </div>
-
-      {filtered.length === 0 && (
-        <Card className="rounded-sm border-border p-5">
-          <Typography variant="p" className="text-muted-foreground">
-            Bu kategoride henüz snippet bulunmuyor.
-          </Typography>
-        </Card>
+      {filtered.length === 0 ? (
+        <p className="mt-10 text-[15px] text-muted-foreground">
+          Bu kategoride henüz snippet bulunmuyor.
+        </p>
+      ) : (
+        <ul className="mt-10 flex flex-col gap-12">
+          {filtered.map((snippet) => (
+            <li key={snippet.slug}>
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-[17px] font-semibold tracking-[-0.015em]">{snippet.title}</h2>
+                <span className="font-mono text-[12.5px] text-muted-foreground">
+                  {snippet.language || "code"}
+                </span>
+              </div>
+              <p className="mt-1 text-[15px] text-muted-foreground">{snippet.description}</p>
+              <pre className="mt-3 overflow-x-auto rounded-[12px] bg-panel p-4 font-mono text-[13px] leading-6">
+                <code>{extractCode(snippet.markdown)}</code>
+              </pre>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+    </div>
   );
 }

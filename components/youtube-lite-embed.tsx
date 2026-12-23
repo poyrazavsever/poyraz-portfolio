@@ -1,21 +1,28 @@
 "use client";
 
+import { Icon } from "@iconify/react";
+import { useLocale } from "next-intl";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Typography } from "poyraz-ui/atoms";
+import { getLocalizedValue } from "@/lib/locale";
 import { getYoutubeEmbedUrl, getYoutubeVideoId } from "@/lib/youtube";
+
+const COPY = {
+  title: { tr: "YouTube video oynatıcı", en: "YouTube video player" },
+  invalid: { tr: "Geçersiz video bağlantısı.", en: "Invalid video link." },
+  play: { tr: "Videoyu oynat", en: "Play video" },
+};
 
 type YoutubeLiteEmbedProps = {
   link: string;
   title?: string;
 };
 
-export function YoutubeLiteEmbed({
-  link,
-  title = "YouTube video oynatici",
-}: YoutubeLiteEmbedProps) {
+export function YoutubeLiteEmbed({ link, title }: YoutubeLiteEmbedProps) {
+  const locale = useLocale();
   const [isLoaded, setIsLoaded] = useState(false);
   const [useJpgThumb, setUseJpgThumb] = useState(false);
+  const label = title ?? getLocalizedValue(COPY.title, locale);
 
   const { videoId, embedUrl } = useMemo(
     () => ({
@@ -27,11 +34,9 @@ export function YoutubeLiteEmbed({
 
   if (!videoId || !embedUrl) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center p-3">
-        <Typography variant="small" className="text-muted-foreground">
-          Gecersiz video baglantisi.
-        </Typography>
-      </div>
+      <p className="flex aspect-video w-full items-center justify-center bg-panel p-3 text-[14px] text-muted-foreground">
+        {getLocalizedValue(COPY.invalid, locale)}
+      </p>
     );
   }
 
@@ -40,7 +45,7 @@ export function YoutubeLiteEmbed({
       <div className="aspect-video w-full">
         <iframe
           src={embedUrl}
-          title={title}
+          title={label}
           className="h-full w-full"
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -59,22 +64,19 @@ export function YoutubeLiteEmbed({
     <button
       type="button"
       onClick={() => setIsLoaded(true)}
-      className="group relative block aspect-video w-full cursor-pointer overflow-hidden"
-      aria-label={`${title} videosunu oynat`}
+      className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-panel"
+      aria-label={`${getLocalizedValue(COPY.play, locale)}: ${label}`}
     >
       <Image
         src={thumbnailSrc}
-        alt={title}
+        alt=""
         fill
-        className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-        sizes="(max-width: 768px) 100vw, 33vw"
+        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
+        sizes="(max-width: 768px) 92vw, 400px"
         onError={() => setUseJpgThumb(true)}
       />
-      <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/30" />
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-red-600/90 text-white shadow-lg">
-          <span className="ml-0.5 inline-block h-0 w-0 border-y-[9px] border-y-transparent border-l-14 border-l-white" />
-        </span>
+      <span className="absolute bottom-2.5 left-2.5 flex size-9 items-center justify-center rounded-[9px] bg-white text-black transition-colors group-hover:bg-primary group-hover:text-white">
+        <Icon icon="lucide:play" width={16} height={16} aria-hidden="true" />
       </span>
     </button>
   );

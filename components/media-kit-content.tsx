@@ -1,15 +1,8 @@
 "use client";
 
-import { Icon } from "@iconify/react";
 import Image from "next/image";
-import {
-  Badge,
-  Button,
-  ButtonIcon,
-  ButtonLabel,
-  Card,
-  Typography,
-} from "poyraz-ui/atoms";
+import type { ReactNode } from "react";
+import { ArrowOut, ArrowRight, PageHeader } from "@/components/ui/primitives";
 import { SPONSORS } from "@/data/sponsors";
 import {
   MEDIA_KIT_AGES,
@@ -22,7 +15,6 @@ import {
   MEDIA_KIT_RECENT_PERIOD,
   MEDIA_KIT_TOP_VIDEOS,
   MEDIA_KIT_TOPICS,
-  type MediaKitAudienceRow,
   type MediaKitBreakdownRow,
   type MediaKitLocale,
 } from "@/data/media-kit";
@@ -147,123 +139,104 @@ function formatCompactNumber(value: number, locale: MediaKitLocale) {
   }).format(value);
 }
 
-function AudienceBar({
-  item,
-  locale,
-  max = 100,
-  label,
-}: {
-  item: MediaKitAudienceRow;
-  locale: MediaKitLocale;
-  max?: number;
-  label?: string;
-}) {
-  const width = Math.max((item.value / max) * 100, item.value > 0 ? 2 : 0);
-  const formattedValue = item.value.toLocaleString(
-    locale === "tr" ? "tr-TR" : "en-US",
-    { maximumFractionDigits: 1 },
-  );
+/** Colour logos with a light and a dark version in /public/sponsors/color. */
+const COLOR_LOGOS: Record<string, string> = {
+  hostinger: "hostinger",
+  testsprite: "testsprite",
+  minimax: "minimax",
+  higgsfield: "higgsfield",
+  "hosting-dunyam": "hosting-dunyam",
+  veriteknik: "veriteknik",
+  "watchman-tower": "watchmantower",
+  "aisa-one": "aisa-one",
+  atoms: "atoms",
+  stellar: "stellar",
+};
 
+function Section({
+  title,
+  description,
+  note,
+  children,
+}: {
+  title: string;
+  description?: string;
+  note?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="grid grid-cols-[3.5rem_1fr_3.25rem] items-center gap-3">
-      <Typography variant="small" className="text-xs font-medium">
-        {label ?? item.label}
-      </Typography>
-      <div
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
-        role="img"
-        aria-label={`${label ?? item.label}: %${formattedValue}`}
-      >
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${width}%` }}
-        />
+    <section>
+      <div className="mb-6 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+        <h2 className="font-display text-[19px] font-bold tracking-[-0.025em]">{title}</h2>
+        {note ? <p className="text-[13.5px] text-muted-foreground max-sm:mt-1">{note}</p> : null}
       </div>
-      <Typography
-        variant="caption"
-        className="text-right tabular-nums text-muted-foreground"
-      >
-        %{formattedValue}
-      </Typography>
+      {description ? (
+        <p className="-mt-4 mb-6 max-w-[62ch] text-[15px] leading-[1.6] text-pretty text-muted-foreground">
+          {description}
+        </p>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+function Figure({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <div className="border-t border-line pt-3.5">
+      <dt className="text-[14px] font-medium">{label}</dt>
+      <dd>
+        <span className="mt-1 block font-display text-[32px] leading-tight font-extrabold tracking-[-0.035em] tabular-nums">
+          {value}
+        </span>
+        <span className="mt-1 block text-[13.5px] leading-snug text-muted-foreground">
+          {detail}
+        </span>
+      </dd>
     </div>
   );
 }
 
-function BreakdownBar({
-  item,
-  locale,
+function Breakdown({
+  title,
+  rows,
   max = 100,
+  locale,
 }: {
-  item: MediaKitBreakdownRow;
-  locale: MediaKitLocale;
+  title: string;
+  rows: { id: string; label: string; value: number }[];
   max?: number;
+  locale: MediaKitLocale;
 }) {
-  const width = Math.max((item.value / max) * 100, item.value > 0 ? 2 : 0);
-  const formattedValue = item.value.toLocaleString(
-    locale === "tr" ? "tr-TR" : "en-US",
-    { maximumFractionDigits: 1 },
-  );
-
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <Typography variant="small" className="text-xs font-medium">
-          {item.label[locale]}
-        </Typography>
-        <Typography
-          variant="caption"
-          className="tabular-nums text-muted-foreground"
-        >
-          %{formattedValue}
-        </Typography>
-      </div>
-      <div
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
-        role="img"
-        aria-label={`${item.label[locale]}: %${formattedValue}`}
-      >
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${width}%` }}
-        />
-      </div>
-    </div>
-  );
-}
+      <h3 className="mb-3 text-[15px] font-semibold">{title}</h3>
+      <dl className="space-y-2.5">
+        {rows.map((row) => {
+          const value = row.value.toLocaleString(locale === "tr" ? "tr-TR" : "en-US", {
+            maximumFractionDigits: 1,
+          });
+          const width = Math.max((row.value / max) * 100, row.value > 0 ? 1.5 : 0);
 
-function MetricCard({
-  label,
-  value,
-  detail,
-  icon,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-  icon: string;
-}) {
-  return (
-    <Card className="rounded-sm border-border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <Typography variant="caption" className="text-muted-foreground">
-            {label}
-          </Typography>
-          <Typography
-            variant="h3"
-            className="mt-1 font-secondary tracking-[-0.035em] tabular-nums"
-          >
-            {value}
-          </Typography>
-        </div>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-primary/10 text-primary">
-          <Icon icon={icon} width={17} height={17} />
-        </span>
-      </div>
-      <Typography variant="caption" className="mt-3 block text-muted-foreground">
-        {detail}
-      </Typography>
-    </Card>
+          return (
+            <div
+              key={row.id}
+              className="grid grid-cols-[112px_minmax(0,1fr)_52px] items-center gap-3 text-[14px]"
+            >
+              <dt className="leading-snug text-muted-foreground">{row.label}</dt>
+              <dd aria-hidden="true" className="h-2 rounded-[3px] bg-panel">
+                <span
+                  className="block h-full rounded-[3px] bg-foreground"
+                  style={{ width: `${width}%` }}
+                />
+              </dd>
+              <dd className="text-right font-medium tabular-nums">
+                {locale === "tr" ? `%${value}` : `${value}%`}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </div>
   );
 }
 
@@ -276,362 +249,226 @@ export function MediaKitContent({
 }) {
   const copy = COPY[locale];
   const metrics = MEDIA_KIT_METRICS.map((metric) => {
-    let value = metric.value[locale];
-    let detail = metric.detail[locale];
-
-    if (youtubeStats && metric.id === "views") {
-      value = formatCompactNumber(youtubeStats.views, locale);
-      detail = copy.publicTotal;
-    }
-
-    if (youtubeStats && metric.id === "subscribers") {
-      value =
-        youtubeStats.subscribers !== null
-          ? formatCompactNumber(youtubeStats.subscribers, locale)
-          : value;
-      detail = copy.publicTotal;
-    }
+    const live =
+      metric.id === "views"
+        ? youtubeStats?.views
+        : metric.id === "subscribers"
+          ? youtubeStats?.subscribers
+          : null;
+    const isPublicTotal =
+      youtubeStats !== null && (metric.id === "views" || metric.id === "subscribers");
 
     return {
       id: metric.id,
       label: metric.label[locale],
-      value,
-      detail,
-      icon: metric.icon,
+      value:
+        live !== null && live !== undefined
+          ? formatCompactNumber(live, locale)
+          : metric.value[locale],
+      detail: isPublicTotal ? copy.publicTotal : metric.detail[locale],
     };
   });
+  const localize = (rows: MediaKitBreakdownRow[]) =>
+    rows.map((row) => ({ ...row, label: row.label[locale] }));
 
   return (
-    <section className="flex h-full flex-col overflow-x-hidden">
-      <header className="border-b border-border py-4 sm:py-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" radius="sm">
-            {copy.eyebrow}
-          </Badge>
-          <Badge variant="success" radius="full" size="sm" className="gap-1.5">
-            <span className="size-1.5 rounded-full bg-current" />
-            {copy.availability}
-          </Badge>
-        </div>
-
-        <Typography
-          variant="h2"
-          component="h1"
-          className="mt-4 max-w-2xl font-secondary text-2xl font-semibold leading-tight tracking-[-0.045em]"
-        >
-          {copy.title}
-        </Typography>
-        <Typography
-          variant="small"
-          className="mt-3 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6"
-        >
-          {copy.intro}
-        </Typography>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button asChild size="sm" radius="sm" effect="swap" swapTarget="both">
-            <a href="mailto:poyrazavsever@gmail.com">
-              <ButtonLabel>{copy.emailCta}</ButtonLabel>
-              <ButtonIcon>
-                <Icon icon="mdi:arrow-right" width={15} height={15} />
-              </ButtonIcon>
-            </a>
-          </Button>
-          <Button
-            asChild
-            variant="secondary"
-            size="sm"
-            radius="sm"
-            effect="swap"
-            swapTarget="both"
+    <div>
+      <PageHeader title={copy.title} description={copy.intro}>
+        <p className="mt-4 text-[14px] text-muted-foreground">
+          {copy.eyebrow}. <span className="mark font-medium">{copy.availability}</span>
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <a href="mailto:poyrazavsever@gmail.com" className="btn btn-solid btn-nudge">
+            {copy.emailCta}
+            <ArrowRight />
+          </a>
+          <a
+            href={TRACKED_SOCIAL_HREFS.youtube}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-line btn-nudge"
           >
-            <a
-              href={TRACKED_SOCIAL_HREFS.youtube}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <ButtonIcon>
-                <Icon icon="mdi:youtube" width={16} height={16} />
-              </ButtonIcon>
-              <ButtonLabel>{copy.youtubeCta}</ButtonLabel>
-            </a>
-          </Button>
+            {copy.youtubeCta}
+            <ArrowOut />
+          </a>
         </div>
-      </header>
+      </PageHeader>
 
-      <section className="space-y-3 pt-12 md:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <Typography variant="h3" component="h2" className="tracking-[-0.035em]">
-              {copy.statsTitle}
-            </Typography>
-            <Typography variant="small" className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-              {youtubeStats ? copy.liveDescription : copy.snapshotDescription}
-            </Typography>
-          </div>
-          <Badge variant={youtubeStats ? "success" : "secondary"} radius="sm" className="gap-1.5">
-            {youtubeStats ? (
-              <span className="size-1.5 rounded-full bg-current" />
-            ) : (
-              <Icon icon="mdi:calendar-outline" width={13} height={13} />
-            )}
-            {youtubeStats ? copy.liveData : MEDIA_KIT_PERIOD[locale]}
-          </Badge>
-        </div>
+      <div className="flex flex-col gap-20 sm:gap-24">
+        <Section
+          title={copy.statsTitle}
+          description={youtubeStats ? copy.liveDescription : copy.snapshotDescription}
+          note={youtubeStats ? copy.liveData : MEDIA_KIT_PERIOD[locale]}
+        >
+          <dl className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
+            {metrics.map((metric) => (
+              <Figure
+                key={metric.id}
+                label={metric.label}
+                value={metric.value}
+                detail={metric.detail}
+              />
+            ))}
+          </dl>
+        </Section>
 
-        <div className="grid gap-2 sm:grid-cols-3">
-          {metrics.map((metric) => (
-            <MetricCard
-              key={metric.id}
-              label={metric.label}
-              value={metric.value}
-              detail={metric.detail}
-              icon={metric.icon}
-            />
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-3 pt-12 md:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <Typography variant="h3" component="h2" className="tracking-[-0.035em]">
-              {copy.recentTitle}
-            </Typography>
-            <Typography variant="small" className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-              {copy.recentDescription}
-            </Typography>
-          </div>
-          <Badge variant="secondary" radius="sm" className="gap-1.5">
-            <Icon icon="mdi:calendar-outline" width={13} height={13} />
-            {MEDIA_KIT_RECENT_PERIOD[locale]}
-          </Badge>
-        </div>
-
-        <div className="grid gap-2 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1">
+        <Section
+          title={copy.recentTitle}
+          description={copy.recentDescription}
+          note={MEDIA_KIT_RECENT_PERIOD[locale]}
+        >
+          <dl className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
             {MEDIA_KIT_RECENT_METRICS.map((metric) => (
-              <MetricCard
+              <Figure
                 key={metric.id}
                 label={metric.label[locale]}
                 value={metric.value[locale]}
                 detail={metric.detail[locale]}
-                icon={metric.icon}
               />
             ))}
+          </dl>
+
+          <div className="mt-10 mb-1 flex items-baseline justify-between gap-4">
+            <h3 className="text-[15px] font-semibold">{copy.topVideosTitle}</h3>
+            <p className="shrink-0 text-[13.5px] text-muted-foreground">{copy.topVideosPeriod}</p>
           </div>
-
-          <Card className="rounded-sm border-border p-4">
-            <div className="flex items-center justify-between gap-3">
-              <Typography variant="large" component="h3" className="text-sm font-semibold">
-                {copy.topVideosTitle}
-              </Typography>
-              <Typography variant="caption" className="text-muted-foreground">
-                {copy.topVideosPeriod}
-              </Typography>
-            </div>
-            <ol className="mt-4 space-y-2">
-              {MEDIA_KIT_TOP_VIDEOS.map((video, index) => (
-                <li key={video.id}>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${video.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center gap-3 rounded-sm border border-border p-2 transition-colors hover:border-primary/40"
-                  >
-                    <span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-sm bg-muted">
-                      <Image
-                        src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-                        alt=""
-                        fill
-                        sizes="96px"
-                        className="object-cover"
-                      />
-                      <span className="absolute left-1 top-1 rounded-sm bg-background/90 px-1 text-[10px] font-semibold tabular-nums">
-                        {index + 1}
-                      </span>
+          <ol>
+            {MEDIA_KIT_TOP_VIDEOS.map((video) => (
+              <li key={video.id} className="border-b border-line last:border-0">
+                <a
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center gap-4 py-3 text-foreground no-underline"
+                >
+                  <span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-[8px] bg-panel">
+                    <Image
+                      src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 text-[15px] leading-snug font-medium transition-colors group-hover:text-primary">
+                      {video.title}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <Typography
-                        variant="small"
-                        className="line-clamp-2 text-xs font-medium leading-snug group-hover:text-primary"
-                      >
-                        {video.title}
-                      </Typography>
-                      <span className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                        <span className="tabular-nums">
-                          {formatCompactNumber(video.views, locale)} {copy.viewsSuffix}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{video.format === "short" ? copy.shortLabel : copy.videoLabel}</span>
-                      </span>
+                    <span className="mt-1 block text-[13.5px] text-muted-foreground tabular-nums">
+                      {formatCompactNumber(video.views, locale)} {copy.viewsSuffix},{" "}
+                      {video.format === "short" ? copy.shortLabel : copy.videoLabel}
                     </span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        </div>
-      </section>
-
-      <section className="space-y-3 pt-12 md:pt-14">
-        <div>
-          <Typography variant="h3" component="h2" className="tracking-[-0.035em]">
-            {copy.audienceTitle}
-          </Typography>
-          <Typography variant="small" className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-            {copy.audienceDescription}
-          </Typography>
-        </div>
-
-        <div className="grid gap-2 md:grid-cols-2">
-          <Card className="rounded-sm border-border p-4">
-            <Typography variant="large" component="h3" className="text-sm font-semibold">
-              {copy.ageTitle}
-            </Typography>
-            <div className="mt-5 space-y-3">
-              {MEDIA_KIT_AGES.map((item) => (
-                <AudienceBar key={item.id} item={item} locale={locale} max={50} />
-              ))}
-            </div>
-          </Card>
-
-          <Card className="rounded-sm border-border p-4">
-            <Typography variant="large" component="h3" className="text-sm font-semibold">
-              {copy.genderTitle}
-            </Typography>
-            <div className="mt-5 space-y-4">
-              {MEDIA_KIT_GENDER.map((item) => (
-                <AudienceBar
-                  key={item.id}
-                  item={item}
-                  locale={locale}
-                  label={item.id === "male" ? copy.male : copy.female}
-                />
-              ))}
-            </div>
-          </Card>
-
-          <Card className="rounded-sm border-border p-4">
-            <Typography variant="large" component="h3" className="text-sm font-semibold">
-              {copy.deviceTitle}
-            </Typography>
-            <div className="mt-5 space-y-5">
-              {MEDIA_KIT_DEVICES.map((item) => (
-                <BreakdownBar
-                  key={item.id}
-                  item={item}
-                  locale={locale}
-                  max={50}
-                />
-              ))}
-            </div>
-          </Card>
-
-          <Card className="rounded-sm border-border p-4">
-            <Typography variant="large" component="h3" className="text-sm font-semibold">
-              {copy.locationsTitle}
-            </Typography>
-            <div className="mt-5 space-y-5">
-              {MEDIA_KIT_LOCATIONS.map((item) => (
-                <BreakdownBar key={item.id} item={item} locale={locale} />
-              ))}
-            </div>
-          </Card>
-
-         
-        </div>
-
-        <Typography variant="caption" className="block text-muted-foreground">
-          {copy.dataNote}
-        </Typography>
-      </section>
-
-      <section className="space-y-3 pt-12 md:pt-14">
-        <div>
-          <Typography variant="h3" component="h2" className="tracking-[-0.035em]">
-            {copy.partnersTitle}
-          </Typography>
-          <Typography variant="small" className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-            {copy.partnersDescription}
-          </Typography>
-        </div>
-
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SPONSORS.map((sponsor) => {
-            const card = (
-              <Card className="flex h-24 items-center justify-center rounded-sm border-border bg-card p-4 transition-colors group-hover:border-primary/40">
-                <div className="relative h-full w-full rounded-sm bg-white p-2">
-                  <Image
-                    src={sponsor.logo}
-                    alt={sponsor.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 220px"
-                    className="object-contain p-2 grayscale transition duration-300 group-hover:grayscale-0"
-                  />
-                </div>
-              </Card>
-            );
-
-            return sponsor.websiteUrl ? (
-              <a
-                key={sponsor.id}
-                href={sponsor.websiteUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="group"
-              >
-                {card}
-              </a>
-            ) : (
-              <div key={sponsor.id}>{card}</div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="grid gap-3 pt-12 md:grid-cols-[0.9fr_1.1fr] md:pt-14">
-        <Card className="rounded-sm border-border p-5">
-          <Typography variant="h3" component="h2" className="tracking-[-0.035em]">
-            {copy.formatsTitle}
-          </Typography>
-          <div className="mt-4 space-y-3">
-            {copy.formats.map((item) => (
-              <div key={item} className="flex items-start gap-2.5">
-                <Icon icon="mdi:check-circle-outline" width={17} height={17} className="mt-0.5 shrink-0 text-primary" />
-                <Typography variant="small" className="text-xs leading-5 text-muted-foreground">
-                  {item}
-                </Typography>
-              </div>
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
-        </Card>
+          </ol>
+        </Section>
 
-        <Card className="rounded-sm border-primary/25 bg-primary/5 p-5">
-          <Typography variant="h3" component="h2" className="max-w-md tracking-[-0.035em]">
+        <Section title={copy.audienceTitle} description={copy.audienceDescription}>
+          <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+            <Breakdown title={copy.ageTitle} rows={MEDIA_KIT_AGES} max={50} locale={locale} />
+            <Breakdown
+              title={copy.genderTitle}
+              rows={MEDIA_KIT_GENDER.map((row) => ({
+                ...row,
+                label: row.id === "male" ? copy.male : copy.female,
+              }))}
+              locale={locale}
+            />
+            <Breakdown
+              title={copy.deviceTitle}
+              rows={localize(MEDIA_KIT_DEVICES)}
+              max={50}
+              locale={locale}
+            />
+            <Breakdown
+              title={copy.locationsTitle}
+              rows={localize(MEDIA_KIT_LOCATIONS)}
+              locale={locale}
+            />
+          </div>
+          <p className="mt-8 max-w-[70ch] text-[13.5px] leading-[1.6] text-muted-foreground">
+            {copy.dataNote}
+          </p>
+        </Section>
+
+        <Section title={copy.partnersTitle} description={copy.partnersDescription}>
+          <ul className="grid grid-cols-2 border-t border-l border-line sm:grid-cols-5">
+            {SPONSORS.map((sponsor) => {
+              const file = COLOR_LOGOS[sponsor.id];
+              const logo = (
+                <span className="relative block h-9 w-full">
+                  {file ? (
+                    (["", "-dark"] as const).map((suffix) => (
+                      <Image
+                        key={suffix}
+                        src={`/sponsors/color/${file}${suffix}.png`}
+                        alt={suffix ? "" : sponsor.name}
+                        fill
+                        sizes="180px"
+                        className={`object-contain ${suffix ? "logo-on-dark" : "logo-on-light"}`}
+                      />
+                    ))
+                  ) : (
+                    <Image
+                      src={sponsor.logo}
+                      alt={sponsor.name}
+                      fill
+                      sizes="180px"
+                      className="object-contain"
+                    />
+                  )}
+                </span>
+              );
+
+              return (
+                <li key={sponsor.id} className="border-r border-b border-line">
+                  {sponsor.websiteUrl ? (
+                    <a
+                      href={sponsor.websiteUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={sponsor.name}
+                      className="block px-6 py-7 transition-colors hover:bg-panel"
+                    >
+                      {logo}
+                    </a>
+                  ) : (
+                    <span className="block px-6 py-7">{logo}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+
+        <Section title={copy.formatsTitle}>
+          <ul>
+            {copy.formats.map((format) => (
+              <li key={format} className="border-t border-line py-3 text-[15px] last:border-b">
+                {format}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-[14px] leading-[1.6] text-muted-foreground">
+            {copy.topicsLabel}: {MEDIA_KIT_TOPICS.map((topic) => topic.label[locale]).join(", ")}
+          </p>
+        </Section>
+
+        <section>
+          <h2 className="max-w-[22ch] font-display text-[26px] leading-[1.15] font-extrabold tracking-[-0.035em] text-balance sm:text-[30px]">
             {copy.ctaTitle}
-          </Typography>
-          <Typography variant="small" className="mt-2 max-w-lg text-xs leading-5 text-muted-foreground">
+          </h2>
+          <p className="mt-3 max-w-[56ch] text-[16px] leading-[1.6] text-pretty text-muted-foreground">
             {copy.ctaDescription}
-          </Typography>
-          <div className="mt-5">
-            <Button asChild size="sm" radius="sm" effect="swap" swapTarget="both">
-              <a href="mailto:poyrazavsever@gmail.com">
-                <ButtonLabel>{copy.emailCta}</ButtonLabel>
-                <ButtonIcon>
-                  <Icon icon="mdi:arrow-right" width={15} height={15} />
-                </ButtonIcon>
-              </a>
-            </Button>
-          </div>
-        </Card>
-      </section>
-
-      <section className="pt-8">
-        <Typography variant="caption" className="text-muted-foreground">
-          {copy.topicsLabel}: {MEDIA_KIT_TOPICS.map((topic) => topic.label[locale]).join(" · ")}
-        </Typography>
-      </section>
-    </section>
+          </p>
+          <a href="mailto:poyrazavsever@gmail.com" className="btn btn-solid btn-nudge mt-5">
+            {copy.emailCta}
+            <ArrowRight />
+          </a>
+        </section>
+      </div>
+    </div>
   );
 }
