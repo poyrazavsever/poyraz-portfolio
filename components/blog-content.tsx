@@ -2,7 +2,7 @@
 
 import { Icon } from "@iconify/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { ArticleRow } from "@/components/article-row";
 import { NewsletterSubscribeForm } from "@/components/newsletter-subscribe-form";
 import { TabBar } from "@/components/motion";
@@ -22,8 +22,8 @@ type BlogContentProps = {
 const TEXT = {
   title: { tr: "Yazılar", en: "Writing" },
   description: {
-    tr: "Ürün geliştirirken öğrendiklerim: arayüz, mimari, araçlar ve verdiğim kararlar.",
-    en: "What I learn while building products: interfaces, architecture, tools and the decisions behind them.",
+    tr: "Yazılım öğrenirken ve ürün geliştirirken tuttuğum notlar.",
+    en: "Notes I keep while learning software and building products.",
   },
   all: { tr: "Tümü", en: "All" },
   pages: { tr: "Sayfalar", en: "Pages" },
@@ -107,41 +107,38 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
         )}
         <form
           role="search"
-          className={`relative mb-2 shrink-0 ${isAgenda ? "w-full" : "sm:w-[220px]"}`}
+          style={{ "--i": 4 } as CSSProperties}
+          className={`enter mb-3 shrink-0 ${isAgenda ? "w-full" : "sm:mb-2 sm:w-[230px]"}`}
           onSubmit={(event) => {
             event.preventDefault();
             submitSearch(searchInput);
           }}
         >
-          <Icon
-            icon="lucide:search"
-            width={15}
-            height={15}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-          />
-          <input
-            id={`${section}-search`}
-            aria-label={sectionT("searchPlaceholder")}
-            type="text"
-            enterKeyHint="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder={sectionT("searchPlaceholder")}
-            className="h-9 w-full rounded-[9px] bg-panel pr-9 pl-9 text-[14px] text-foreground placeholder:text-muted-foreground max-sm:text-[16px]"
-          />
-          {searchInput ? (
-            <button
-              type="button"
-              aria-label={t("clear")}
-              onClick={() => {
-                setSearchInput("");
-                if (data.searchQuery) submitSearch("");
-              }}
-              className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Icon icon="lucide:x" width={15} height={15} />
-            </button>
-          ) : null}
+          <label className={`field ${isAgenda ? "" : "field-sm"}`}>
+            <Icon icon="lucide:search" width={15} height={15} aria-hidden="true" />
+            <input
+              id={`${section}-search`}
+              aria-label={sectionT("searchPlaceholder")}
+              type="text"
+              enterKeyHint="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder={sectionT("searchPlaceholder")}
+            />
+            {searchInput ? (
+              <button
+                type="button"
+                aria-label={t("clear")}
+                onClick={() => {
+                  setSearchInput("");
+                  if (data.searchQuery) submitSearch("");
+                }}
+                className="swap-in -mr-1.5 grid size-7 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Icon icon="lucide:x" width={15} height={15} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
         </form>
       </div>
 
@@ -163,7 +160,7 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
       ) : null}
 
       {featured ? (
-        <div className="pt-8 pb-5">
+        <div data-reveal className="pt-8 pb-5">
           <ArticleRow
             href={featured.href}
             title={featured.title}
@@ -176,7 +173,11 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
       ) : null}
 
       {data.articles.length > 0 ? (
-        <ul data-reveal-group>
+        <ul
+          // Replays the entrance for every filter, search and page.
+          key={`${data.selectedCategory}-${data.searchQuery}-${currentPage}`}
+          data-reveal-group
+        >
           {rows.map((post, index) => (
             <li
               key={post.id}
@@ -204,6 +205,7 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
 
       {totalPages > 1 ? (
         <nav
+          data-reveal
           aria-label={text("pages")}
           className="flex items-center justify-between gap-2 border-t border-line pt-5"
         >
@@ -234,7 +236,11 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
             ))}
           </ul>
           {currentPage < totalPages ? (
-            <Link href={pageHref(currentPage + 1)} rel="next" className="btn btn-sm btn-line btn-nudge">
+            <Link
+              href={pageHref(currentPage + 1)}
+              rel="next"
+              className="btn btn-sm btn-line btn-nudge"
+            >
               {text("next")}
               <Icon icon="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
             </Link>
@@ -249,11 +255,15 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
 
       <section className="mt-20">
         <SectionHeader title={sectionT("feedTitle")} />
-        <NewsletterSubscribeForm
-          className="max-w-[480px]"
-          publication={isAgenda ? "agenda" : "blog"}
-        />
-        <p className="mt-2 text-[13.5px] text-muted-foreground">{sectionT("feedDescription")}</p>
+        <div data-reveal>
+          <NewsletterSubscribeForm
+            className="max-w-[480px]"
+            publication={isAgenda ? "agenda" : "blog"}
+          />
+        </div>
+        <p data-reveal className="mt-2 text-[13.5px] text-muted-foreground">
+          {sectionT("feedDescription")}
+        </p>
       </section>
     </div>
   );

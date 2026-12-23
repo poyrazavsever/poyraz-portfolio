@@ -1,7 +1,14 @@
+export const NAV_ICONS: Record<string, string> = {
+  about: "lucide:user-round",
+  blog: "lucide:pen-line",
+  projects: "lucide:layers",
+  gallery: "lucide:images",
+  contact: "lucide:mail",
+};
+
 export const NAV_LINKS = [
   { id: "about", label: "Hakkımda", href: "/about" },
   { id: "blog", label: "Blog", href: "/blog" },
-  { id: "content", label: "İçerikler", href: "/content" },
   { id: "projects", label: "Projeler", href: "/projects" },
   { id: "gallery", label: "Galeri", href: "/gallery" },
   { id: "contact", label: "İletişim", href: "/contact" },
@@ -225,12 +232,12 @@ const STATIC_PAGE_LINKS = [
     id: "home",
     label: "Ana Sayfa",
     href: "/",
-    icon: "mdi:home-outline",
+    icon: "lucide:house",
     keywords: ["ana sayfa", "home", "portfolio"],
   },
   ...NAV_LINKS.map((item) => ({
     ...item,
-    icon: "mdi:compass-outline",
+    icon: NAV_ICONS[item.id],
     keywords: [item.label, item.href, "sayfa", "navigasyon", "internal"],
   })),
   ...NAV_DROPDOWN_GROUPS.flatMap((group) =>

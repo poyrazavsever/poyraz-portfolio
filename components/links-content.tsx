@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useLocale, useTranslations } from "next-intl";
 import { TabBar } from "@/components/motion";
@@ -15,9 +15,6 @@ import {
 import {
   getResumeHref,
   LINK_DIRECTORY,
-  LINK_DIRECTORY_CATEGORIES,
-  SOCIAL_LINKS,
-  TOP_ICON_LINKS,
   type LinkDirectoryCategory,
 } from "@/lib/links";
 
@@ -28,20 +25,22 @@ type LinksContentProps = {
   initialQuery?: string;
 };
 
-const CATEGORY_ORDER = {
-  resources: 0,
-  navigation: 1,
-  social: 2,
-} as const;
+const GROUPS: LinkDirectoryCategory[] = ["social", "resources", "navigation"];
 
-const DIRECTORY_ITEMS = [...LINK_DIRECTORY].sort((left, right) => {
-  const categoryCompare =
-    CATEGORY_ORDER[left.category] - CATEGORY_ORDER[right.category];
-
-  return categoryCompare !== 0
-    ? categoryCompare
-    : left.label.localeCompare(right.label, "tr");
-});
+/** Brand tiles; everything else sits on paper with a red glyph. */
+const BRANDS: Record<string, { color: string; icon?: string; ink?: string }> = {
+  email: { color: "#e21b23" },
+  linkedin: { color: "#0a66c2" },
+  github: { color: "#1b1f24" },
+  instagram: { color: "linear-gradient(45deg, #fdbb4b, #e4405f 45%, #a033c9)" },
+  youtube: { color: "#ff0033" },
+  newsletter: { color: "#ff6719" },
+  tiktok: { color: "#111113" },
+  medium: { color: "#111113" },
+  x: { color: "#111113" },
+  behance: { color: "#1769ff" },
+  "buy-me-a-coffee": { color: "#ffdd00", icon: "simple-icons:buymeacoffee", ink: "#111113" },
+};
 
 function normalize(value: string) {
   return value
@@ -52,7 +51,7 @@ function normalize(value: string) {
 
 function formatHref(href: string) {
   if (href.startsWith("mailto:")) return href.replace("mailto:", "");
-  if (href.startsWith("/")) return `poyrazavsever.com${href}`;
+  if (href.startsWith("/")) return href;
 
   return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
@@ -65,192 +64,164 @@ function parseCategoryFilter(value?: string): CategoryFilter {
   return "all";
 }
 
-function LinkIcon({ icon, size = 18 }: { icon: string; size?: number }) {
-  return <Icon icon={icon} width={size} height={size} />;
-}
-
 function LinkRow({
+  id,
   href,
   icon,
   label,
-  category,
   external,
 }: {
+  id: string;
   href: string;
   icon: string;
   label: string;
-  category?: string;
   external?: boolean;
 }) {
+  const brand = BRANDS[id];
+
   return (
-    <li className="min-w-0 border-b border-line">
+    <li className="min-w-0">
       <SmartLink
         href={href}
-        className="group flex items-center gap-3.5 py-3 text-foreground no-underline"
+        className="hover-row -mx-2.5 flex items-center gap-3.5 rounded-[14px] px-2.5 py-2.5 text-foreground no-underline transition-colors duration-200 hover:bg-panel"
       >
-        <span className="shrink-0 text-muted-foreground">
-          <LinkIcon icon={icon} />
+        <span
+          className={`grid size-11 shrink-0 place-items-center rounded-[12px] ${
+            brand
+              ? "shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_-2px_4px_rgb(0_0_0/0.18),0_6px_12px_-6px_rgb(12_12_16/0.45)] ring-1 ring-black/10 dark:ring-white/10"
+              : "btn-line text-primary!"
+          }`}
+          style={
+            brand
+              ? ({ background: brand.color, color: brand.ink ?? "#fff" } as CSSProperties)
+              : undefined
+          }
+        >
+          <Icon icon={brand?.icon ?? icon} width={21} height={21} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] leading-snug font-medium transition-colors group-hover:text-primary">
+          <span className="block text-[15px] leading-snug font-semibold tracking-[-0.01em]">
             {label}
           </span>
-          <span className="block truncate text-[13px] text-muted-foreground">
-            {formatHref(href)}
+          <span className="block truncate text-[13.5px] text-muted-foreground">
+            {formatHref(href).replace(/^www\./, "")}
           </span>
         </span>
-        {category ? (
-          <span className="shrink-0 text-[13px] text-muted-foreground">{category}</span>
-        ) : null}
-        <span className="shrink-0 text-muted-foreground">
-          {external ? <ArrowOut /> : <ArrowRight />}
+        <span data-arrow={external ? "out" : "in"} className="shrink-0 text-muted-foreground">
+          {external ? <ArrowOut size={16} /> : <ArrowRight size={16} />}
         </span>
       </SmartLink>
     </li>
   );
 }
 
-export function LinksContent({
-  initialCategory,
-  initialQuery = "",
-}: LinksContentProps) {
+export function LinksContent({ initialCategory, initialQuery = "" }: LinksContentProps) {
   const t = useTranslations("Links");
   const tNav = useTranslations("Nav");
+  const tMenu = useTranslations("Menu");
   const locale = useLocale();
+  const input = useRef<HTMLInputElement>(null);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(() =>
     parseCategoryFilter(initialCategory),
   );
   const [query, setQuery] = useState(initialQuery);
 
-  const filterItems = useMemo(
-    () => [
-      { id: "all" as const, label: t("allCategories") },
-      ...LINK_DIRECTORY_CATEGORIES.map((item) => ({
-        id: item.id,
-        label: t(`categories.${item.id}`),
-      })),
-    ],
-    [t],
-  );
+  const groups = useMemo(() => {
+    const labelOf = (id: string, fallback: string) => {
+      if (id === "email") return tMenu("email");
+      if (id === "buy-me-a-coffee") return tMenu("coffee");
+      return tNav.has(id) ? tNav(id) : fallback;
+    };
+    const tokens = normalize(query.trim()).split(/\s+/).filter(Boolean);
 
-  const filteredItems = useMemo(() => {
-    const normalizedQuery = normalize(query.trim());
-    const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
-
-    return DIRECTORY_ITEMS.filter((item) => {
-      if (activeCategory !== "all" && item.category !== activeCategory) {
-        return false;
-      }
-
-      if (queryTokens.length === 0) return true;
-
-      const haystack = normalize(
-        [
-          tNav.has(item.id) ? tNav(item.id) : item.label,
-          item.href,
-          t(`categories.${item.category}`),
-          ...item.keywords,
-        ].join(" "),
-      );
-
-      return queryTokens.every((token) => haystack.includes(token));
-    });
-  }, [activeCategory, query, t, tNav]);
+    return GROUPS.filter((id) => activeCategory === "all" || activeCategory === id)
+      .map((id) => ({
+        id,
+        items: LINK_DIRECTORY.filter((item) => item.category === id)
+          .map((item) => ({ ...item, label: labelOf(item.id, item.label) }))
+          .filter((item) => {
+            const haystack = normalize(
+              [item.label, item.href, t(`categories.${id}`), ...item.keywords].join(" "),
+            );
+            return tokens.every((token) => haystack.includes(token));
+          }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [activeCategory, query, t, tMenu, tNav]);
 
   return (
     <div>
-      <PageHeader title={t("title")} description={t("desc")}>
-        <ul data-reveal-group className="mt-6 flex flex-wrap gap-1.5" aria-label={t("socialLinks")}>
-          {SOCIAL_LINKS.map((item) => (
-            <li key={item.id}>
-              <SmartLink
-                href={item.href}
-                aria-label={item.label}
-                title={item.label}
-                className="btn btn-icon btn-line"
-              >
-                <LinkIcon icon={item.icon} size={17} />
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
-      </PageHeader>
+      <PageHeader title={t("title")} description={t("desc")} />
 
-      <div className="flex flex-col gap-16 sm:gap-20">
-        <section aria-labelledby="quick-links-title">
-          <SectionHeader id="quick-links-title" title={t("quickLinks")} />
-          <p className="-mt-3 mb-5 text-[14.5px] text-muted-foreground">{t("quickLinksDesc")}</p>
-          <ul data-reveal-group className="grid gap-x-10 sm:grid-cols-2">
-            {TOP_ICON_LINKS.map((item) => {
-              const href = item.id === "cv" ? getResumeHref(locale) : item.href;
-              return (
-                <LinkRow
-                  key={item.id}
-                  href={href}
-                  icon={item.icon}
-                  external={item.external || /\.(xml|pdf)$/.test(href)}
-                  label={tNav.has(item.id) ? tNav(item.id) : item.label}
-                />
-              );
-            })}
-          </ul>
-        </section>
-
-        <section aria-labelledby="all-links-title">
-          <SectionHeader id="all-links-title" title={t("allLinks")} />
-          <p className="-mt-3 mb-5 text-[14.5px] text-muted-foreground">{t("allLinksDesc")}</p>
-
-          <label className="flex h-11 items-center gap-2.5 rounded-[9px] border border-line px-3.5 text-muted-foreground focus-within:border-foreground/40">
-            <LinkIcon icon="lucide:search" size={16} />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("searchPlaceholder")}
-              aria-label={t("searchAriaLabel")}
-              className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-
-          <TabBar
-            role="group"
-            aria-label={t("selectCategory")}
-            className="mt-4"
-          >
-            {filterItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={activeCategory === item.id}
-                onClick={() => setActiveCategory(item.id)}
-                className={tabClass(activeCategory === item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </TabBar>
-
-          <ul data-reveal-group className="mt-px grid gap-x-10 sm:grid-cols-2">
-            {filteredItems.map((item) => {
-              const href = item.id === "cv" ? getResumeHref(locale) : item.href;
-              return (
-                <LinkRow
-                  key={`${item.category}-${item.id}`}
-                  href={href}
-                  icon={item.icon}
-                  external={item.external || /\.(xml|pdf)$/.test(href)}
-                  label={tNav.has(item.id) ? tNav(item.id) : item.label}
-                  category={activeCategory === "all" ? t(`categories.${item.category}`) : undefined}
-                />
-              );
-            })}
-          </ul>
-          {filteredItems.length === 0 ? (
-            <p role="status" className="py-6 text-[15px] text-muted-foreground">
-              {t("empty")}
-            </p>
+      <div className="enter" style={{ "--i": 3 } as CSSProperties}>
+        <label className="field">
+          <Icon icon="lucide:search" width={17} height={17} aria-hidden="true" />
+          <input
+            ref={input}
+            type="text"
+            enterKeyHint="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchAriaLabel")}
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label={t("clear")}
+              onClick={() => {
+                setQuery("");
+                input.current?.focus();
+              }}
+              className="swap-in -mr-1.5 grid size-8 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Icon icon="lucide:x" width={16} height={16} aria-hidden="true" />
+            </button>
           ) : null}
-        </section>
+        </label>
+      </div>
+
+      <TabBar role="group" aria-label={t("selectCategory")} className="mt-4">
+        {(["all", ...GROUPS] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={activeCategory === id}
+            onClick={() => setActiveCategory(id)}
+            className={tabClass(activeCategory === id)}
+          >
+            {id === "all" ? t("allCategories") : t(`categories.${id}`)}
+          </button>
+        ))}
+      </TabBar>
+
+      {/* A new key replays the entrance for every filter. */}
+      <div key={activeCategory} className="mt-9 flex flex-col gap-12">
+        {groups.map((group) => (
+          <section key={group.id} aria-labelledby={`links-${group.id}`}>
+            <SectionHeader id={`links-${group.id}`} title={t(`categories.${group.id}`)} />
+            <ul data-reveal-group className="-mt-2 grid gap-x-9 gap-y-1 sm:grid-cols-2">
+              {group.items.map((item) => {
+                const href = item.id === "cv" ? getResumeHref(locale) : item.href;
+                return (
+                  <LinkRow
+                    key={item.id}
+                    id={item.id}
+                    href={href}
+                    icon={item.icon}
+                    external={item.external || /\.(xml|pdf)$/.test(href)}
+                    label={item.label}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        {groups.length === 0 ? (
+          <p role="status" className="swap-in text-[15px] text-muted-foreground">
+            {t("empty")}
+          </p>
+        ) : null}
       </div>
     </div>
   );
