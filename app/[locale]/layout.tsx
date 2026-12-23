@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
@@ -8,10 +9,26 @@ import "../globals.css";
 import { AppShell } from "@/components/app-shell";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { listAnimationSources } from "@/data/animation-sources";
-import { getHomeBlogNews, getLatestAgendaArticle } from "@/data/blog";
 import { WebMcp } from "@/components/web-mcp";
 import { AGENT_META } from "@/lib/agent/markdown";
 import { SITE_URL } from "@/lib/seo";
+
+const geist = Geist({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-geist",
+});
+const geistMono = Geist_Mono({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-geist-mono",
+  preload: false,
+});
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-jakarta",
+});
+
+/** Applies the stored theme before first paint. */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("poyraz-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.poyrazTheme=t;document.documentElement.style.colorScheme=t}catch(e){}`;
 
 export async function generateMetadata({
   params,
@@ -120,13 +137,10 @@ export default async function LocaleLayout({
   }
 
   // Provide messages for NextIntlClientProvider
-  const [messages, animationSources, latestAgendaArticle, latestPosts] =
-    await Promise.all([
-      getMessages(),
-      listAnimationSources(locale),
-      getLatestAgendaArticle(locale),
-      getHomeBlogNews(locale, 1),
-    ]);
+  const [messages, animationSources] = await Promise.all([
+    getMessages(),
+    listAnimationSources(locale),
+  ]);
   const animationSourceSearchItems = animationSources.map((source) => ({
     slug: source.slug,
     title: source.title,
@@ -136,32 +150,19 @@ export default async function LocaleLayout({
   }));
 
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${geist.variable} ${geistMono.variable} ${jakarta.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
           <GoogleAnalytics />
           <WebMcp />
-          <AppShell
-            animationSources={animationSourceSearchItems}
-            latestAgenda={
-              latestAgendaArticle
-                ? {
-                    title: latestAgendaArticle.title,
-                    href: latestAgendaArticle.href,
-                  }
-                : null
-            }
-            latestPost={
-              latestPosts[0]
-                ? {
-                    title: latestPosts[0].title,
-                    href: latestPosts[0].href,
-                  }
-                : null
-            }
-          >
-            {children}
-          </AppShell>
+          <AppShell animationSources={animationSourceSearchItems}>{children}</AppShell>
         </NextIntlClientProvider>
       </body>
     </html>
