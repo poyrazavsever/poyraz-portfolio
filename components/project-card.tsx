@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { Accordion } from "@/components/accordion";
 import { ProjectVisual } from "@/components/project-visual";
 import { ArrowOut, ArrowRight, SmartLink } from "@/components/ui/primitives";
 import type { ProjectItem } from "@/data/projects";
@@ -20,6 +21,7 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
   const badge = project.badge ? getLocalizedValue(project.badge, locale) : null;
   const caseStudy = project.caseStudySlug ? `/projects/${project.caseStudySlug}` : null;
   const main = caseStudy ?? project.href;
+  const Heading = detailed ? "h2" : "h3";
   const visual = (
     <ProjectVisual projectId={project.id} fallback={project.image} wide={wide} priority={priority} />
   );
@@ -35,7 +37,7 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
       )}
       <div className={`mt-4 ${wide ? "sm:flex sm:items-start sm:justify-between sm:gap-10" : ""}`}>
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[17px] font-semibold tracking-[-0.015em]">
+          <Heading className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[17px] font-semibold tracking-[-0.015em]">
             {main ? (
               <SmartLink href={main} className="text-foreground no-underline">
                 {title}
@@ -44,7 +46,7 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
               title
             )}
             {badge ? <span className="tag font-normal tracking-normal">{badge}</span> : null}
-          </h3>
+          </Heading>
           <p
             className={`mt-1.5 max-w-[62ch] text-[15px] leading-[1.55] text-pretty text-muted-foreground ${
               detailed ? "" : "line-clamp-3"
@@ -79,14 +81,17 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
         </div>
       </div>
       {detailed ? (
-        <details className="group/arch mt-4 border-t border-line pt-3">
-          <summary className="cursor-pointer text-[14px] font-medium text-foreground">
-            {projectsT("architecture")}
-          </summary>
-          <p className="mt-2 text-[14.5px] leading-[1.6] text-pretty text-muted-foreground">
-            {getLocalizedValue(project.architecture, locale)}
-          </p>
-        </details>
+        <Accordion
+          className="mt-4 border-t border-line pt-3"
+          summaryClassName="text-[14px] font-medium text-foreground"
+          summary={<span className="flex-1">{projectsT("architecture")}</span>}
+        >
+          <div>
+            <p className="mt-2 text-[14.5px] leading-[1.6] text-pretty text-muted-foreground">
+              {getLocalizedValue(project.architecture, locale)}
+            </p>
+          </div>
+        </Accordion>
       ) : null}
     </article>
   );

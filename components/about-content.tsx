@@ -4,8 +4,15 @@ import { Icon } from "@iconify/react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Accordion } from "@/components/accordion";
 import { ExperienceList } from "@/components/experience-list";
-import { ArrowOut, ArrowRight, PageHeader, SectionHeader, SmartLink } from "@/components/ui/primitives";
+import {
+  ArrowOut,
+  ArrowRight,
+  PageHeader,
+  SectionHeader,
+  SmartLink,
+} from "@/components/ui/primitives";
 import { BOOKMARKS } from "@/data/bookmarks";
 import { certificates } from "@/data/certificates";
 import { EDUCATION } from "@/data/education";
@@ -76,49 +83,60 @@ export function AboutContent() {
                   hidden={!showAll && index >= VISIBLE_CERTIFICATES}
                   className="border-t border-line last:border-b"
                 >
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                      <span className="min-w-0 flex-1 text-[15px] leading-snug">
-                        <span className="font-medium transition-colors group-hover:text-primary">
-                          {name}
+                  <Accordion
+                    summaryClassName="py-3"
+                    summary={
+                      <>
+                        <span className="relative h-[50px] w-[74px] shrink-0 overflow-hidden rounded-[8px] bg-panel ring-1 ring-line">
+                          <Image
+                            src={item.image}
+                            alt=""
+                            fill
+                            sizes="74px"
+                            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
+                          />
                         </span>
-                        <span className="block text-[13.5px] text-muted-foreground">
-                          {item.organization}
+                        <span className="min-w-0 flex-1 text-[15px] leading-snug transition-[translate] duration-300 group-hover:translate-x-1">
+                          <span className="font-medium transition-colors group-hover:text-primary">
+                            {name}
+                          </span>
+                          <span className="block text-[13.5px] text-muted-foreground">
+                            {item.organization}
+                            <span className="sm:hidden">
+                              {" · "}
+                              {getLocalizedValue(item.date, locale)}
+                            </span>
+                          </span>
                         </span>
-                      </span>
-                      <span className="shrink-0 text-[13.5px] text-muted-foreground tabular-nums">
-                        {getLocalizedValue(item.date, locale)}
-                      </span>
-                      <Icon
-                        icon="lucide:chevron-down"
-                        width={15}
-                        height={15}
-                        aria-hidden="true"
-                        className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                      />
-                    </summary>
-                    <div className="grid gap-4 pb-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:gap-6">
+                        <span className="shrink-0 text-[13.5px] text-muted-foreground tabular-nums max-sm:hidden">
+                          {getLocalizedValue(item.date, locale)}
+                        </span>
+                      </>
+                    }
+                  >
+                    <div className="grid gap-4 pt-1 pb-6 sm:grid-cols-[minmax(0,400px)_minmax(0,1fr)] sm:gap-7">
                       <a href={item.image} target="_blank" rel="noreferrer" aria-label={name}>
                         <Image
                           src={item.image}
                           alt={name}
-                          width={520}
-                          height={390}
-                          sizes="(max-width: 640px) 92vw, 260px"
-                          className="h-auto w-full rounded-[10px] border border-line"
+                          width={800}
+                          height={560}
+                          sizes="(max-width: 640px) 92vw, 400px"
+                          className="h-auto w-full rounded-[12px] border border-line"
                         />
                       </a>
                       <p className="max-w-[56ch] text-[14.5px] leading-[1.6] text-pretty text-muted-foreground">
                         {getLocalizedValue(item.description, locale)}
                       </p>
                     </div>
-                  </details>
+                  </Accordion>
                 </li>
               );
             })}
           </ul>
           {!showAll && certificates.length > VISIBLE_CERTIFICATES ? (
             <button
+              data-reveal
               type="button"
               aria-controls="certificate-list"
               onClick={() => setShowAll(true)}
@@ -137,9 +155,9 @@ export function AboutContent() {
               <li key={item.id} className="border-t border-line last:border-b">
                 <SmartLink
                   href={item.href}
-                  className="group grid gap-x-6 gap-y-1 py-3.5 text-foreground no-underline sm:grid-cols-[210px_minmax(0,1fr)_auto] sm:items-baseline"
+                  className="hover-row grid gap-x-6 gap-y-1 py-3.5 text-foreground no-underline sm:grid-cols-[210px_minmax(0,1fr)_auto] sm:items-baseline"
                 >
-                  <span className="flex items-center gap-1.5 text-[15px] font-semibold transition-colors group-hover:text-primary">
+                  <span className="flex items-center gap-1.5 text-[15px] font-semibold">
                     {item.title}
                     <ArrowOut size={13} />
                   </span>

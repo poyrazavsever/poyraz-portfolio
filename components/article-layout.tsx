@@ -1,7 +1,7 @@
 "use client";
 
-import { Icon } from "@iconify/react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { Accordion } from "@/components/accordion";
 import { ArticleToc } from "@/components/article-toc";
 import { PageHeader } from "@/components/ui/primitives";
 import type { MarkdownHeading } from "@/lib/markdown-headings";
@@ -61,7 +61,6 @@ export function ArticleLayout({
   tocLabel,
   children,
 }: ArticleLayoutProps) {
-  const tocRef = useRef<HTMLDetailsElement>(null);
   const hasToc = headings.length >= 2;
 
   return (
@@ -76,27 +75,25 @@ export function ArticleLayout({
         </PageHeader>
       </div>
 
-      <div className="grid gap-x-10 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_170px]">
+      <div
+        className="enter grid gap-x-10 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_170px]"
+        style={{ "--i": 4 } as CSSProperties}
+      >
         <article className="min-w-0 max-w-[640px]">
           {hasToc ? (
-            <details ref={tocRef} className="group mb-8 rounded-[12px] bg-panel px-4 lg:hidden">
-              <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-[14px] font-medium [&::-webkit-details-marker]:hidden">
-                {tocLabel}
-                <Icon
-                  icon="lucide:chevron-down"
-                  width={16}
-                  height={16}
-                  className="text-muted-foreground transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <div className="pb-4">
-                <ArticleToc
-                  headings={headings}
-                  title={tocLabel}
-                  onNavigate={() => tocRef.current?.removeAttribute("open")}
-                />
-              </div>
-            </details>
+            <Accordion
+              className="mb-8 rounded-[12px] bg-panel px-4 lg:hidden"
+              summaryClassName="h-11 text-[14px] font-medium"
+              summary={<span className="flex-1">{tocLabel}</span>}
+            >
+              {(close) => (
+                <div>
+                  <div className="pb-4">
+                    <ArticleToc headings={headings} title={tocLabel} onNavigate={close} />
+                  </div>
+                </div>
+              )}
+            </Accordion>
           ) : null}
           {children}
         </article>
