@@ -103,7 +103,9 @@ export function SiteNavbar({
               onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
               className="btn btn-sm btn-icon btn-quiet"
             >
-              <Icon icon={theme === "dark" ? "lucide:sun" : "lucide:moon"} width={15} height={15} />
+              <span key={theme} className="swap-in">
+                <Icon icon={theme === "dark" ? "lucide:sun" : "lucide:moon"} width={15} height={15} />
+              </span>
             </button>
           </div>
         </div>

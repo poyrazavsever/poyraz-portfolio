@@ -73,7 +73,7 @@ export function BlogDetailContent({ post, section = "blog" }: BlogDetailContentP
     >
       <ArticleMarkdown markdown={body} slugify={slugify} />
 
-      <div className="mt-14 border-t border-line pt-8">
+      <div data-reveal className="mt-14 border-t border-line pt-8">
         <ArticleShare {...share} />
       </div>
 

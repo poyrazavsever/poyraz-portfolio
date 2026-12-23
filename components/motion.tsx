@@ -1,18 +1,25 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
+  type CSSProperties,
   type ComponentPropsWithoutRef,
   type ElementType,
   type ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const REVEAL = "[data-reveal], [data-reveal-group] > *";
-const STEP_MS = 60;
+const STEP_MS = 85;
+/** Longest wait behind a previous batch, so scrolling never outruns the page. */
+const MAX_QUEUE_MS = 320;
+/** Reveals on a fresh page start once the title is on its way. */
+const AFTER_TITLE_MS = 260;
 
 /**
  * Drives every scroll entrance on the site. Anything marked `data-reveal`, and
@@ -22,14 +29,20 @@ const STEP_MS = 60;
  * stays readable without JavaScript and with reduced motion.
  */
 export function MotionRoot() {
+  const pathname = usePathname();
+  // Later batches wait for the previous one, so fast scrolling stays in order.
+  const freeAt = useRef(0);
+
+  useIsoLayoutEffect(() => {
+    freeAt.current = performance.now() + AFTER_TITLE_MS;
+  }, [pathname]);
+
   useEffect(() => {
     const root = document.documentElement;
     (window as Window & { __motionReady?: boolean }).__motionReady = true;
     if (!root.hasAttribute("data-motion")) return;
 
     const seen = new WeakSet<Element>();
-    // Later batches wait for the previous one, so fast scrolling stays in order.
-    let freeAt = 0;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting);
@@ -46,15 +59,15 @@ export function MotionRoot() {
             a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
           );
         const now = performance.now();
-        const start = Math.min(Math.max(0, freeAt - now), 180);
+        const start = Math.min(Math.max(0, freeAt.current - now), MAX_QUEUE_MS);
         arriving.forEach((element, index) => {
           element.style.setProperty("--reveal-delay", `${start + Math.min(index, 9) * STEP_MS}ms`);
           element.setAttribute("data-shown", "");
           observer.unobserve(element);
         });
-        if (arriving.length) freeAt = now + start + Math.min(arriving.length, 10) * STEP_MS;
+        if (arriving.length) freeAt.current = now + start + Math.min(arriving.length, 10) * STEP_MS;
       },
-      { rootMargin: "100000px 0px -7% 0px" },
+      { rootMargin: "100000px 0px -12% 0px" },
     );
 
     const scan = () => {
@@ -64,15 +77,30 @@ export function MotionRoot() {
         observer.observe(element);
       }
     };
+    // The last screenful never climbs past the trigger line, so the end shows it.
+    const atEnd = () => {
+      if (window.innerHeight + window.scrollY < root.scrollHeight - 8) return;
+      for (const element of document.querySelectorAll<HTMLElement>(REVEAL)) {
+        if (element.hasAttribute("data-shown") || !element.offsetParent) continue;
+        element.setAttribute("data-shown", "");
+        observer.unobserve(element);
+      }
+    };
     let frame = 0;
     const mutations = new MutationObserver(() => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(scan);
+      frame = requestAnimationFrame(() => {
+        scan();
+        atEnd();
+      });
     });
     scan();
+    atEnd();
+    window.addEventListener("scroll", atEnd, { passive: true });
     mutations.observe(document.body, { childList: true, subtree: true });
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", atEnd);
       mutations.disconnect();
       observer.disconnect();
     };
@@ -106,6 +134,8 @@ export function TabBar<T extends ElementType = "div">({
   const Tag: ElementType = as ?? "div";
   const row = useRef<HTMLElement>(null);
   const line = useRef<HTMLSpanElement>(null);
+  // Fades in with its first page only; after that just the underline moves.
+  const [fresh] = useState(() => !memoryKey || !lastPosition.has(memoryKey));
 
   const place = () => {
     const bar = line.current;
@@ -157,7 +187,8 @@ export function TabBar<T extends ElementType = "div">({
   return (
     <Tag
       ref={row}
-      className={`tab-bar no-scrollbar relative flex gap-5 overflow-x-auto ${className}`}
+      style={{ "--i": 3 } as CSSProperties}
+      className={`${fresh ? "enter" : ""} tab-bar no-scrollbar relative flex gap-5 overflow-x-auto ${className}`}
       {...props}
     >
       {children}

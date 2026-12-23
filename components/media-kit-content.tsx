@@ -25,9 +25,9 @@ const COPY = {
   tr: {
     eyebrow: "Medya kiti · 2026",
     availability: "İş birliklerine açık",
-    title: "Teknolojiyi üretiyor, deneyimliyor ve anlaşılır şekilde paylaşıyorum.",
+    title: "Yazılım ve yapay zekâ üzerine videolar çekiyorum.",
     intro:
-      "Yazılım, teknoloji ve tasarımı gerçek projeler, dürüst deneyimler ve uygulanabilir anlatımlarla buluşturuyorum. Markalarla çalışırken ürünün doğal kullanımını ve izleyici güvenini merkeze alıyorum.",
+      "Yazılım, yapay zekâ ve teknoloji ürünlerini YouTube'da ve kısa videolarda anlatıyorum. Bir markayla çalışırken ürünü önce deniyor, videoda nasıl kullandığımı gösteriyorum.",
     emailCta: "İletişime geç",
     youtubeCta: "YouTube kanalı",
     topicsLabel: "İçerik alanları",
@@ -62,7 +62,7 @@ const COPY = {
     female: "Kadın",
     partnersTitle: "Birlikte çalıştığım markalar",
     partnersDescription:
-      "Ürünü gerçekten deneyimlemeye ve içeriğin doğal akışını korumaya dayalı seçili iş birlikleri.",
+      "Bugüne kadar iş birliği yaptığım markalar.",
     formatsTitle: "İş birliği formatları",
     formats: [
       "Sponsorlu YouTube videosu veya doğal ürün entegrasyonu",
@@ -70,18 +70,18 @@ const COPY = {
       "Kısa video ve çoklu platform içerik paketi",
       "Uzun dönem marka elçiliği ve içerik serisi",
     ],
-    ctaTitle: "Teknoloji kitlesine güvenilir bir hikâyeyle ulaşın.",
+    ctaTitle: "Birlikte bir video yapalım mı?",
     ctaDescription:
-      "Ürününüzü anlayan, deneyimleyen ve izleyicisine açık bir dille anlatan bir iş birliği kurgulayalım.",
+      "Ürününü ve aklındaki formatı yaz, detayları konuşalım.",
     dataNote:
       "Demografi, cihaz ve ülke kırılımları ömür boyudur. Son dönem performansı son 28 günü, en çok görüntülenen içerikler son 48 saati gösterir.",
   },
   en: {
     eyebrow: "Media kit · 2026",
     availability: "Open to partnerships",
-    title: "I build, experience, and explain technology in a clear way.",
+    title: "I make videos about software and AI.",
     intro:
-      "I bring software, technology, and design together through real projects, honest experiences, and practical storytelling. Brand work is grounded in natural product use and audience trust.",
+      "I explain software, AI and tech products on YouTube and in short videos. When I work with a brand, I try the product first and show how I use it.",
     emailCta: "Get in touch",
     youtubeCta: "YouTube channel",
     topicsLabel: "Content topics",
@@ -116,7 +116,7 @@ const COPY = {
     female: "Female",
     partnersTitle: "Brands I have worked with",
     partnersDescription:
-      "Selected partnerships based on genuine product experience and preserving the natural flow of the content.",
+      "The brands I have partnered with so far.",
     formatsTitle: "Partnership formats",
     formats: [
       "Sponsored YouTube video or native product integration",
@@ -124,9 +124,9 @@ const COPY = {
       "Short-form video and multi-platform content package",
       "Long-term brand ambassadorship and content series",
     ],
-    ctaTitle: "Reach a technology audience through a credible story.",
+    ctaTitle: "Shall we make a video together?",
     ctaDescription:
-      "Let’s shape a partnership that understands, experiences, and explains your product clearly.",
+      "Tell me about your product and the format you have in mind, and we can talk through the details.",
     dataNote:
       "Demographic, device, and geography breakdowns are lifetime figures. Recent performance covers the last 28 days; most-viewed content covers the last 48 hours.",
   },
@@ -166,12 +166,12 @@ function Section({
 }) {
   return (
     <section>
-      <div className="mb-6 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
+      <div data-reveal className="mb-6 sm:flex sm:items-baseline sm:justify-between sm:gap-6">
         <h2 className="font-display text-[19px] font-bold tracking-[-0.025em]">{title}</h2>
         {note ? <p className="text-[13.5px] text-muted-foreground max-sm:mt-1">{note}</p> : null}
       </div>
       {description ? (
-        <p className="-mt-4 mb-6 max-w-[62ch] text-[15px] leading-[1.6] text-pretty text-muted-foreground">
+        <p data-reveal className="-mt-4 mb-6 max-w-[62ch] text-[15px] leading-[1.6] text-pretty text-muted-foreground">
           {description}
         </p>
       ) : null}
@@ -328,7 +328,7 @@ export function MediaKitContent({
             ))}
           </dl>
 
-          <div className="mt-10 mb-1 flex items-baseline justify-between gap-4">
+          <div data-reveal className="mt-10 mb-1 flex items-baseline justify-between gap-4">
             <h3 className="text-[15px] font-semibold">{copy.topVideosTitle}</h3>
             <p className="shrink-0 text-[13.5px] text-muted-foreground">{copy.topVideosPeriod}</p>
           </div>
@@ -339,7 +339,7 @@ export function MediaKitContent({
                   href={`https://www.youtube.com/watch?v=${video.id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-4 py-3 text-foreground no-underline"
+                  className="group hover-row flex items-center gap-4 py-3 text-foreground no-underline"
                 >
                   <span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-[8px] bg-panel">
                     <Image
@@ -388,7 +388,7 @@ export function MediaKitContent({
               locale={locale}
             />
           </div>
-          <p className="mt-8 max-w-[70ch] text-[13.5px] leading-[1.6] text-muted-foreground">
+          <p data-reveal className="mt-8 max-w-[70ch] text-[13.5px] leading-[1.6] text-muted-foreground">
             {copy.dataNote}
           </p>
         </Section>
@@ -451,12 +451,12 @@ export function MediaKitContent({
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-[14px] leading-[1.6] text-muted-foreground">
+          <p data-reveal className="mt-5 text-[14px] leading-[1.6] text-muted-foreground">
             {copy.topicsLabel}: {MEDIA_KIT_TOPICS.map((topic) => topic.label[locale]).join(", ")}
           </p>
         </Section>
 
-        <section>
+        <section data-reveal-group>
           <h2 className="max-w-[22ch] font-display text-[26px] leading-[1.15] font-extrabold tracking-[-0.035em] text-balance sm:text-[30px]">
             {copy.ctaTitle}
           </h2>

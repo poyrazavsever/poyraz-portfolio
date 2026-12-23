@@ -14,6 +14,7 @@ export function NewsletterSubscriptionOptions({
 
   return (
     <div
+      data-reveal-group
       className={`grid w-full grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 ${className}`}
     >
       <div className="min-w-0 pb-5 sm:pr-6 sm:pb-0">

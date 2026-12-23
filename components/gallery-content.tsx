@@ -142,7 +142,7 @@ export function GalleryContent({ images }: { images: string[] }) {
               sizes="100vw"
               loading="eager"
               onClick={(event) => event.stopPropagation()}
-              className="h-auto max-h-[80dvh] w-auto max-w-[92vw] rounded-[12px] object-contain sm:max-w-[calc(100vw-140px)]"
+              className="swap-in h-auto max-h-[80dvh] w-auto max-w-[92vw] rounded-[12px] object-contain sm:max-w-[calc(100vw-140px)]"
             />
             <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[13.5px] text-muted-foreground tabular-nums">
               {activeIndex + 1} / {images.length}

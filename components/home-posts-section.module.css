@@ -1,0 +1,71 @@
+.cover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.cover[data-state="still"],
+.cover[data-state="in"] {
+  z-index: 2;
+  opacity: 1;
+}
+
+.cover[data-state="under"] {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* The new cover slides in from the list, over the old one. */
+.cover[data-state="in"] {
+  animation: cover-in 640ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes cover-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: translateX(7%) scale(1.05);
+    filter: blur(8px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .row {
+    position: relative;
+    transition: padding-left 380ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+  }
+
+  .row::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--poyraz-primary);
+    transform: scaleY(0);
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .row[data-active="true"] {
+    padding-left: 14px;
+  }
+
+  .row[data-active="true"]::before {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover[data-state="in"] {
+    animation: none;
+  }
+
+  .row,
+  .row::before {
+    transition: none;
+  }
+}

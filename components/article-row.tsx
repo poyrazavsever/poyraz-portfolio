@@ -27,7 +27,7 @@ export function ArticleRow({ href, title, excerpt, meta, image, featured }: Arti
         preload={featured}
         unoptimized={/\.(svg|gif)$/i.test(image)}
         sizes={featured ? "(max-width: 768px) 92vw, 420px" : "136px"}
-        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
       />
     </span>
   );
@@ -44,7 +44,7 @@ export function ArticleRow({ href, title, excerpt, meta, image, featured }: Arti
       {cover}
       <span className="block min-w-0 flex-1">
         <span
-          className={`block leading-snug font-semibold text-balance transition-colors group-hover:text-primary ${
+          className={`block leading-snug font-semibold text-balance transition-[translate,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5 group-hover:text-primary ${
             featured ? "text-[21px] tracking-[-0.02em]" : "text-[16px] tracking-[-0.01em]"
           }`}
         >

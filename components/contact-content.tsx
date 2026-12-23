@@ -48,7 +48,7 @@ export function ContactContent() {
           <li key={item.id} className="border-t border-line last:border-b">
             <SmartLink
               href={item.href}
-              className="group flex items-center gap-4 py-5 text-foreground no-underline"
+              className="hover-row flex items-center gap-4 py-5 text-foreground no-underline"
             >
               <Icon
                 icon={item.icon}
@@ -61,21 +61,23 @@ export function ContactContent() {
                 <span className="block w-32 shrink-0 text-[14px] text-muted-foreground">
                   {t(item.id)}
                 </span>
-                <span className="block truncate text-[17px] font-semibold tracking-[-0.015em] transition-colors group-hover:text-primary sm:text-[19px]">
+                <span className="block truncate text-[17px] font-semibold tracking-[-0.015em] sm:text-[19px]">
                   {item.value}
                 </span>
               </span>
-              <span className="shrink-0 text-muted-foreground">
+              <span data-arrow="out" className="shrink-0 text-muted-foreground">
                 <ArrowOut size={17} />
               </span>
             </SmartLink>
           </li>
         ))}
       </ul>
-      <SmartLink href="/links" className="link-arrow mt-6">
-        {getLocalizedValue(ALL_ACCOUNTS, locale)}
-        <ArrowRight />
-      </SmartLink>
+      <p data-reveal className="mt-6">
+        <SmartLink href="/links" className="link-arrow">
+          {getLocalizedValue(ALL_ACCOUNTS, locale)}
+          <ArrowRight />
+        </SmartLink>
+      </p>
     </div>
   );
 }

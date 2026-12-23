@@ -71,11 +71,11 @@ export function YoutubeLiteEmbed({ link, title }: YoutubeLiteEmbedProps) {
         src={thumbnailSrc}
         alt=""
         fill
-        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
+        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none"
         sizes="(max-width: 768px) 92vw, 400px"
         onError={() => setUseJpgThumb(true)}
       />
-      <span className="absolute bottom-2.5 left-2.5 flex size-9 items-center justify-center rounded-[9px] bg-white text-black transition-colors group-hover:bg-primary group-hover:text-white">
+      <span className="absolute bottom-2.5 left-2.5 flex size-9 items-center justify-center rounded-[9px] bg-white text-black transition-[background-color,color,scale] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-115 group-hover:bg-primary group-hover:text-white">
         <Icon icon="lucide:play" width={16} height={16} aria-hidden="true" />
       </span>
     </button>

@@ -45,7 +45,7 @@ export function ProjectVisual({
       src={src}
       sizes="220px"
       priority={priority}
-      className={`absolute! ${position}`}
+      className={`absolute! transition-[translate] delay-75 duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2.5 motion-reduce:transition-none ${position}`}
     />
   );
 
