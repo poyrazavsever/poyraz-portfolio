@@ -1,21 +1,26 @@
 "use client";
 
+import { Icon } from "@iconify/react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { SmartLink } from "@/components/ui/primitives";
-import { getResumeHref, TOP_ICON_LINKS } from "@/lib/links";
+import { ArrowRight, SmartLink } from "@/components/ui/primitives";
+import { getResumeHref, SOCIAL_LINKS, TOP_ICON_LINKS } from "@/lib/links";
 import { getMenuGroups, type MenuLink } from "@/lib/navigation";
+import s from "./site-footer.module.css";
+
+const SOCIAL_BUTTONS = ["youtube", "github", "linkedin", "instagram", "x", "tiktok"];
 
 function FooterColumn({ title, links }: { title: string; links: MenuLink[] }) {
   return (
     <div>
-      <h2 className="text-[13.5px] font-semibold">{title}</h2>
-      <ul className="mt-2.5">
+      <h2 className="text-[13.5px] font-semibold text-white">{title}</h2>
+      <ul className="mt-3">
         {links.map((link) => (
           <li key={`${link.label}-${link.href}`}>
             <SmartLink
               href={link.href}
-              className="block py-1 text-[13.5px] leading-snug text-muted-foreground no-underline transition-colors hover:text-foreground"
+              className="inline-block py-1 text-[13.5px] leading-snug text-white/60 no-underline transition-[color,translate] duration-200 hover:translate-x-0.5 hover:text-white"
             >
               {link.label}
             </SmartLink>
@@ -32,6 +37,7 @@ export function SiteFooter() {
   const menuT = useTranslations("Menu");
   const groups = useMemo(() => getMenuGroups(locale, menuT, t), [locale, menuT, t]);
   const accounts = groups.find((group) => group.id === "accounts")!;
+  const socials = SOCIAL_BUTTONS.map((id) => SOCIAL_LINKS.find((link) => link.id === id)!);
 
   const resources: MenuLink[] = [
     ...TOP_ICON_LINKS.map((item) => ({
@@ -43,12 +49,44 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="page-column py-12">
-        <p className="max-w-[20ch] font-display text-[22px] leading-[1.2] font-extrabold tracking-[-0.035em]">
-          {menuT("slogan")}
-        </p>
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-4">
+    <footer className={`mt-28 ${s.footer}`}>
+      <div className="page-column pt-14 sm:pt-20">
+        <div
+          data-reveal-group
+          className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <div>
+            <p className="max-w-[17ch] font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance text-white sm:text-[42px]">
+              {menuT("footerTitle")}
+            </p>
+            <p className="mt-3 max-w-[42ch] text-[16px] leading-[1.6] text-pretty text-white/65">
+              {menuT("footerText")}
+            </p>
+            <SmartLink href="/contact" className="btn btn-glow btn-nudge mt-6">
+              {menuT("footerCta")}
+              <ArrowRight />
+            </SmartLink>
+          </div>
+          <ul className="flex flex-wrap gap-2.5 sm:max-w-[150px] sm:justify-end">
+            {socials.map((item) => (
+              <li key={item.id}>
+                <SmartLink
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  className="btn btn-icon btn-line btn-on-dark size-10!"
+                >
+                  <Icon icon={item.icon} width={18} height={18} aria-hidden="true" />
+                </SmartLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div
+          data-reveal-group
+          className="mt-14 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-white/10 pt-9 sm:grid-cols-4"
+        >
           <FooterColumn
             title={menuT("pages")}
             links={[
@@ -76,6 +114,38 @@ export function SiteFooter() {
             title={menuT("accounts")}
             links={accounts.columns.flatMap((column) => column.links)}
           />
+        </div>
+
+        <div className="mt-12 flex items-center justify-between gap-4 text-[13.5px] text-white/60">
+          <p>{menuT("slogan")}</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="btn btn-sm btn-line btn-on-dark shrink-0"
+          >
+            {menuT("backToTop")}
+            <Icon icon="lucide:arrow-up" width={14} height={14} aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* The name in the site's pixel art, with the avatar looking over it. */}
+        <div className={s.sign} aria-hidden="true">
+          <div className={s.stage}>
+            <div data-reveal className={s.peek}>
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcSet="/hero/avatar-still.webp" />
+                <Image
+                  src="/hero/avatar.webp"
+                  alt=""
+                  width={256}
+                  height={281}
+                  unoptimized
+                  loading="lazy"
+                />
+              </picture>
+            </div>
+            <span className={s.name}>Poyraz Avsever</span>
+          </div>
         </div>
       </div>
     </footer>

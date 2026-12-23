@@ -1,0 +1,50 @@
+.footer {
+  overflow: clip;
+  border-radius: 28px 28px 0 0;
+  background: radial-gradient(70% 420px at 50% 100%, rgb(226 27 35 / 0.24), transparent), #0d0d10;
+}
+
+html[data-poyraz-theme="dark"] .footer {
+  background: radial-gradient(70% 420px at 50% 100%, rgb(226 27 35 / 0.2), transparent), #161619;
+}
+
+.sign {
+  container-type: inline-size;
+  margin-top: 24px;
+}
+
+.stage {
+  position: relative;
+  padding: 11.6cqw 0 1.6cqw;
+}
+
+.name {
+  position: relative;
+  display: block;
+  /* 14 letters fill the column; the extra room keeps the tail of the y. */
+  padding-bottom: 0.06em;
+  background: url("/projects/pixels/brand.png") center / 100% 220%;
+  image-rendering: pixelated;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: 14.7cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.peek {
+  position: absolute;
+  top: 0;
+  right: 9cqw;
+  width: 19cqw;
+}
+
+.peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
