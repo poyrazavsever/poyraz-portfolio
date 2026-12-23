@@ -298,6 +298,32 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
           en: "The OSTİM homepage brings corporate content, company search, news, projects, and cluster access into one experience.",
         },
       },
+      {
+        src: "/projects/case-studies/ostim-web-portal/companies.webp",
+        width: 1440,
+        height: 900,
+        alt: {
+          tr: "OSTİM portalının firma ve ürün arama sayfası",
+          en: "Company and product search page of the OSTİM portal",
+        },
+        caption: {
+          tr: "Firma ve ürün araması, sektör listesiyle aynı sayfada.",
+          en: "Company and product search, on the same page as the sector list.",
+        },
+      },
+      {
+        src: "/projects/case-studies/ostim-web-portal/news-services.webp",
+        width: 1440,
+        height: 900,
+        alt: {
+          tr: "OSTİM portalında haberler ve hizmetler bölümü",
+          en: "News and services section of the OSTİM portal",
+        },
+        caption: {
+          tr: "Haber akışının hemen altında OSTİM OSB hizmetlerine kısa yollar var.",
+          en: "Shortcuts to OSTİM services sit right under the news feed.",
+        },
+      },
     ],
     sourceNote: {
       tr: "Kaynak kod, müşteri projesi olduğu için herkese açık değil.",
@@ -495,6 +521,32 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
         caption: {
           tr: "İş arama, aday kaydı, şirket kayıtları, haberler ve kariyer içeriklerini aynı herkese açık deneyimde birleştiren ana sayfa.",
           en: "The public homepage combines job search, candidate registration, company records, news, and career content.",
+        },
+      },
+      {
+        src: "/projects/case-studies/ostim-employment/job-listings.webp",
+        width: 1440,
+        height: 900,
+        alt: {
+          tr: "OSTİM İstihdam iş ilanları sayfası",
+          en: "Job listings page of OSTİM Employment",
+        },
+        caption: {
+          tr: "İş ilanları pozisyona, firmaya ve sektöre göre aranabiliyor.",
+          en: "Job listings can be searched by position, company and sector.",
+        },
+      },
+      {
+        src: "/projects/case-studies/ostim-employment/latest-jobs.webp",
+        width: 1440,
+        height: 900,
+        alt: {
+          tr: "OSTİM İstihdam ana sayfasında son iş ilanları",
+          en: "Latest job listings on the OSTİM Employment homepage",
+        },
+        caption: {
+          tr: "Ana sayfadaki son ilanlarda konum, son başvuru tarihi ve alım sayısı görünüyor.",
+          en: "The latest listings on the homepage show location, deadline and number of openings.",
         },
       },
     ],

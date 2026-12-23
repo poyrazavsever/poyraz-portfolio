@@ -1,10 +1,12 @@
 import { useLocale, useTranslations } from "next-intl";
-import { SmartLink, tabClass } from "@/components/ui/primitives";
+import { TabBar } from "@/components/motion";
+import { tabClass } from "@/components/ui/primitives";
 import {
   getProjectFolderPath,
   PROJECT_FOLDERS,
   type ProjectFolderSlug,
 } from "@/data/project-folders";
+import { Link } from "@/i18n/routing";
 import { getLocalizedValue } from "@/lib/locale";
 
 export function ProjectFolderTabs({ active }: { active: ProjectFolderSlug | "all" }) {
@@ -21,14 +23,12 @@ export function ProjectFolderTabs({ active }: { active: ProjectFolderSlug | "all
   ];
 
   return (
-    <nav
-      aria-label={t("sections.folders")}
-      className="no-scrollbar flex gap-5 overflow-x-auto border-b border-line"
-    >
+    <TabBar as="nav" memoryKey="project-folders" aria-label={t("sections.folders")}>
       {tabs.map((tab) => (
-        <SmartLink
+        <Link
           key={tab.slug}
           href={tab.href}
+          scroll={false}
           aria-current={tab.slug === active ? "page" : undefined}
           className={tabClass(tab.slug === active)}
         >
@@ -36,8 +36,8 @@ export function ProjectFolderTabs({ active }: { active: ProjectFolderSlug | "all
           {tab.count ? (
             <span className="text-[12.5px] text-muted-foreground tabular-nums">{tab.count}</span>
           ) : null}
-        </SmartLink>
+        </Link>
       ))}
-    </nav>
+    </TabBar>
   );
 }

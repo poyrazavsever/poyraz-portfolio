@@ -71,7 +71,7 @@ export async function ProjectsContent() {
               href={getProjectFolderPath(folder.slug)}
               linkLabel={t("openFolder")}
             />
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+            <div data-reveal-group className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
               {folder.items.map((project, index) => {
                 // An odd list starts with a full-width project so no row is left half empty.
                 const wide = index === 0 && folder.items.length % 2 === 1;
@@ -95,17 +95,19 @@ export async function ProjectsContent() {
             href={TRACKED_SOCIAL_HREFS.github}
             linkLabel="GitHub"
           />
-          <GithubContributionGraph
-            days={contributions}
-            locale={locale}
-            labels={{
-              calendar: t("contributionCalendar"),
-              unavailable: t("contributionUnavailable"),
-              none: t("noContributions"),
-              singular: t("contributionSingular"),
-              plural: t("contributionPlural"),
-            }}
-          />
+          <div data-reveal>
+            <GithubContributionGraph
+              days={contributions}
+              locale={locale}
+              labels={{
+                calendar: t("contributionCalendar"),
+                unavailable: t("contributionUnavailable"),
+                none: t("noContributions"),
+                singular: t("contributionSingular"),
+                plural: t("contributionPlural"),
+              }}
+            />
+          </div>
         </section>
 
         <section>
@@ -117,7 +119,7 @@ export async function ProjectsContent() {
           {npmPackages.length === 0 ? (
             <p className="text-[15px] text-muted-foreground">{t("emptyNpm")}</p>
           ) : (
-            <ul>
+            <ul data-reveal-group>
               {npmPackages.map((pkg) => (
                 <RepoRow
                   key={pkg.name}
@@ -140,7 +142,7 @@ export async function ProjectsContent() {
           {repos.length === 0 ? (
             <p className="text-[15px] text-muted-foreground">{t("emptyGithub")}</p>
           ) : (
-            <ul>
+            <ul data-reveal-group>
               {repos.map((repo) => (
                 <RepoRow
                   key={repo.id}

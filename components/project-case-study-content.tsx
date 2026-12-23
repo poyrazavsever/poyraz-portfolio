@@ -1,21 +1,101 @@
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
-import type { ReactNode } from "react";
+import { Icon } from "@iconify/react";
+import type { CSSProperties, ReactNode } from "react";
+import { BrowserFrame, PhoneFrame } from "@/components/device-frame";
 import { ProjectVisual } from "@/components/project-visual";
 import { ArrowOut, PageHeader } from "@/components/ui/primitives";
+import { getPixelBackground } from "@/data/project-visuals";
 import type { ProjectCaseStudy } from "@/data/project-case-studies";
 
 const BODY = "text-[16px] leading-[1.7] text-pretty text-foreground/85";
 
-/** Heading on the left, text on the right; stacked on small screens. */
-function Section({ title, children }: { title: string; children: ReactNode }) {
+type Screenshot = ProjectCaseStudy["screenshots"][number];
+
+/** Icon and heading on the left, content on the right; stacked on small screens. */
+function Section({ icon, title, children }: { icon: string; title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-4 border-t border-line pt-7 md:grid-cols-[200px_minmax(0,1fr)]">
-      <h2 className="font-display text-[19px] leading-snug font-bold tracking-[-0.025em] text-balance">
-        {title}
-      </h2>
+    <section
+      data-reveal-group
+      className="grid gap-x-10 gap-y-4 border-t border-line pt-7 md:grid-cols-[210px_minmax(0,1fr)]"
+    >
+      <div className="flex items-center gap-3 md:flex-col md:items-start">
+        <IconTile icon={icon} />
+        <h2 className="font-display text-[19px] leading-snug font-bold tracking-[-0.025em] text-balance">
+          {title}
+        </h2>
+      </div>
       <div className="min-w-0">{children}</div>
     </section>
+  );
+}
+
+function IconTile({ icon }: { icon: string }) {
+  return (
+    <span className="btn-line grid size-10 shrink-0 place-items-center rounded-[11px] text-primary!">
+      <Icon icon={icon} width={19} height={19} aria-hidden="true" />
+    </span>
+  );
+}
+
+/** A real screenshot in a device frame, on the project's own pixel art. */
+function Figure({
+  screenshot,
+  projectId,
+  url,
+  openLabel,
+  compact = false,
+}: {
+  screenshot: Screenshot;
+  projectId: string;
+  url: string;
+  openLabel: string;
+  compact?: boolean;
+}) {
+  const isPhone = screenshot.width < 900 && screenshot.height > screenshot.width * 1.5;
+  const sizes = compact ? "(max-width: 640px) 80vw, 350px" : "(max-width: 880px) 84vw, 660px";
+
+  return (
+    <figure data-reveal>
+      <a
+        href={screenshot.src}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${screenshot.alt}: ${openLabel}`}
+        className={`group relative block cursor-zoom-in overflow-hidden rounded-[14px] ${
+          compact ? "aspect-[4/3]" : "aspect-[4/3] sm:aspect-[2/1]"
+        }`}
+      >
+        <span
+          className="pixels absolute inset-0"
+          style={{ backgroundImage: `url(${getPixelBackground(projectId)})` }}
+        />
+        <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 motion-reduce:transition-none">
+          {isPhone ? (
+            <PhoneFrame
+              src={screenshot.src}
+              alt={screenshot.alt}
+              sizes="260px"
+              className="mx-auto mt-[7%] w-[34%]"
+            />
+          ) : (
+            <BrowserFrame
+              src={screenshot.src}
+              alt={screenshot.alt}
+              url={url}
+              sizes={sizes}
+              className={
+                compact
+                  ? "mx-auto mt-[9%] w-[84%]"
+                  : "mx-auto mt-[7%] w-[84%] sm:mt-[5.5%] sm:w-[76%]"
+              }
+            />
+          )}
+        </span>
+      </a>
+      <figcaption className="mt-3 max-w-[68ch] text-[14px] leading-[1.55] text-pretty text-muted-foreground">
+        {screenshot.caption}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -25,25 +105,38 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
     namespace: "ProjectCaseStudy",
   });
 
-  const facts: { label: string; value: ReactNode }[] = [
-    { label: t("role"), value: project.role },
+  const url = new URL(project.liveUrl).hostname.replace(/^www\./, "");
+  // Three screenshots break up the text, the rest stay in the gallery. The home
+  // page goes last because the cover above already shows it.
+  const [home, ...inner] = project.screenshots;
+  const [afterOverview, afterDecisions, afterSolution, ...gallery] = [...inner, home];
+  const figure = (screenshot: Screenshot | undefined, compact = false) =>
+    screenshot ? (
+      <Figure
+        key={screenshot.src}
+        screenshot={screenshot}
+        projectId={project.projectId}
+        url={url}
+        openLabel={t("openScreenshot")}
+        compact={compact}
+      />
+    ) : null;
+
+  const facts: { icon: string; label: string; value: ReactNode }[] = [
+    { icon: "lucide:user-round", label: t("role"), value: project.role },
     {
+      icon: "lucide:users-round",
       label: t("team"),
       value: project.teamUrl ? (
-        <a
-          href={project.teamUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-text"
-        >
+        <a href={project.teamUrl} target="_blank" rel="noopener noreferrer" className="link-text">
           {project.team}
         </a>
       ) : (
         project.team
       ),
     },
-    { label: t("context"), value: project.context },
-    { label: t("technologies"), value: project.technologies.join(", ") },
+    { icon: "lucide:compass", label: t("context"), value: project.context },
+    { icon: "lucide:layers", label: t("technologies"), value: project.technologies.join(", ") },
   ];
 
   return (
@@ -59,7 +152,7 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-solid btn-nudge"
+            className="btn btn-glow btn-nudge"
           >
             {t("liveDemo")}
             <ArrowOut />
@@ -78,21 +171,26 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
         </div>
       </PageHeader>
 
-      <ProjectVisual projectId={project.projectId} fallback={project.image} wide priority />
+      <div className="enter" style={{ "--i": 4 } as CSSProperties}>
+        <ProjectVisual projectId={project.projectId} fallback={project.image} wide priority />
+      </div>
 
-      <dl className="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+      <dl data-reveal-group className="mt-9 grid gap-x-10 gap-y-6 sm:grid-cols-2">
         {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt className="text-[13.5px] text-muted-foreground">{fact.label}</dt>
-            <dd className="mt-0.5 text-[15px] leading-[1.55] font-medium text-pretty">
-              {fact.value}
-            </dd>
+          <div key={fact.label} className="flex gap-3.5">
+            <IconTile icon={fact.icon} />
+            <div className="min-w-0">
+              <dt className="text-[13.5px] text-muted-foreground">{fact.label}</dt>
+              <dd className="mt-0.5 text-[15px] leading-[1.55] font-medium text-pretty">
+                {fact.value}
+              </dd>
+            </div>
           </div>
         ))}
       </dl>
 
       <div className="mt-14 flex flex-col gap-14">
-        <Section title={t("overview")}>
+        <Section icon="lucide:book-open" title={t("overview")}>
           <div className="space-y-4">
             {project.overview.map((paragraph) => (
               <p key={paragraph} className={BODY}>
@@ -102,51 +200,81 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
           </div>
         </Section>
 
-        <Section title={t("problemConstraints")}>
+        {figure(afterOverview)}
+
+        <Section icon="lucide:puzzle" title={t("problemConstraints")}>
           <p className={BODY}>{project.problem}</p>
           <h3 className="mt-7 text-[15px] font-semibold">{t("constraints")}</h3>
-          <ul className="mt-2.5 list-disc space-y-2 pl-5 marker:text-muted-foreground">
+          <ul className="mt-3 grid gap-2.5">
             {project.constraints.map((item) => (
-              <li key={item} className="text-[15.5px] leading-[1.65] text-foreground/85">
+              <li
+                key={item}
+                className="flex gap-3 rounded-[12px] bg-panel px-4 py-3 text-[15px] leading-[1.6] text-foreground/85"
+              >
+                <Icon
+                  icon="lucide:lock-keyhole"
+                  width={16}
+                  height={16}
+                  className="mt-1 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 {item}
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section title={t("architectureDecisions")}>
+        <Section icon="lucide:network" title={t("architectureDecisions")}>
           <ul className="space-y-6">
             {project.decisions.map((decision) => (
-              <li key={decision.title}>
-                <h3 className="text-[16px] font-semibold tracking-[-0.01em]">{decision.title}</h3>
-                <p className="mt-1 text-[15.5px] leading-[1.65] text-pretty text-muted-foreground">
-                  {decision.description}
-                </p>
+              <li key={decision.title} className="flex gap-3.5">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-tint text-tint-ink">
+                  <Icon icon="lucide:check" width={14} height={14} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[16px] font-semibold tracking-[-0.01em]">{decision.title}</h3>
+                  <p className="mt-1 text-[15.5px] leading-[1.65] text-pretty text-muted-foreground">
+                    {decision.description}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section title={t("designProcess")}>
+        {figure(afterDecisions)}
+
+        <Section icon="lucide:pen-tool" title={t("designProcess")}>
           <p className={BODY}>{project.designProcess}</p>
-          <ol className="mt-5 list-decimal space-y-2 pl-5 marker:text-muted-foreground marker:tabular-nums">
-            {project.designSteps.map((step) => (
-              <li key={step} className="pl-1 text-[15.5px] leading-[1.65] text-foreground/85">
+          <ol className="mt-6">
+            {project.designSteps.map((step, index) => (
+              <li
+                key={step}
+                className="relative flex gap-3.5 pb-5 text-[15.5px] leading-[1.65] text-foreground/85 before:absolute before:top-7 before:bottom-1 before:left-3 before:w-px before:bg-line last:pb-0 last:before:hidden"
+              >
+                <span
+                  className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-panel font-mono text-[12px] text-foreground"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
                 {step}
               </li>
             ))}
           </ol>
         </Section>
 
-        <Section title={t("challenge")}>
+        <Section icon="lucide:mountain" title={t("challenge")}>
           <p className={BODY}>{project.challenge}</p>
         </Section>
 
-        <Section title={t("solution")}>
+        <Section icon="lucide:lightbulb" title={t("solution")}>
           <p className={BODY}>{project.solution}</p>
         </Section>
 
-        <Section title={t("results")}>
+        {figure(afterSolution)}
+
+        <Section icon="lucide:chart-no-axes-column-increasing" title={t("results")}>
           <dl>
             {project.results.map((result) => (
               <div
@@ -170,38 +298,21 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
           </p>
         </Section>
 
-        <section className="border-t border-line pt-7">
-          <h2 className="font-display text-[19px] font-bold tracking-[-0.025em]">
-            {t("screenshots")}
-          </h2>
-          <div className="mt-5 grid gap-x-6 gap-y-9 sm:grid-cols-2">
-            {project.screenshots.map((screenshot) => (
-              <a
-                key={screenshot.src}
-                href={screenshot.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${screenshot.alt}: ${t("openScreenshot")}`}
-                className="group block cursor-zoom-in text-foreground no-underline"
-              >
-                <span className="relative block aspect-video overflow-hidden rounded-[12px] border border-line bg-panel">
-                  <Image
-                    src={screenshot.src}
-                    alt={screenshot.alt}
-                    fill
-                    sizes="(max-width: 640px) 92vw, 410px"
-                    className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] motion-reduce:transition-none"
-                  />
-                </span>
-                <span className="mt-2.5 block text-[14px] leading-[1.55] text-pretty text-muted-foreground">
-                  {screenshot.caption}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
+        {gallery.length ? (
+          <section className="border-t border-line pt-7">
+            <div data-reveal className="flex items-center gap-3">
+              <IconTile icon="lucide:images" />
+              <h2 className="font-display text-[19px] font-bold tracking-[-0.025em]">
+                {t("screenshots")}
+              </h2>
+            </div>
+            <div className="mt-6 grid gap-x-6 gap-y-9 sm:grid-cols-2">
+              {gallery.map((screenshot) => figure(screenshot, true))}
+            </div>
+          </section>
+        ) : null}
 
-        <Section title={t("repository")}>
+        <Section icon="lucide:git-branch" title={t("repository")}>
           <p className="text-[15.5px] leading-[1.65] text-muted-foreground">{project.sourceNote}</p>
         </Section>
       </div>

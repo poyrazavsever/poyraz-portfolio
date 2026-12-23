@@ -13,10 +13,11 @@ export async function ProjectFolderContent({ folder }: { folder: ProjectFolder }
       <PageHeader
         title={getLocalizedValue(folder.title, locale)}
         description={getLocalizedValue(folder.description, locale)}
-        back={{ href: "/projects", label: t("backToProjects") }}
+        back={{ href: "/projects", label: t("backToAll") }}
+        inlineBack
       />
       <ProjectFolderTabs active={folder.slug} />
-      <div className="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2">
+      <div data-reveal-group className="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2">
         {folder.items.map((project, index) => {
           const wide = index === 0 && folder.items.length % 2 === 1;
           return (

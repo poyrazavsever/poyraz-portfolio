@@ -3,9 +3,12 @@
  * screenshot; backgrounds come from scripts/build-pixel-art.py.
  */
 export type ProjectVisual = {
-  /** window: one browser shot. phones: app screens. panel: a small popup. */
-  layout: "window" | "window-phone" | "windows" | "phones" | "panel";
+  /** window: one browser shot. phones: app screens. extension: logo and popup. */
+  layout: "window" | "window-phone" | "windows" | "phones" | "extension";
   shots: string[];
+  /** Extension only: logo from its repository and the popup's own ratio. */
+  logo?: string;
+  ratio?: string;
 };
 
 const shot = (name: string) => `/projects/shots/${name}.webp`;
@@ -28,8 +31,18 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
   "ostim-foreign-trade": { layout: "window", shots: [shot("ostim-foreign-trade")] },
   "bowl-bar": { layout: "windows", shots: [shot("bowl-bar-admin"), shot("bowl-bar")] },
   "arc-foreign-trade": { layout: "window", shots: [shot("arc-foreign-trade")] },
-  "shortcut-injector": { layout: "panel", shots: [shot("shortcut-injector")] },
-  "tab-audio-relay": { layout: "panel", shots: [shot("tab-audio-relay")] },
+  "shortcut-injector": {
+    layout: "extension",
+    shots: [shot("shortcut-injector")],
+    logo: "/projects/shots/shortcut-injector-logo.png",
+    ratio: "1058 / 1188",
+  },
+  "tab-audio-relay": {
+    layout: "extension",
+    shots: [shot("tab-audio-relay")],
+    logo: "/projects/shots/tab-audio-relay-logo.png",
+    ratio: "640 / 980",
+  },
   "mockup-factory": { layout: "window", shots: [shot("mockup-factory")] },
   "hsd-website": { layout: "window", shots: [shot("hsd-website")] },
   "restaurant-menu": {

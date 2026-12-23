@@ -1,7 +1,7 @@
 import Image from "next/image";
+import { BrowserFrame, PhoneFrame } from "@/components/device-frame";
+import { ALL_PROJECTS } from "@/data/project-folders";
 import { getPixelBackground, PROJECT_VISUALS } from "@/data/project-visuals";
-
-const FRAME = "absolute overflow-hidden border border-black/10 bg-white";
 
 type ProjectVisualProps = {
   projectId: string;
@@ -12,6 +12,13 @@ type ProjectVisualProps = {
   className?: string;
 };
 
+/** Address shown in the browser frame; repositories and design files get none. */
+function getHost(projectId: string) {
+  const href = ALL_PROJECTS.find((item) => item.id === projectId)?.href;
+  if (!href?.startsWith("http") || /github\.com|figma\.com/.test(href)) return undefined;
+  return new URL(href).hostname.replace(/^www\./, "");
+}
+
 export function ProjectVisual({
   projectId,
   fallback,
@@ -20,25 +27,34 @@ export function ProjectVisual({
   className = "",
 }: ProjectVisualProps) {
   const visual = PROJECT_VISUALS[projectId];
-  const sizes = wide ? "(max-width: 880px) 90vw, 760px" : "(max-width: 640px) 90vw, 400px";
-  const ratio = wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]";
-  const shot = (src: string, frame: string, imageSizes = sizes) => (
-    <div key={src} className={`${FRAME} ${frame}`}>
-      <Image
-        src={src}
-        alt=""
-        fill
-        sizes={imageSizes}
-        preload={priority}
-        className="object-cover object-top"
-      />
-    </div>
+  const sizes = wide ? "(max-width: 880px) 90vw, 660px" : "(max-width: 640px) 84vw, 350px";
+  const url = getHost(projectId);
+  const browser = (src: string, position: string) => (
+    <BrowserFrame
+      key={src}
+      src={src}
+      url={url}
+      sizes={sizes}
+      priority={priority}
+      className={`absolute! ${position}`}
+    />
+  );
+  const phone = (src: string, position: string) => (
+    <PhoneFrame
+      key={src}
+      src={src}
+      sizes="220px"
+      priority={priority}
+      className={`absolute! ${position}`}
+    />
   );
 
   return (
     <div
       aria-hidden="true"
-      className={`relative w-full overflow-hidden rounded-[14px] bg-panel ${ratio} ${className}`}
+      className={`relative w-full overflow-hidden rounded-[14px] bg-panel ${
+        wide ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"
+      } ${className}`}
     >
       {visual ? (
         <>
@@ -48,47 +64,68 @@ export function ProjectVisual({
           />
           <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 motion-reduce:transition-none">
             {visual.layout === "window" &&
-              shot(
+              browser(
                 visual.shots[0],
                 wide
-                  ? "top-[13%] left-[8%] aspect-[16/10] w-[84%] rounded-[10px] sm:left-[13%] sm:w-[74%]"
-                  : "top-[14%] left-[8%] aspect-[16/10] w-[84%] rounded-[9px]",
+                  ? "top-[13%] left-[8%] w-[84%] sm:left-[13%] sm:w-[74%]"
+                  : "top-[14%] left-[8%] w-[84%]",
               )}
             {visual.layout === "window-phone" && (
               <>
-                {shot(
+                {browser(
                   visual.shots[0],
                   wide
-                    ? "top-[13%] left-[6%] aspect-[16/10] w-[82%] rounded-[10px] sm:left-[8%] sm:w-[72%]"
-                    : "top-[14%] left-[6%] aspect-[16/10] w-[80%] rounded-[9px]",
+                    ? "top-[13%] left-[6%] w-[82%] sm:left-[8%] sm:w-[72%]"
+                    : "top-[14%] left-[6%] w-[80%]",
                 )}
-                {shot(
+                {phone(
                   visual.shots[1],
                   wide
-                    ? "top-[30%] right-[6%] aspect-[390/844] w-[25%] rounded-[16px] sm:top-[24%] sm:right-[8%] sm:w-[19%] sm:rounded-[20px]"
-                    : "top-[30%] right-[6%] aspect-[390/844] w-[25%] rounded-[14px]",
-                  "220px",
+                    ? "top-[30%] right-[6%] w-[24%] sm:top-[23%] sm:right-[8%] sm:w-[18%]"
+                    : "top-[30%] right-[6%] w-[25%]",
                 )}
               </>
             )}
             {visual.layout === "windows" && (
               <>
-                {shot(visual.shots[0], "top-[10%] left-[6%] aspect-[16/10] w-[72%] rounded-[9px]")}
-                {shot(visual.shots[1], "top-[42%] right-[6%] aspect-[16/10] w-[56%] rounded-[9px]")}
+                {browser(visual.shots[0], "top-[9%] left-[6%] w-[72%]")}
+                {browser(visual.shots[1], "top-[40%] right-[6%] w-[60%]")}
               </>
             )}
             {visual.layout === "phones" &&
               visual.shots.map((src, index) =>
-                shot(
+                phone(
                   src,
-                  `aspect-[390/780] w-[26%] rounded-[14px] ${
-                    ["top-[24%] left-[8%]", "top-[11%] left-[37%]", "top-[24%] left-[66%]"][index]
-                  }`,
-                  "200px",
+                  `w-[25%] ${["top-[24%] left-[8%]", "top-[11%] left-[37.5%]", "top-[24%] left-[67%]"][index]}`,
                 ),
               )}
-            {visual.layout === "panel" &&
-              shot(visual.shots[0], "top-[12%] left-[27%] aspect-[4/5] w-[46%] rounded-[12px]", "240px")}
+            {visual.layout === "extension" && (
+              <div className="absolute inset-0 flex items-center justify-center gap-[7%] px-[6%]">
+                {visual.logo ? (
+                  <Image
+                    src={visual.logo}
+                    alt=""
+                    width={256}
+                    height={256}
+                    sizes="140px"
+                    className="h-auto w-[27%] drop-shadow-[0_14px_16px_rgb(12_12_16/0.3)]"
+                  />
+                ) : null}
+                {/* The whole popup is visible: height leads, width follows the shot. */}
+                <span
+                  className="relative block h-[84%] overflow-hidden rounded-[10px] bg-white shadow-[0_0_0_1px_rgb(12_12_16/0.12),0_18px_30px_-14px_rgb(12_12_16/0.55)]"
+                  style={{ aspectRatio: visual.ratio }}
+                >
+                  <Image
+                    src={visual.shots[0]}
+                    alt=""
+                    fill
+                    sizes="300px"
+                    className="object-contain"
+                  />
+                </span>
+              </div>
+            )}
           </div>
         </>
       ) : (
