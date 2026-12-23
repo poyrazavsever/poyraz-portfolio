@@ -12,6 +12,8 @@ export const TRACKED_SOCIAL_HREFS = {
   github: "https://github.com/poyrazavsever",
   instagram: "https://instagram.com/poyraz_avsever",
   youtube: "https://youtube.com/@poyrazavsever",
+  newsletter: "https://yazilimadair.substack.com",
+  tiktok: "https://www.tiktok.com/@poyrazavsever",
   medium: "https://medium.com/@poyrazavsever",
   x: "https://x.com/poyrazavsever",
   behance: "https://behance.net/poyrazavsever",
@@ -75,6 +77,18 @@ export const SOCIAL_LINKS = [
     label: "YouTube",
     href: TRACKED_SOCIAL_HREFS.youtube,
     icon: "mdi:youtube",
+  },
+  {
+    id: "newsletter",
+    label: "Yazılıma Dair",
+    href: TRACKED_SOCIAL_HREFS.newsletter,
+    icon: "simple-icons:substack",
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    href: TRACKED_SOCIAL_HREFS.tiktok,
+    icon: "ri:tiktok-fill",
   },
   {
     id: "medium",
@@ -282,4 +296,13 @@ export const LINK_DIRECTORY: LinkDirectoryItem[] = [
     category: "resources" as const,
     keywords: [item.label, item.href, "kaynak", "resource", "quick"],
   })),
+  {
+    id: "llms",
+    label: "llms.txt",
+    href: "/llms.txt",
+    icon: "mdi:robot-outline",
+    external: true,
+    category: "resources" as const,
+    keywords: ["llms.txt", "llm", "ai", "yapay zekâ", "kaynak"],
+  },
 ];

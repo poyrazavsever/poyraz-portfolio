@@ -56,7 +56,7 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
       tr: "2025 - Günümüz",
       en: "2025 - Present",
     },
-    link: "https://instagram.com/poyrazavsever",
+    link: TRACKED_SOCIAL_HREFS.instagram,
     focus: {
       tr: "Geliştirici adayları için kamera arkası iş akışı notları ve kısa biçimli içerik ipuçları paylaşmak.",
       en: "Sharing behind-the-scenes workflow notes and short-form content tips for junior creatives.",
