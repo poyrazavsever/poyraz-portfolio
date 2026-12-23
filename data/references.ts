@@ -80,7 +80,7 @@ export const REFERENCES: Reference[] = [
     role: "Founder @ Shipin, Ambassador @ Lovable",
     avatar: "/avatars/ada.png",
     profileHref:
-      "https://www.linkedin.com/in/bu%C4%9Frahan-ar%C4%B1c%C4%B1-8487b6275/",
+      "https://www.linkedin.com/in/adalatraimova",
     quote: {
       tr: "Shipin'in ilk günlerinden beri Poyraz ile çalışıyorum ve profesyonelliği beni etkilemeye devam ediyor. Güçlü teknik beceriler ile başkalarına öğretme tutkusunu nadir bulunan bir şekilde birleştiriyor. Onun hakkında tek bir şey söyleyecek olsaydım, o da güvenilirliği olurdu. Asla yapabileceğinden fazlasını vaat etmez, taahhütlerini her zaman yerine getirir ve işini geliştirmek için geri bildirimleri samimiyetle uygular.",
       en: "I've been working with Poyraz since the early days of Shipin, and he continues to impress me with his professionalism. He has a rare combination of solid technical skills and passion for teaching others. If I was to say one thing about him, it would be his reliability. He never over-promises, always delivers on his commitments, and genuinely incorporates feedback to improve his work.",
