@@ -70,6 +70,13 @@ Two things run in parallel. He builds products, alone and with teams, and he sha
 
 Open to sponsored videos, product reviews, short-form content and long-term partnerships with technology brands, as well as product work. Audience numbers and formats are in the [media kit](https://www.poyrazavsever.com/en/media-kit). Reach out through the [contact page](https://www.poyrazavsever.com/en/contact).
 
+## For agents
+
+- Search this site: https://www.poyrazavsever.com/.well-known/search?q={query}
+- Read any page as Markdown: request its normal URL with the header `Accept: text/markdown`
+- [MCP server card](https://www.poyrazavsever.com/mcp/server-card): read-only `search_site` and `read_page` tools at https://www.poyrazavsever.com/mcp, no sign-in
+- [Agent skills](https://www.poyrazavsever.com/.well-known/agent-skills/index.json)
+
 ## Optional
 
 - [About](https://www.poyrazavsever.com/en/about): Education, experience and certificates

@@ -9,6 +9,8 @@ import { AppShell } from "@/components/app-shell";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { listAnimationSources } from "@/data/animation-sources";
 import { getHomeBlogNews, getLatestAgendaArticle } from "@/data/blog";
+import { WebMcp } from "@/components/web-mcp";
+import { AGENT_META } from "@/lib/agent/markdown";
 import { SITE_URL } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -75,6 +77,7 @@ export async function generateMetadata({
       images: ["/og.png"],
       creator: "@poyrazavsever",
     },
+    other: AGENT_META,
     keywords: [
       "Poyraz Avsever",
       "Portfolio",
@@ -137,6 +140,7 @@ export default async function LocaleLayout({
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
           <GoogleAnalytics />
+          <WebMcp />
           <AppShell
             animationSources={animationSourceSearchItems}
             latestAgenda={
