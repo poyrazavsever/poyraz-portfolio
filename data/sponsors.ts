@@ -45,6 +45,13 @@ export const SPONSORS: Sponsor[] = [
     websiteUrl: "https://hostingdunyam.com",
   },
   {
+    id: "veriteknik",
+    name: "VeriTeknik",
+    job: "Yazılım, Altyapı ve Siber Güvenlik",
+    logo: "/sponsors/veriteknik.png",
+    websiteUrl: "https://veriteknik.com",
+  },
+  {
     id: "watchman-tower",
     name: "Watchman Tower",
     job: "Monitoring Platformu",
