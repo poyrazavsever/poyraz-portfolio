@@ -13,10 +13,10 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const LEVEL_CLASSES: Record<GithubContributionDay["level"], string> = {
   0: "github-contribution-empty",
-  1: "fill-[#f8b9bc]",
-  2: "fill-[#ee7178]",
-  3: "fill-[#dc2626]",
-  4: "fill-[#991218]",
+  1: "fill-(--github-contribution-1)",
+  2: "fill-(--github-contribution-2)",
+  3: "fill-(--github-contribution-3)",
+  4: "fill-(--github-contribution-4)",
 };
 
 type ContributionGraphLabels = {

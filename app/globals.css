@@ -26,6 +26,10 @@ html:root {
   --poyraz-font-primary: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --poyraz-font-secondary: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --github-contribution-empty: #ececef;
+  --github-contribution-1: #f8b9bc;
+  --github-contribution-2: #ee7178;
+  --github-contribution-3: #dc2626;
+  --github-contribution-4: #991218;
   scroll-padding-top: 96px;
 }
 
@@ -58,6 +62,10 @@ html[data-poyraz-theme="dark"] {
   --poyraz-muted-foreground: #a0a0aa;
   --poyraz-border: #26262b;
   --github-contribution-empty: #212125;
+  --github-contribution-1: #5c1a1e;
+  --github-contribution-2: #96232a;
+  --github-contribution-3: #d42f37;
+  --github-contribution-4: #ff6b72;
   background-color: #0e0e10;
 }
 
