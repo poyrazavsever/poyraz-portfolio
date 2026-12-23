@@ -1,9 +1,13 @@
+import { getTranslations } from "next-intl/server";
+import { ExperienceList } from "@/components/experience-list";
 import { HomeHero } from "@/components/home-hero";
+import { HomePostsSection } from "@/components/home-posts-section";
 import { HomeProjectsSection } from "@/components/home-projects-section";
-import { HomeTechnologyStack } from "@/components/home-technology-stack";
 import { HomeVideosSection } from "@/components/home-videos-section";
-import { ReferencesSection } from "@/components/references-section";
 import { NewsletterSubscriptionOptions } from "@/components/newsletter-subscription-options";
+import { ReferencesSection } from "@/components/references-section";
+import { SponsorMarquee } from "@/components/sponsor-marquee";
+import { SectionHeader } from "@/components/ui/primitives";
 import { getHomeBlogNews } from "@/data/blog";
 import { getStaticPageMetadata } from "@/lib/seo";
 
@@ -27,19 +31,30 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const homeNews = await getHomeBlogNews(locale, 6);
+  const [posts, t] = await Promise.all([
+    getHomeBlogNews(locale, 5),
+    getTranslations({ locale, namespace: "Landing" }),
+  ]);
 
   return (
-    <section className="flex h-full flex-col overflow-y-auto overflow-x-hidden">
-      <HomeHero news={homeNews}>
-        <HomeTechnologyStack />
-      </HomeHero>
+    <div className="flex flex-col gap-20 sm:gap-24">
+      <HomeHero />
+      <section>
+        <SectionHeader title={t("experience")} href="/about" linkLabel={t("experienceAll")} />
+        <ExperienceList />
+      </section>
+      <section>
+        <SectionHeader title={t("workedWith")} />
+        <SponsorMarquee />
+      </section>
       <HomeProjectsSection />
+      <HomePostsSection posts={posts} />
       <ReferencesSection />
       <HomeVideosSection />
-      <section className="pt-12 md:pt-14">
+      <section>
+        <SectionHeader title={t("newsletter")} />
         <NewsletterSubscriptionOptions />
       </section>
-    </section>
+    </div>
   );
 }

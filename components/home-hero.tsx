@@ -1,147 +1,97 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Icon } from "@iconify/react";
-import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/routing";
-import {
-  Button,
-  ButtonIcon,
-  ButtonLabel,
-  TextEffect,
-  Typography,
-} from "poyraz-ui/atoms";
-import { HomeNewsCard } from "@/components/home-news-card";
-import { getResumeHref } from "@/lib/links";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { ArrowRight, SmartLink, tabClass } from "@/components/ui/primitives";
 
-type HomeHeroProps = {
-  children?: ReactNode;
-  news: {
-    id: string;
-    category: string;
-    title: string;
-    date: string;
-    image: string;
-    href: string;
-    external?: boolean;
-  }[];
-};
+const AUDIENCES = [
+  { id: "everyone", href: "/about" },
+  { id: "recruiters", href: "/projects" },
+  { id: "founders", href: "/contact" },
+  { id: "developers", href: "/blog" },
+] as const;
 
-export function HomeHero({ children, news }: HomeHeroProps) {
-  const t = useTranslations("Home");
-  const locale = useLocale();
-  const router = useRouter();
+export function HomeHero() {
+  const t = useTranslations("Landing");
+  const [active, setActive] = useState(0);
 
   return (
-    <section>
-      <div className="relative flex min-h-[150px] gap-6 overflow-hidden border-b border-border pt-4 sm:pt-5">
-        <div className="flex max-w-2xl min-w-0 flex-col justify-center gap-2 self-center pb-4 sm:pb-5">
-          <Typography
-            variant="h2"
-            component="h1"
-            className="leading-none tracking-[-0.045em] font-secondary font-semibold text-foreground text-2xl"
+    <section className="pt-10 sm:pt-16">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/hero/avatar-still.webp" />
+        <Image
+          src="/hero/avatar.webp"
+          alt="Poyraz Avsever"
+          width={256}
+          height={281}
+          preload
+          unoptimized
+          className="h-[104px] w-auto"
+        />
+      </picture>
+
+      <h1 className="mt-6 max-w-[16ch] font-display text-[36px] leading-[1.06] font-extrabold tracking-[-0.042em] text-balance sm:text-[56px]">
+        {t("headline")}
+      </h1>
+
+      <div
+        role="tablist"
+        aria-label={t("audienceLabel")}
+        className="no-scrollbar mt-8 flex gap-5 overflow-x-auto border-b border-line"
+        onKeyDown={(event) => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          const next = (active + step + AUDIENCES.length) % AUDIENCES.length;
+          setActive(next);
+          event.currentTarget.querySelectorAll<HTMLElement>("[role=tab]")[next].focus();
+        }}
+      >
+        {AUDIENCES.map((item, index) => (
+          <button
+            key={item.id}
+            id={`audience-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={index === active}
+            aria-controls={`audience-panel-${item.id}`}
+            tabIndex={index === active ? 0 : -1}
+            onClick={() => setActive(index)}
+            className={`${tabClass(index === active)} -mb-px`}
           >
-            Poyraz{" "}
-            <TextEffect
-              effect="hand-drawn"
-              tone="primary"
-              className="tracking-[-0.04em]"
-            >
-              Avsever
-            </TextEffect>
-          </Typography>
-
-          <Typography
-            variant="small"
-            className="max-w-xl text-xs leading-5 text-muted-foreground sm:text-sm"
-          >
-            {t("heroDescription")}
-          </Typography>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button
-              type="button"
-              size="sm"
-              radius="sm"
-              effect="swap"
-              swapTarget="both"
-              onClick={() => router.push("/contact")}
-            >
-              <ButtonLabel>{t("hireMe")}</ButtonLabel>
-              <ButtonIcon>
-                <Icon icon="mdi:arrow-right" width={15} height={15} />
-              </ButtonIcon>
-            </Button>
-
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              radius="sm"
-              effect="swap"
-              swapTarget="both"
-              onClick={() =>
-                window.open(getResumeHref(locale), "_blank", "noopener,noreferrer")
-              }
-            >
-              <ButtonIcon>
-                <Icon icon="mdi:download" width={15} height={15} />
-              </ButtonIcon>
-              <ButtonLabel>{t("downloadCv")}</ButtonLabel>
-            </Button>
-          </div>
-        </div>
+            {t(`audiences.${item.id}.tab`)}
+          </button>
+        ))}
       </div>
 
-      {children}
-
-      <section className="space-y-3 pt-12 md:pt-14">
-        <div className="flex items-center justify-between gap-4">
-          <Typography
-            variant="h3"
-            component="h2"
-            className="tracking-[-0.035em]"
-          >
-            {t("readMyPosts")}
-          </Typography>
-
-          <Button
-            type="button"
-            size="sm"
-            radius="sm"
-            effect="swap"
-            swapTarget="both"
-            onClick={() => router.push("/blog")}
-          >
-            <ButtonLabel>{t("allPosts")}</ButtonLabel>
-            <ButtonIcon>
-              <Icon icon="mdi:arrow-right" width={15} height={15} />
-            </ButtonIcon>
-          </Button>
-        </div>
-
-        <div className="relative overflow-hidden py-1">
-          <div className="flex w-max items-stretch gap-3">
-            {news.map((item, index) => (
-              <HomeNewsCard
-                key={item.id}
-                category={item.category}
-                title={item.title}
-                date={item.date}
-                image={item.image}
-                href={item.href}
-                external={item.external}
-                priority={index === 0}
-              />
-            ))}
-          </div>
-
+      {/* All panels share one grid cell so switching never moves the page. */}
+      <div className="mt-5 grid">
+        {AUDIENCES.map((item, index) => (
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 h-full w-24 bg-gradient-to-l from-background via-background/80 to-transparent"
-          />
-        </div>
-      </section>
+            key={item.id}
+            id={`audience-panel-${item.id}`}
+            role="tabpanel"
+            aria-labelledby={`audience-${item.id}`}
+            className={`col-start-1 row-start-1 transition-opacity duration-200 ${
+              index === active ? "" : "invisible opacity-0"
+            }`}
+          >
+            <p className="max-w-[58ch] text-[17px] leading-[1.6] text-pretty text-muted-foreground sm:text-[18px]">
+              {t.rich(`audiences.${item.id}.text`, {
+                b: (chunks) => <span className="mark font-medium">{chunks}</span>,
+              })}
+            </p>
+            <SmartLink
+              href={item.href}
+              className="link-arrow mt-4 font-medium text-foreground!"
+            >
+              {t(`audiences.${item.id}.cta`)}
+              <ArrowRight />
+            </SmartLink>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

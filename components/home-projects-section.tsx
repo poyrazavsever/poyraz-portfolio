@@ -1,53 +1,22 @@
-"use client";
+import { useTranslations } from "next-intl";
+import { ProjectCard } from "@/components/project-card";
+import { SectionHeader } from "@/components/ui/primitives";
+import { ALL_PROJECTS } from "@/data/project-folders";
 
-import { Icon } from "@iconify/react";
-import { useLocale, useTranslations } from "next-intl";
-import { Button, ButtonIcon, ButtonLabel, Typography } from "poyraz-ui/atoms";
-import { useRouter } from "@/i18n/routing";
-import { PROJECT_FOLDERS } from "@/data/project-folders";
-import { ProjectFolderCard } from "@/components/project-folder-card";
-
-const HOME_FOLDER_LIMIT = 4;
+const FEATURED = ["commit-kingdom", "tudi-daily", "ostim-employment", "bowl-bar", "targiz-app"];
 
 export function HomeProjectsSection() {
-  const t = useTranslations("Home");
-  const locale = useLocale();
-  const router = useRouter();
+  const t = useTranslations("Landing");
+  const projects = FEATURED.flatMap((id) => ALL_PROJECTS.find((item) => item.id === id) ?? []);
 
   return (
-    <section className="space-y-3 pt-12 md:pt-14">
-      <div className="flex items-center justify-between gap-4">
-        <Typography
-          variant="h3"
-          component="h2"
-          className="tracking-[-0.035em]"
-        >
-          {t("projectsTitle")}
-        </Typography>
-
-        <Button
-          type="button"
-          size="sm"
-          radius="sm"
-          effect="swap"
-          swapTarget="both"
-          onClick={() => router.push("/projects")}
-        >
-          <ButtonLabel>{t("allProjects")}</ButtonLabel>
-          <ButtonIcon>
-            <Icon icon="mdi:arrow-right" width={15} height={15} />
-          </ButtonIcon>
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 py-1 md:grid-cols-4">
-        {PROJECT_FOLDERS.slice(0, HOME_FOLDER_LIMIT).map((folder, index) => (
-          <ProjectFolderCard
-            key={folder.slug}
-            folder={folder}
-            locale={locale}
-            priority={index === 0}
-          />
+    <section>
+      <SectionHeader title={t("work")} href="/projects" linkLabel={t("workAll")} />
+      <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+        {projects.map((project, index) => (
+          <div key={project.id} className={index === 0 ? "sm:col-span-2" : ""}>
+            <ProjectCard project={project} wide={index === 0} />
+          </div>
         ))}
       </div>
     </section>
