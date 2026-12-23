@@ -5,6 +5,13 @@ const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   compress: true,
+  async redirects() {
+    // The videos and notes page was folded into the blog.
+    return [
+      { source: "/content", destination: "/blog", permanent: true },
+      { source: "/:locale(tr|en)/content", destination: "/:locale/blog", permanent: true },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,

@@ -1,4 +1,4 @@
-/** Newest first: the home page shows the first three, the menu the first one. */
+/** Newest first: the home page shows the first three. */
 export const YOUTUBE_VIDEO_LINKS = [
   "https://www.youtube.com/watch?v=qn3CA7dEWz8",
   "https://www.youtube.com/watch?v=zqDXrZQCD5g",

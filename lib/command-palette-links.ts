@@ -1,14 +1,11 @@
 import { certificates } from "@/data/certificates";
 import { EDUCATION } from "@/data/education";
 import { EXPERIENCE } from "@/data/experience";
-import {
-  getProjectFolderPath,
-  PROJECT_FOLDERS,
-} from "@/data/project-folders";
+import { getProjectFolderPath, PROJECT_FOLDERS } from "@/data/project-folders";
 import { REFERENCES } from "@/data/references";
 import { VOLUNTEER_COMMUNITY_ITEMS } from "@/data/volunteer-community";
 import { YOUTUBE_VIDEO_LINKS } from "@/data/youtube-videos";
-import { NAV_DROPDOWN_GROUPS, NAV_LINKS, SOCIAL_LINKS } from "@/lib/links";
+import { NAV_DROPDOWN_GROUPS, NAV_ICONS, NAV_LINKS, SOCIAL_LINKS } from "@/lib/links";
 import { getLocalizedValue } from "@/lib/locale";
 
 export type CommandPaletteItem = {
@@ -46,7 +43,7 @@ export function getCommandPaletteGroups(
       id: item.id,
       label,
       href: item.href,
-      icon: "mdi:compass-outline",
+      icon: NAV_ICONS[item.id],
       keywords: [
         label,
         item.href,
@@ -69,38 +66,34 @@ export function getCommandPaletteGroups(
     ],
   }));
 
-  const dropdownGroups: CommandPaletteGroup[] = NAV_DROPDOWN_GROUPS.map(
-    (group) => ({
-      id: `navigation-${group.id}`,
-      heading: tNav.has(group.id) ? tNav(group.id) : group.label,
-      items: group.items.map((item) => ({
-        id: item.id,
-        label: tNav.has(item.id) ? tNav(item.id) : item.label,
-        href: item.href,
-        icon: item.icon,
-        external: item.external,
-        keywords: [group.label, item.label, ...item.keywords],
-      })),
-    }),
-  );
+  const dropdownGroups: CommandPaletteGroup[] = NAV_DROPDOWN_GROUPS.map((group) => ({
+    id: `navigation-${group.id}`,
+    heading: tNav.has(group.id) ? tNav(group.id) : group.label,
+    items: group.items.map((item) => ({
+      id: item.id,
+      label: tNav.has(item.id) ? tNav(item.id) : item.label,
+      href: item.href,
+      icon: item.icon,
+      external: item.external,
+      keywords: [group.label, item.label, ...item.keywords],
+    })),
+  }));
 
-  const animationSourceItems: CommandPaletteItem[] = animationSources.map(
-    (source) => ({
-      id: `animation-source-${source.slug}`,
-      label: source.title,
-      href: `/animation-sources/${source.slug}`,
-      icon: "mdi:motion-play-outline",
-      keywords: [
-        source.excerpt,
-        source.platform,
-        ...source.tools,
-        "animation",
-        "prompt",
-        locale === "tr" ? "animasyon" : "motion",
-        locale === "tr" ? "kaynak" : "source",
-      ],
-    }),
-  );
+  const animationSourceItems: CommandPaletteItem[] = animationSources.map((source) => ({
+    id: `animation-source-${source.slug}`,
+    label: source.title,
+    href: `/animation-sources/${source.slug}`,
+    icon: "mdi:motion-play-outline",
+    keywords: [
+      source.excerpt,
+      source.platform,
+      ...source.tools,
+      "animation",
+      "prompt",
+      locale === "tr" ? "animasyon" : "motion",
+      locale === "tr" ? "kaynak" : "source",
+    ],
+  }));
 
   const blogItems: CommandPaletteItem[] = [
     {
@@ -120,19 +113,6 @@ export function getCommandPaletteGroups(
         locale === "tr" ? "gündem" : "agenda",
         locale === "tr" ? "haftalık" : "weekly",
         locale === "tr" ? "haber" : "news",
-      ],
-    },
-    {
-      id: "blog-content-page",
-      label: locale === "tr" ? "Video ve Notlar" : "Videos and Notes",
-      href: "/content",
-      icon: "mdi:video-outline",
-      keywords: [
-        "video",
-        "youtube",
-        locale === "tr" ? "not" : "note",
-        "pdf",
-        locale === "tr" ? "içerik" : "content",
       ],
     },
   ];
@@ -164,12 +144,7 @@ export function getCommandPaletteGroups(
         label: role,
         href: "/about",
         icon: "mdi:briefcase-outline",
-        keywords: [
-          item.company,
-          period,
-          locale === "tr" ? "deneyim" : "experience",
-          "about",
-        ],
+        keywords: [item.company, period, locale === "tr" ? "deneyim" : "experience", "about"],
       };
     }),
     ...certificates.map((item, index) => {
@@ -225,55 +200,47 @@ export function getCommandPaletteGroups(
     }),
   ];
 
-  const projectItems: CommandPaletteItem[] = PROJECT_FOLDERS.flatMap(
-    (folder) => {
-      const folderTitle = getLocalizedValue(folder.title, locale);
-      const folderHref = getProjectFolderPath(folder.slug);
-      const folderKeywords = [
-        locale === "tr" ? "klasör" : "folder",
-        locale === "tr" ? "proje" : "project",
-      ];
+  const projectItems: CommandPaletteItem[] = PROJECT_FOLDERS.flatMap((folder) => {
+    const folderTitle = getLocalizedValue(folder.title, locale);
+    const folderHref = getProjectFolderPath(folder.slug);
+    const folderKeywords = [
+      locale === "tr" ? "klasör" : "folder",
+      locale === "tr" ? "proje" : "project",
+    ];
 
-      return [
-        {
-          id: `project-folder-${folder.slug}`,
-          label: folderTitle,
-          href: folderHref,
-          icon: "mdi:folder-outline",
-          keywords: [getLocalizedValue(folder.description, locale), ...folderKeywords],
-        },
-        ...folder.items.map((item) => {
-          const title = getLocalizedValue(item.title, locale);
-          const description = getLocalizedValue(item.description, locale);
-          const badgeStr = item.badge
-            ? getLocalizedValue(item.badge, locale)
-            : "";
+    return [
+      {
+        id: `project-folder-${folder.slug}`,
+        label: folderTitle,
+        href: folderHref,
+        icon: "mdi:folder-outline",
+        keywords: [getLocalizedValue(folder.description, locale), ...folderKeywords],
+      },
+      ...folder.items.map((item) => {
+        const title = getLocalizedValue(item.title, locale);
+        const description = getLocalizedValue(item.description, locale);
+        const badgeStr = item.badge ? getLocalizedValue(item.badge, locale) : "";
 
-          return {
-            id: `${folder.slug}-project-${item.id}`,
-            label: title,
-            href: item.caseStudySlug
-              ? `/projects/${item.caseStudySlug}`
-              : (item.href ?? folderHref),
-            icon: folder.icon,
-            external: !item.caseStudySlug && Boolean(item.href),
-            keywords: [description, badgeStr, folderTitle, ...folderKeywords],
-          };
-        }),
-      ];
-    },
-  );
+        return {
+          id: `${folder.slug}-project-${item.id}`,
+          label: title,
+          href: item.caseStudySlug ? `/projects/${item.caseStudySlug}` : (item.href ?? folderHref),
+          icon: folder.icon,
+          external: !item.caseStudySlug && Boolean(item.href),
+          keywords: [description, badgeStr, folderTitle, ...folderKeywords],
+        };
+      }),
+    ];
+  });
 
-  const contentItems: CommandPaletteItem[] = YOUTUBE_VIDEO_LINKS.map(
-    (item, index) => ({
-      id: `youtube-video-${index + 1}`,
-      label: `YouTube Video ${index + 1}`,
-      href: item,
-      icon: "mdi:youtube",
-      external: true,
-      keywords: [item, "youtube", "video", locale === "tr" ? "içerik" : "content"],
-    })
-  );
+  const contentItems: CommandPaletteItem[] = YOUTUBE_VIDEO_LINKS.map((item, index) => ({
+    id: `youtube-video-${index + 1}`,
+    label: `YouTube Video ${index + 1}`,
+    href: item,
+    icon: "mdi:youtube",
+    external: true,
+    keywords: [item, "youtube", "video", locale === "tr" ? "içerik" : "content"],
+  }));
 
   return [
     {

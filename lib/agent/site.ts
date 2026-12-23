@@ -24,7 +24,6 @@ const PAGES = [
   ["/blog", "Blog", "Technical articles, mostly in Turkish."],
   ["/agenda", "Weekly agenda", "Issues of the Yazılıma Dair newsletter."],
   ["/projects", "Projects", "Products, client work and open source projects."],
-  ["/content", "Content", "YouTube videos, PDF notes and series."],
   ["/technologies", "Technologies", "Languages, frameworks and tools in use."],
   ["/media-kit", "Media kit", "Audience figures and sponsorship formats."],
   ["/links", "Links", "Social profiles and resources."],

@@ -1,6 +1,5 @@
 "use client";
 
-import { Icon } from "@iconify/react";
 import Image from "next/image";
 import {
   type CSSProperties,
@@ -37,11 +36,6 @@ function CardArt({ card }: { card: MenuCard }) {
     return (
       <>
         <Image src={card.image} alt="" fill sizes="280px" className="object-cover" />
-        {card.play ? (
-          <span className="btn btn-glow btn-icon absolute top-1/2 left-1/2 -translate-1/2">
-            <Icon icon="mdi:play" width={20} height={20} />
-          </span>
-        ) : null}
       </>
     );
   }

@@ -1,7 +1,5 @@
 import { PROJECT_FOLDERS, getProjectFolderPath } from "@/data/project-folders";
 import type { ProjectFolderSlug } from "@/data/project-folders";
-import { YOUTUBE_VIDEO_LINKS } from "@/data/youtube-videos";
-import { getYoutubeVideoId } from "@/lib/youtube";
 import type { ProjectItem } from "@/data/projects";
 import { SOCIAL_LINKS, TRACKED_EXTERNAL_HREFS, TRACKED_SOCIAL_HREFS, getResumeHref } from "@/lib/links";
 import { getLocalizedValue } from "@/lib/locale";
@@ -10,7 +8,7 @@ export type MenuLink = { label: string; href: string };
 
 export type MenuCard =
   | { kind: "project"; projectId: string }
-  | { kind: "photo"; image: string; play?: boolean };
+  | { kind: "photo"; image: string };
 
 /** Covers of the newest post and animation source, resolved on the server. */
 export type MenuCovers = { post?: string; resource?: string };
@@ -42,9 +40,7 @@ function projectLink(project: ProjectItem, locale: string, fallback: string): Me
   };
 }
 
-const photo = (image: string, play = false): MenuCard => ({ kind: "photo", image, play });
-
-const LATEST_VIDEO = getYoutubeVideoId(YOUTUBE_VIDEO_LINKS[0]);
+const photo = (image: string): MenuCard => ({ kind: "photo", image });
 
 export function getMenuGroups(
   locale: string,
@@ -98,8 +94,8 @@ export function getMenuGroups(
     {
       id: "writing",
       label: nav("content"),
-      href: "/content",
-      match: ["/blog", "/agenda", "/content", "/animation-sources"],
+      href: "/blog",
+      match: ["/blog", "/agenda", "/animation-sources"],
       columns: [
         {
           id: "blog",
@@ -110,17 +106,6 @@ export function getMenuGroups(
             { label: t("allPosts"), href: "/blog" },
             { label: nav("agenda"), href: "/agenda" },
             { label: "RSS", href: "/rss.xml" },
-          ],
-        },
-        {
-          id: "video",
-          title: t("video"),
-          href: "/content",
-          card: photo(`https://i.ytimg.com/vi/${LATEST_VIDEO}/maxresdefault.jpg`, true),
-          links: [
-            { label: t("videosAndNotes"), href: "/content" },
-            { label: "YouTube", href: TRACKED_SOCIAL_HREFS.youtube },
-            { label: "TikTok", href: TRACKED_SOCIAL_HREFS.tiktok },
           ],
         },
         {
@@ -140,7 +125,7 @@ export function getMenuGroups(
       id: "about",
       label: nav("about"),
       href: "/about",
-      match: ["/about", "/gallery", "/technologies", "/media-kit", "/links"],
+      match: ["/about", "/gallery", "/technologies", "/media-kit"],
       columns: [
         {
           id: "me",
@@ -182,7 +167,7 @@ export function getMenuGroups(
       id: "accounts",
       label: t("accounts"),
       href: "/links",
-      match: [],
+      match: ["/links"],
       columns: [
         {
           id: "follow",
