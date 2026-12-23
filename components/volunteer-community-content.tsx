@@ -19,7 +19,7 @@ export function VolunteerCommunityContent() {
         description={getLocalizedValue(DESCRIPTION, locale)}
         back={{ href: "/about", label: t("title") }}
       />
-      <ul>
+      <ul data-reveal-group>
         {VOLUNTEER_COMMUNITY_ITEMS.map((item) => (
           <li
             key={item.id}

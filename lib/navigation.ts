@@ -1,5 +1,7 @@
 import { PROJECT_FOLDERS, getProjectFolderPath } from "@/data/project-folders";
 import type { ProjectFolderSlug } from "@/data/project-folders";
+import { YOUTUBE_VIDEO_LINKS } from "@/data/youtube-videos";
+import { getYoutubeVideoId } from "@/lib/youtube";
 import type { ProjectItem } from "@/data/projects";
 import { SOCIAL_LINKS, TRACKED_EXTERNAL_HREFS, TRACKED_SOCIAL_HREFS, getResumeHref } from "@/lib/links";
 import { getLocalizedValue } from "@/lib/locale";
@@ -8,8 +10,10 @@ export type MenuLink = { label: string; href: string };
 
 export type MenuCard =
   | { kind: "project"; projectId: string }
-  | { kind: "person"; image: string; background: string }
-  | { kind: "photo"; image: string };
+  | { kind: "photo"; image: string; play?: boolean };
+
+/** Covers of the newest post and animation source, resolved on the server. */
+export type MenuCovers = { post?: string; resource?: string };
 
 export type MenuColumn = {
   id: string;
@@ -22,6 +26,8 @@ export type MenuColumn = {
 export type MenuGroup = {
   id: string;
   label: string;
+  /** Where the bar item itself goes. */
+  href: string;
   /** Paths that light this item up in the bar. */
   match: string[];
   columns: MenuColumn[];
@@ -36,13 +42,16 @@ function projectLink(project: ProjectItem, locale: string, fallback: string): Me
   };
 }
 
-const person = (image: string, background: string): MenuCard => ({
-  kind: "person",
-  image: `/people/${image}.webp`,
-  background,
-});
+const photo = (image: string, play = false): MenuCard => ({ kind: "photo", image, play });
 
-export function getMenuGroups(locale: string, t: Translate, nav: Translate): MenuGroup[] {
+const LATEST_VIDEO = getYoutubeVideoId(YOUTUBE_VIDEO_LINKS[0]);
+
+export function getMenuGroups(
+  locale: string,
+  t: Translate,
+  nav: Translate,
+  covers: MenuCovers = {},
+): MenuGroup[] {
   const folder = (slug: ProjectFolderSlug) =>
     PROJECT_FOLDERS.find((item) => item.slug === slug)!;
   const folderLink = (slug: ProjectFolderSlug): MenuLink => ({
@@ -74,6 +83,7 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
     {
       id: "projects",
       label: nav("projects"),
+      href: "/projects",
       match: ["/projects"],
       columns: [
         folderColumn("products", "commit-kingdom"),
@@ -88,13 +98,14 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
     {
       id: "writing",
       label: nav("content"),
+      href: "/content",
       match: ["/blog", "/agenda", "/content", "/animation-sources"],
       columns: [
         {
           id: "blog",
           title: "Blog",
           href: "/blog",
-          card: person("laptop-basinda", "ink"),
+          card: photo(covers.post ?? "/menu/code.webp"),
           links: [
             { label: t("allPosts"), href: "/blog" },
             { label: nav("agenda"), href: "/agenda" },
@@ -105,7 +116,7 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
           id: "video",
           title: t("video"),
           href: "/content",
-          card: person("konusurken-mikrofon", "paper"),
+          card: photo(`https://i.ytimg.com/vi/${LATEST_VIDEO}/maxresdefault.jpg`, true),
           links: [
             { label: t("videosAndNotes"), href: "/content" },
             { label: "YouTube", href: TRACKED_SOCIAL_HREFS.youtube },
@@ -116,7 +127,7 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
           id: "resources",
           title: t("resources"),
           href: "/animation-sources",
-          card: person("dusunuyor", "brand"),
+          card: photo(covers.resource ?? "/menu/code.webp"),
           links: [
             { label: nav("animationResources"), href: "/animation-sources" },
             { label: "52 Weeks of JS", href: TRACKED_EXTERNAL_HREFS.weeksJs },
@@ -128,13 +139,14 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
     {
       id: "about",
       label: nav("about"),
+      href: "/about",
       match: ["/about", "/gallery", "/technologies", "/media-kit", "/links"],
       columns: [
         {
           id: "me",
           title: nav("about"),
           href: "/about",
-          card: person("portre-polo", "paper"),
+          card: photo("/menu/about.webp"),
           links: [
             { label: t("experience"), href: "/about#experience" },
             { label: t("education"), href: "/about#education" },
@@ -146,7 +158,7 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
           id: "people",
           title: t("people"),
           href: "/about/volunteer-community",
-          card: person("isaret-ediyor", "ink"),
+          card: photo("/menu/community.webp"),
           links: [
             { label: nav("references"), href: "/about/references" },
             { label: nav("volunteerCommunity"), href: "/about/volunteer-community" },
@@ -157,7 +169,7 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
           id: "more",
           title: nav("gallery"),
           href: "/gallery",
-          card: person("portre-yan", "brand"),
+          card: photo("/menu/gallery.webp"),
           links: [
             { label: nav("gallery"), href: "/gallery" },
             { label: nav("technologies"), href: "/technologies" },
@@ -169,20 +181,21 @@ export function getMenuGroups(locale: string, t: Translate, nav: Translate): Men
     {
       id: "accounts",
       label: t("accounts"),
+      href: "/links",
       match: [],
       columns: [
         {
           id: "follow",
           title: t("follow"),
           href: TRACKED_SOCIAL_HREFS.youtube,
-          card: person("isaret-ediyor", "brand"),
+          card: photo("/menu/follow.webp"),
           links: socials("youtube", "instagram", "tiktok", "x", "linkedin"),
         },
         {
           id: "code",
           title: t("codeAndWriting"),
           href: TRACKED_SOCIAL_HREFS.github,
-          card: person("laptop-basinda", "paper"),
+          card: photo("/menu/code.webp"),
           links: socials("github", "newsletter", "medium", "behance", "buy-me-a-coffee", "email"),
         },
       ],

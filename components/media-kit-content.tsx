@@ -300,7 +300,7 @@ export function MediaKitContent({
           description={youtubeStats ? copy.liveDescription : copy.snapshotDescription}
           note={youtubeStats ? copy.liveData : MEDIA_KIT_PERIOD[locale]}
         >
-          <dl className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
+          <dl data-reveal-group className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
             {metrics.map((metric) => (
               <Figure
                 key={metric.id}
@@ -317,7 +317,7 @@ export function MediaKitContent({
           description={copy.recentDescription}
           note={MEDIA_KIT_RECENT_PERIOD[locale]}
         >
-          <dl className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
+          <dl data-reveal-group className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
             {MEDIA_KIT_RECENT_METRICS.map((metric) => (
               <Figure
                 key={metric.id}
@@ -332,7 +332,7 @@ export function MediaKitContent({
             <h3 className="text-[15px] font-semibold">{copy.topVideosTitle}</h3>
             <p className="shrink-0 text-[13.5px] text-muted-foreground">{copy.topVideosPeriod}</p>
           </div>
-          <ol>
+          <ol data-reveal-group>
             {MEDIA_KIT_TOP_VIDEOS.map((video) => (
               <li key={video.id} className="border-b border-line last:border-0">
                 <a
@@ -366,7 +366,7 @@ export function MediaKitContent({
         </Section>
 
         <Section title={copy.audienceTitle} description={copy.audienceDescription}>
-          <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <div data-reveal-group className="grid gap-x-12 gap-y-10 md:grid-cols-2">
             <Breakdown title={copy.ageTitle} rows={MEDIA_KIT_AGES} max={50} locale={locale} />
             <Breakdown
               title={copy.genderTitle}
@@ -394,7 +394,7 @@ export function MediaKitContent({
         </Section>
 
         <Section title={copy.partnersTitle} description={copy.partnersDescription}>
-          <ul className="grid grid-cols-2 border-t border-l border-line sm:grid-cols-5">
+          <ul data-reveal-group className="grid grid-cols-2 border-t border-l border-line sm:grid-cols-5">
             {SPONSORS.map((sponsor) => {
               const file = COLOR_LOGOS[sponsor.id];
               const logo = (
@@ -444,7 +444,7 @@ export function MediaKitContent({
         </Section>
 
         <Section title={copy.formatsTitle}>
-          <ul>
+          <ul data-reveal-group>
             {copy.formats.map((format) => (
               <li key={format} className="border-t border-line py-3 text-[15px] last:border-b">
                 {format}

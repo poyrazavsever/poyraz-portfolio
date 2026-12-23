@@ -158,6 +158,10 @@ export const NAV_DROPDOWN_GROUPS = [
   },
 ] as const;
 
+/** Opens the channel with the subscribe prompt. */
+export const YOUTUBE_SUBSCRIBE_HREF =
+  "https://www.youtube.com/@poyrazavsever?sub_confirmation=1";
+
 export const TOP_ICON_LINKS = [
   {
     id: "ui-kit",

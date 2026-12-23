@@ -9,6 +9,7 @@ import "../globals.css";
 import { AppShell } from "@/components/app-shell";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { listAnimationSources } from "@/data/animation-sources";
+import { getHomeBlogNews } from "@/data/blog";
 import { WebMcp } from "@/components/web-mcp";
 import { AGENT_META } from "@/lib/agent/markdown";
 import { SITE_URL } from "@/lib/seo";
@@ -29,6 +30,9 @@ const jakarta = Plus_Jakarta_Sans({
 
 /** Applies the stored theme before first paint. */
 const THEME_SCRIPT = `try{var t=localStorage.getItem("poyraz-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.poyrazTheme=t;document.documentElement.style.colorScheme=t}catch(e){}`;
+
+/** Turns entrances on, and back off if the app never starts. */
+const MOTION_SCRIPT = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.motion="";setTimeout(function(){if(!window.__motionReady)delete document.documentElement.dataset.motion},4000)}}catch(e){}`;
 
 export async function generateMetadata({
   params,
@@ -53,10 +57,10 @@ export async function generateMetadata({
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "any" },
-        { url: "/logo/logo-96.webp", type: "image/webp", sizes: "96x96" },
+        { url: "/logo/head-96.png", type: "image/png", sizes: "96x96" },
       ],
       shortcut: "/favicon.ico",
-      apple: "/logo/apple-touch-icon.png",
+      apple: "/logo/head-180.png",
     },
     authors: [{ name: "Poyraz Avsever" }],
     creator: "Poyraz Avsever",
@@ -137,10 +141,15 @@ export default async function LocaleLayout({
   }
 
   // Provide messages for NextIntlClientProvider
-  const [messages, animationSources] = await Promise.all([
+  const [messages, animationSources, [latestPost]] = await Promise.all([
     getMessages(),
     listAnimationSources(locale),
+    getHomeBlogNews(locale, 1),
   ]);
+  const menuCovers = {
+    post: latestPost?.image,
+    resource: animationSources[0]?.coverImage,
+  };
   const animationSourceSearchItems = animationSources.map((source) => ({
     slug: source.slug,
     title: source.title,
@@ -156,13 +165,15 @@ export default async function LocaleLayout({
       className={`${geist.variable} ${geistMono.variable} ${jakarta.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + MOTION_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
           <GoogleAnalytics />
           <WebMcp />
-          <AppShell animationSources={animationSourceSearchItems}>{children}</AppShell>
+          <AppShell animationSources={animationSourceSearchItems} menuCovers={menuCovers}>
+            {children}
+          </AppShell>
         </NextIntlClientProvider>
       </body>
     </html>

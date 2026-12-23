@@ -20,7 +20,7 @@ export function HomePostsSection({ posts }: { posts: Post[] }) {
     <section>
       <SectionHeader title={t("writing")} href="/blog" linkLabel={t("writingAll")} />
       <div className="grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <SmartLink href={latest.href} className="group block text-foreground no-underline">
+        <SmartLink data-reveal href={latest.href} className="group block text-foreground no-underline">
           <span className="relative block aspect-[16/9] overflow-hidden rounded-[14px] bg-panel">
             <Image
               src={latest.image}
@@ -35,7 +35,7 @@ export function HomePostsSection({ posts }: { posts: Post[] }) {
           </span>
           <span className="mt-1.5 block text-[13.5px] text-muted-foreground">{latest.date}</span>
         </SmartLink>
-        <ul className="md:-mt-4">
+        <ul data-reveal-group className="md:-mt-4">
           {rest.map((post) => (
             <li key={post.id} className="border-b border-line last:border-0">
               <SmartLink href={post.href} className="group block py-4 text-foreground no-underline">

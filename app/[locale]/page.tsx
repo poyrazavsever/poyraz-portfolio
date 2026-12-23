@@ -45,7 +45,9 @@ export default async function Home({
       </section>
       <section>
         <SectionHeader title={t("workedWith")} />
-        <SponsorMarquee />
+        <div data-reveal>
+          <SponsorMarquee />
+        </div>
       </section>
       <HomeProjectsSection />
       <HomePostsSection posts={posts} />
@@ -53,7 +55,9 @@ export default async function Home({
       <HomeVideosSection />
       <section>
         <SectionHeader title={t("newsletter")} />
-        <NewsletterSubscriptionOptions />
+        <div data-reveal>
+          <NewsletterSubscriptionOptions />
+        </div>
       </section>
     </div>
   );

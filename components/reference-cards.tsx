@@ -9,7 +9,7 @@ export function ReferenceCards() {
   const locale = useLocale();
 
   return (
-    <ul>
+    <ul data-reveal-group>
       {REFERENCES.map((item) => {
         const href = item.documentHref || item.profileHref;
 

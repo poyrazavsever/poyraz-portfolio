@@ -82,7 +82,7 @@ export function GalleryContent({ images }: { images: string[] }) {
       {images.length === 0 ? (
         <p className="text-[15px] text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="columns-2 gap-3 sm:columns-3">
+        <div data-reveal-group className="columns-2 gap-3 sm:columns-3">
           {images.map((src, index) => (
             <button
               key={src}

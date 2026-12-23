@@ -15,8 +15,8 @@ export function HomeVideosSection() {
         href={TRACKED_SOCIAL_HREFS.youtube}
         linkLabel={t("videosAll")}
       />
-      <div className="grid gap-4 md:grid-cols-3">
-        {YOUTUBE_VIDEO_LINKS.map((link) => (
+      <div data-reveal-group className="grid gap-4 md:grid-cols-3">
+        {YOUTUBE_VIDEO_LINKS.slice(0, 3).map((link) => (
           <div key={link} className="overflow-hidden rounded-[12px]">
             <YoutubeLiteEmbed link={link} title={contentT("youtubeEmbedTitle")} />
           </div>

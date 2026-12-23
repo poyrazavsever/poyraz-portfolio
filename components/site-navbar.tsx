@@ -2,18 +2,17 @@
 
 import { Icon } from "@iconify/react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import { Modal, ModalContent, ModalTitle } from "poyraz-ui/molecules";
 import { Link, usePathname } from "@/i18n/routing";
 import type { ThemeMode } from "@/components/app-shell";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MegaMenu } from "@/components/mega-menu";
-import { NewsletterSubscriptionOptions } from "@/components/newsletter-subscription-options";
 import { SmartLink } from "@/components/ui/primitives";
 import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
-import { getResumeHref, TOP_ICON_LINKS } from "@/lib/links";
-import { getMenuGroups } from "@/lib/navigation";
+import { getResumeHref, YOUTUBE_SUBSCRIBE_HREF } from "@/lib/links";
+import { getMenuGroups, type MenuCovers } from "@/lib/navigation";
 import { useKeyboardShortcutLabel } from "@/lib/use-keyboard-shortcut-label";
 
 const SearchCommand = dynamic(
@@ -21,31 +20,35 @@ const SearchCommand = dynamic(
   { ssr: false },
 );
 
-const topLinkClass =
-  "text-[13px] whitespace-nowrap text-muted-foreground no-underline transition-colors hover:text-foreground";
-
 type SiteNavbarProps = {
   theme: ThemeMode;
   onThemeChange: (theme: ThemeMode) => void;
   animationSources: AnimationSourceSearchItem[];
+  menuCovers: MenuCovers;
 };
 
-export function SiteNavbar({ theme, onThemeChange, animationSources }: SiteNavbarProps) {
+export function SiteNavbar({
+  theme,
+  onThemeChange,
+  animationSources,
+  menuCovers,
+}: SiteNavbarProps) {
   const pathname = usePathname();
   const locale = useLocale();
   const t = useTranslations("Nav");
   const menuT = useTranslations("Menu");
   const shortcut = useKeyboardShortcutLabel();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [newsletterOpen, setNewsletterOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const groups = useMemo(() => getMenuGroups(locale, menuT, t), [locale, menuT, t]);
-  const topLinks = TOP_ICON_LINKS.map((item) => ({
-    id: item.id,
-    href: item.id === "cv" ? getResumeHref(locale) : item.href,
-    label: item.id === "cv" ? t("resume") : item.label,
-  }));
+  const groups = useMemo(
+    () => getMenuGroups(locale, menuT, t, menuCovers),
+    [locale, menuT, t, menuCovers],
+  );
+  const topLinks = [
+    { id: "rss", href: "/rss.xml", label: "RSS", icon: "lucide:rss" },
+    { id: "cv", href: getResumeHref(locale), label: t("resume"), icon: "lucide:file-text" },
+  ];
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -63,17 +66,31 @@ export function SiteNavbar({ theme, onThemeChange, animationSources }: SiteNavba
   return (
     <>
       <div className="page-column">
-        <div className="flex h-11 items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-5">
-            <button
-              type="button"
-              onClick={() => setNewsletterOpen(true)}
-              className="cursor-pointer text-[13px] font-medium whitespace-nowrap text-primary transition-opacity hover:opacity-80"
+        <div className="flex h-14 items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <a
+              href={YOUTUBE_SUBSCRIBE_HREF}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={menuT("subscribeYoutube")}
+              className="btn btn-sm btn-glow"
             >
+              <Icon icon="mdi:youtube" width={18} height={18} aria-hidden="true" />
               {menuT("subscribe")}
-            </button>
+            </a>
             {topLinks.map((item) => (
-              <SmartLink key={item.id} href={item.href} className={`${topLinkClass} max-md:hidden`}>
+              <SmartLink
+                key={item.id}
+                href={item.href}
+                className="btn btn-sm btn-line max-sm:hidden"
+              >
+                <Icon
+                  icon={item.icon}
+                  width={14}
+                  height={14}
+                  className="text-primary"
+                  aria-hidden="true"
+                />
                 {item.label}
               </SmartLink>
             ))}
@@ -102,9 +119,16 @@ export function SiteNavbar({ theme, onThemeChange, animationSources }: SiteNavba
               <Link
                 href="/"
                 onClick={() => setMobileOpen(false)}
-                className="mr-1 font-display text-[17px] font-extrabold tracking-[-0.035em] whitespace-nowrap text-foreground no-underline max-md:mr-auto"
+                aria-label={t("home")}
+                className="flex size-9 shrink-0 items-center justify-center max-md:mr-auto"
               >
-                Poyraz Avsever
+                <Image
+                  src="/logo/head-96.png"
+                  alt=""
+                  width={34}
+                  height={34}
+                  className="size-[34px]"
+                />
               </Link>
             }
             links={
@@ -191,9 +215,16 @@ export function SiteNavbar({ theme, onThemeChange, animationSources }: SiteNavba
               >
                 {t("contact")}
               </Link>
-              <div className="flex flex-wrap gap-x-5 gap-y-3 pt-4">
+              <div className="flex flex-wrap gap-2 pt-4">
                 {topLinks.map((item) => (
-                  <SmartLink key={item.id} href={item.href} className={topLinkClass}>
+                  <SmartLink key={item.id} href={item.href} className="btn btn-sm btn-line">
+                    <Icon
+                      icon={item.icon}
+                      width={14}
+                      height={14}
+                      className="text-primary"
+                      aria-hidden="true"
+                    />
                     {item.label}
                   </SmartLink>
                 ))}
@@ -202,16 +233,6 @@ export function SiteNavbar({ theme, onThemeChange, animationSources }: SiteNavba
           ) : null}
         </div>
       </header>
-
-      <Modal open={newsletterOpen} onOpenChange={setNewsletterOpen}>
-        <ModalContent className="max-h-[90vh] overflow-y-auto rounded-[14px] p-5 sm:max-w-3xl sm:p-6">
-          <ModalTitle>{t("newsletterModalTitle")}</ModalTitle>
-          <p className="mt-2 text-[14px] leading-6 text-muted-foreground">
-            {t("newsletterModalDescription")}
-          </p>
-          <NewsletterSubscriptionOptions className="mt-5" />
-        </ModalContent>
-      </Modal>
 
       <SearchCommand
         open={searchOpen}

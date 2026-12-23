@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ArticleRow } from "@/components/article-row";
 import { NewsletterSubscribeForm } from "@/components/newsletter-subscribe-form";
+import { TabBar } from "@/components/motion";
 import { PageHeader, SectionHeader, tabClass } from "@/components/ui/primitives";
 import type { BlogPageData } from "@/data/blog";
 import { Link, useRouter } from "@/i18n/routing";
@@ -83,7 +84,12 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
 
       <div className="flex flex-col-reverse gap-x-8 gap-y-3 border-b border-line sm:flex-row sm:items-end sm:justify-between">
         {isAgenda ? null : (
-          <nav aria-label={t("categories")} className="no-scrollbar -mb-px flex min-w-0 gap-5 overflow-x-auto">
+          <TabBar
+            as="nav"
+            memoryKey="blog-categories"
+            aria-label={t("categories")}
+            className="-mb-px min-w-0 shadow-none!"
+          >
             {data.categories.map((category) => {
               const active = category === data.selectedCategory;
               return (
@@ -97,7 +103,7 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
                 </Link>
               );
             })}
-          </nav>
+          </TabBar>
         )}
         <form
           role="search"
@@ -170,7 +176,7 @@ export function BlogContent({ data, section = "blog" }: BlogContentProps) {
       ) : null}
 
       {data.articles.length > 0 ? (
-        <ul>
+        <ul data-reveal-group>
           {rows.map((post, index) => (
             <li
               key={post.id}

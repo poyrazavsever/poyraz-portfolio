@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useLocale, useTranslations } from "next-intl";
+import { TabBar } from "@/components/motion";
 import {
   ArrowOut,
   ArrowRight,
@@ -159,7 +160,7 @@ export function LinksContent({
   return (
     <div>
       <PageHeader title={t("title")} description={t("desc")}>
-        <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={t("socialLinks")}>
+        <ul data-reveal-group className="mt-6 flex flex-wrap gap-1.5" aria-label={t("socialLinks")}>
           {SOCIAL_LINKS.map((item) => (
             <li key={item.id}>
               <SmartLink
@@ -179,7 +180,7 @@ export function LinksContent({
         <section aria-labelledby="quick-links-title">
           <SectionHeader id="quick-links-title" title={t("quickLinks")} />
           <p className="-mt-3 mb-5 text-[14.5px] text-muted-foreground">{t("quickLinksDesc")}</p>
-          <ul className="grid gap-x-10 sm:grid-cols-2">
+          <ul data-reveal-group className="grid gap-x-10 sm:grid-cols-2">
             {TOP_ICON_LINKS.map((item) => {
               const href = item.id === "cv" ? getResumeHref(locale) : item.href;
               return (
@@ -211,10 +212,10 @@ export function LinksContent({
             />
           </label>
 
-          <div
+          <TabBar
             role="group"
             aria-label={t("selectCategory")}
-            className="no-scrollbar mt-4 flex gap-5 overflow-x-auto border-b border-line"
+            className="mt-4"
           >
             {filterItems.map((item) => (
               <button
@@ -227,9 +228,9 @@ export function LinksContent({
                 {item.label}
               </button>
             ))}
-          </div>
+          </TabBar>
 
-          <ul className="mt-px grid gap-x-10 sm:grid-cols-2">
+          <ul data-reveal-group className="mt-px grid gap-x-10 sm:grid-cols-2">
             {filteredItems.map((item) => {
               const href = item.id === "cv" ? getResumeHref(locale) : item.href;
               return (

@@ -12,7 +12,7 @@ export function HomeProjectsSection() {
   return (
     <section>
       <SectionHeader title={t("work")} href="/projects" linkLabel={t("workAll")} />
-      <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+      <div data-reveal-group className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
         {projects.map((project, index) => (
           <div key={project.id} className={index === 0 ? "sm:col-span-2" : ""}>
             <ProjectCard project={project} wide={index === 0} />

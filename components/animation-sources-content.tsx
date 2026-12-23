@@ -20,7 +20,7 @@ export function AnimationSourcesContent({
     <div>
       <PageHeader title={title} description={description} />
       {sources.length > 0 ? (
-        <ul className="border-t border-line">
+        <ul data-reveal-group className="border-t border-line">
           {sources.map((source) => (
             <li
               key={`${source.lang}-${source.slug}`}

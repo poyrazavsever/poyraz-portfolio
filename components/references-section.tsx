@@ -20,7 +20,7 @@ export function ReferencesSection() {
         href="/about/references"
         linkLabel={t("referencesAll")}
       />
-      <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_250px] md:gap-12">
+      <div data-reveal-group className="grid gap-8 md:grid-cols-[minmax(0,1fr)_250px] md:gap-12">
         <figure className="order-2 md:order-1" aria-live="polite">
           <blockquote className="line-clamp-[9] text-[19px] leading-[1.5] tracking-[-0.01em] text-pretty sm:text-[21px]">
             {getLocalizedValue(person.quote, locale)}

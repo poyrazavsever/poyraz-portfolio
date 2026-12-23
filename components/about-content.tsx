@@ -35,7 +35,7 @@ export function AboutContent() {
 
         <section id="education">
           <SectionHeader title={t("educationTitle")} />
-          <ul>
+          <ul data-reveal-group>
             {EDUCATION.map((item) => (
               <li key={item.id} className="border-t border-line py-4 last:border-b">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3">
@@ -67,7 +67,7 @@ export function AboutContent() {
               </span>
             }
           />
-          <ul id="certificate-list">
+          <ul data-reveal-group id="certificate-list">
             {certificates.map((item, index) => {
               const name = getLocalizedValue(item.name, locale);
               return (
@@ -132,7 +132,7 @@ export function AboutContent() {
 
         <section id="bookmarks">
           <SectionHeader title={t("bookmarksTitle")} />
-          <ul>
+          <ul data-reveal-group>
             {BOOKMARKS.map((item) => (
               <li key={item.id} className="border-t border-line last:border-b">
                 <SmartLink
@@ -154,7 +154,7 @@ export function AboutContent() {
           </ul>
         </section>
 
-        <ul className="grid gap-x-10 sm:grid-cols-2">
+        <ul data-reveal-group className="grid gap-x-10 sm:grid-cols-2">
           {[
             { href: "/about/references", title: "referencesTitle" },
             { href: "/about/volunteer-community", title: "volunteerTitle" },

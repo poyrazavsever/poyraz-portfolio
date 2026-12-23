@@ -49,7 +49,7 @@ export function ContentContent({ youtubeLinks, pdfFiles, xVideos }: ContentConte
             href={TRACKED_SOCIAL_HREFS.youtube}
             linkLabel={t("youtubeChannel")}
           />
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div data-reveal-group className="grid gap-4 sm:grid-cols-3">
             {youtubeLinks.map((link) => (
               <div key={link} className="overflow-hidden rounded-[12px]">
                 <YoutubeLiteEmbed link={link} title={t("youtubeEmbedTitle")} />
@@ -67,7 +67,7 @@ export function ContentContent({ youtubeLinks, pdfFiles, xVideos }: ContentConte
           {pdfFiles.length === 0 ? (
             <p className="text-[15px] text-muted-foreground">{t("pdfNotFound")}</p>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">
+            <div data-reveal-group className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">
               {pdfFiles.map((pdf, index) => (
                 <button
                   key={pdf.fileName}
@@ -107,7 +107,7 @@ export function ContentContent({ youtubeLinks, pdfFiles, xVideos }: ContentConte
             href={X_JAVASCRIPT_ANATOMY_URL}
             linkLabel={t("xSeries")}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div data-reveal-group className="grid gap-4 sm:grid-cols-2">
             {xVideos.map((video, index) => (
               <video
                 key={video.src}

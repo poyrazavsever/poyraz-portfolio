@@ -11,6 +11,7 @@ export function TechnologiesContent() {
       <PageHeader title={t("title")} description={t("description")} />
       {TECHNOLOGY_STACK.map((group) => (
         <section
+          data-reveal
           key={group.id}
           aria-labelledby={`technology-group-${group.id}`}
           className="grid gap-x-10 gap-y-4 border-t border-line py-6 last:border-b sm:grid-cols-[190px_minmax(0,1fr)]"

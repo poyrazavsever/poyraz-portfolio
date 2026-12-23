@@ -1,9 +1,11 @@
 "use client";
 
+import { Icon } from "@iconify/react";
 import Image from "next/image";
 import {
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   useCallback,
@@ -12,8 +14,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { BrowserFrame } from "@/components/device-frame";
 import { SmartLink } from "@/components/ui/primitives";
 import { getPixelBackground, PROJECT_VISUALS } from "@/data/project-visuals";
+import { Link } from "@/i18n/routing";
 import type { MenuCard, MenuGroup } from "@/lib/navigation";
 import s from "./mega-menu.module.css";
 
@@ -26,32 +30,50 @@ const PANE_SIZE: Record<number, { width: string; card: string }> = {
   4: { width: "100%", card: "112px" },
 };
 
+const EXTENSION_LOGOS = Object.values(PROJECT_VISUALS).flatMap((visual) => visual.logo ?? []);
+
 function CardArt({ card }: { card: MenuCard }) {
   if (card.kind === "photo") {
-    return <Image src={card.image} alt="" fill sizes="260px" className="object-cover" />;
+    return (
+      <>
+        <Image src={card.image} alt="" fill sizes="280px" className="object-cover" />
+        {card.play ? (
+          <span className="btn btn-glow btn-icon absolute top-1/2 left-1/2 -translate-1/2">
+            <Icon icon="mdi:play" width={20} height={20} />
+          </span>
+        ) : null}
+      </>
+    );
   }
 
-  const background = card.kind === "project" ? card.projectId : card.background;
-  const visual = card.kind === "project" ? PROJECT_VISUALS[card.projectId] : null;
+  const visual = PROJECT_VISUALS[card.projectId];
 
   return (
     <>
       <span
         className="pixels absolute inset-0"
-        style={{ backgroundImage: `url(${getPixelBackground(background)})` }}
+        style={{ backgroundImage: `url(${getPixelBackground(card.projectId)})` }}
       />
-      {card.kind === "person" ? (
-        <Image
-          src={card.image}
-          alt=""
-          fill
-          sizes="260px"
-          className="origin-bottom object-contain object-bottom pt-3"
-        />
-      ) : visual ? (
-        <span className="absolute inset-x-[12%] top-[18%] block aspect-[16/11] overflow-hidden rounded-[6px]">
-          <Image src={visual.shots[0]} alt="" fill sizes="220px" className="object-cover object-top" />
+      {visual?.logo ? (
+        <span className="absolute inset-0 flex items-center justify-center gap-[7%]">
+          {EXTENSION_LOGOS.map((src) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              width={128}
+              height={128}
+              sizes="72px"
+              className="h-auto w-[31%] drop-shadow-[0_8px_10px_rgb(12_12_16/0.35)]"
+            />
+          ))}
         </span>
+      ) : visual ? (
+        <BrowserFrame
+          src={visual.shots[0]}
+          sizes="220px"
+          className="absolute! inset-x-[12%] top-[16%]"
+        />
       ) : null}
     </>
   );
@@ -74,12 +96,12 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
   const headerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
-  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+  const triggers = useRef<(HTMLAnchorElement | null)[]>([]);
   const panes = useRef<(HTMLDivElement | null)[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Opened by click stays until dismissed; opened by hover closes on leave.
+  // Opened by touch stays until dismissed; opened by hover closes on leave.
   const pinned = useRef(false);
-  const hovered = useRef(-1);
+  const pointer = useRef("mouse");
   const quietFocus = useRef(false);
 
   const measure = useCallback(() => {
@@ -158,18 +180,19 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
     // Long enough that crossing a neighbour on the way down does nothing.
     timer.current = setTimeout(() => {
       if (!open) pinned.current = false;
-      hovered.current = index;
       show(index);
     }, 70);
   };
 
-  const onClick = (index: number) => {
-    clearTimeout(timer.current);
-    const fromHover = hovered.current === index;
-    hovered.current = -1;
-    if (open && active === index && !fromHover) return close();
-    pinned.current = true;
-    show(index);
+  /** The items are links; on touch the first tap opens the panel instead. */
+  const onClick = (event: MouseEvent, index: number) => {
+    if (pointer.current === "touch" && !(open && active === index)) {
+      event.preventDefault();
+      pinned.current = true;
+      show(index);
+      return;
+    }
+    close();
   };
 
   const onLeave = (event: PointerEvent) => {
@@ -191,7 +214,7 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
       items[to].focus();
       return;
     }
-    const menu = triggers.current.indexOf(items[at] as HTMLButtonElement);
+    const menu = triggers.current.indexOf(items[at] as HTMLAnchorElement);
     if (event.key === "ArrowDown" && menu >= 0) {
       event.preventDefault();
       show(menu);
@@ -210,7 +233,7 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
       onPointerEnter={() => clearTimeout(timer.current)}
       onPointerLeave={onLeave}
     >
-      <div className="flex h-14 items-center gap-5 rounded-[14px] border border-line bg-background pr-2.5 pl-4">
+      <div className="flex h-14 items-center gap-5 rounded-[14px] border border-line bg-background pr-2.5 pl-3">
         {brand}
         <nav
           aria-label={label}
@@ -222,29 +245,34 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
               (path) => pathname === path || pathname.startsWith(`${path}/`),
             );
             return (
-              <button
+              <Link
                 key={group.id}
+                href={group.href}
                 ref={(element) => {
                   triggers.current[index] = element;
                 }}
-                type="button"
                 data-top
                 aria-expanded={open && active === index}
                 aria-controls={`menu-${group.id}`}
                 onPointerEnter={(event) => onEnter(event, index)}
                 onPointerLeave={() => clearTimeout(timer.current)}
-                onClick={() => onClick(index)}
+                onPointerDown={(event) => {
+                  pointer.current = event.pointerType;
+                }}
+                onClick={(event) => onClick(event, index)}
                 onFocus={(event) => {
                   if (!quietFocus.current && event.currentTarget.matches(":focus-visible")) {
                     show(index);
                   }
                 }}
-                className={`h-full cursor-pointer text-[14px] font-medium transition-colors hover:text-foreground ${
-                  current || (open && active === index) ? "text-foreground" : "text-muted-foreground"
+                className={`flex h-full items-center text-[14px] no-underline font-medium transition-colors hover:text-foreground ${
+                  current || (open && active === index)
+                    ? "text-foreground"
+                    : "text-muted-foreground"
                 }`}
               >
                 {group.label}
-              </button>
+              </Link>
             );
           })}
           {links}
@@ -274,7 +302,13 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
           >
             {group.columns.map((column, n) => (
               <div key={column.id} style={{ "--n": n } as CSSProperties}>
-                <SmartLink href={column.href} onClick={close} className={s.card} tabIndex={-1} aria-hidden="true">
+                <SmartLink
+                  href={column.href}
+                  onClick={close}
+                  className={s.card}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
                   <span className={s.reveal}>
                     <CardArt card={column.card} />
                   </span>

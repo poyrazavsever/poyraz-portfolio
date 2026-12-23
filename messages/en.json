@@ -23,8 +23,6 @@
     "mobileMenu": "Mobile Menu",
     "resume": "Resume",
     "newsletter": "Subscribe on Substack",
-    "newsletterModalTitle": "Subscribe to my publications",
-    "newsletterModalDescription": "Get blog posts and the weekly Software with Poyraz agenda directly in your inbox.",
     "cv": "Résumé"
   },
   "Home": {
@@ -160,10 +158,11 @@
     "openFolder": "Open folder",
     "all": "All",
     "openSource": "Open source",
-    "contributions": "GitHub contributions"
+    "contributions": "GitHub contributions",
+    "backToAll": "Back to all projects"
   },
   "ProjectCaseStudy": {
-    "back": "Back to all projects",
+    "back": "All projects",
     "liveDemo": "Live site",
     "sourceCode": "Source code",
     "overview": "Project overview",
@@ -374,7 +373,12 @@
     "coffee": "Buy me a coffee",
     "pages": "Pages",
     "more": "More",
-    "slogan": "Ideas into products, products into stories."
+    "slogan": "Ideas into products, products into stories.",
+    "subscribeYoutube": "Subscribe to my YouTube channel",
+    "footerTitle": "Got an idea in mind?",
+    "footerText": "Tell me about it in a few sentences. We'll work out where to start together.",
+    "footerCta": "Tell me your idea",
+    "backToTop": "Back to top"
   },
   "Landing": {
     "headline": "I turn ideas into products, and products into stories.",
@@ -388,7 +392,7 @@
     "writingAll": "All posts",
     "references": "What people I worked with say",
     "referencesAll": "All references",
-    "videos": "Latest videos",
+    "videos": "Selected videos",
     "videosAll": "My YouTube channel",
     "newsletter": "Get new posts by email",
     "caseStudy": "Case study",

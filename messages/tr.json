@@ -23,8 +23,6 @@
     "mobileMenu": "Mobil Menü",
     "resume": "Özgeçmiş",
     "newsletter": "Substack'e abone ol",
-    "newsletterModalTitle": "Yayınlara abone ol",
-    "newsletterModalDescription": "Blog yazılarını ve haftalık Yazılıma Dair gündemini doğrudan e-posta kutuna al.",
     "cv": "Özgeçmiş"
   },
   "Home": {
@@ -160,10 +158,11 @@
     "openFolder": "Klasörü aç",
     "all": "Tümü",
     "openSource": "Açık kaynak",
-    "contributions": "GitHub katkıları"
+    "contributions": "GitHub katkıları",
+    "backToAll": "Tüm projelere dön"
   },
   "ProjectCaseStudy": {
-    "back": "Tüm projelere dön",
+    "back": "Tüm projeler",
     "liveDemo": "Canlı site",
     "sourceCode": "Kaynak kod",
     "overview": "Proje özeti",
@@ -374,7 +373,12 @@
     "coffee": "Kahve ısmarla",
     "pages": "Sayfalar",
     "more": "Daha fazla",
-    "slogan": "Fikirden ürüne, üründen hikâyeye."
+    "slogan": "Fikirden ürüne, üründen hikâyeye.",
+    "subscribeYoutube": "YouTube kanalıma abone ol",
+    "footerTitle": "Aklında bir fikir mi var?",
+    "footerText": "Birkaç cümleyle anlat. Nereden başlayacağımızı birlikte bulalım.",
+    "footerCta": "Fikrini anlat",
+    "backToTop": "Başa dön"
   },
   "Landing": {
     "headline": "Fikri ürüne, ürünü hikâyeye dönüştürüyorum.",
@@ -388,7 +392,7 @@
     "writingAll": "Tüm yazılar",
     "references": "Birlikte çalıştıklarım ne diyor",
     "referencesAll": "Tüm referanslar",
-    "videos": "Son videolar",
+    "videos": "Videolardan seçtiklerim",
     "videosAll": "YouTube kanalım",
     "newsletter": "Yeni yazılar e-postana gelsin",
     "caseStudy": "Vaka çalışması",

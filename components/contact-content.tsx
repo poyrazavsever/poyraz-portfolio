@@ -43,7 +43,7 @@ export function ContactContent() {
   return (
     <div>
       <PageHeader title={seoT("title")} description={getLocalizedValue(DESCRIPTION, locale)} />
-      <ul>
+      <ul data-reveal-group>
         {CONTACT_LINKS.map((item) => (
           <li key={item.id} className="border-t border-line last:border-b">
             <SmartLink

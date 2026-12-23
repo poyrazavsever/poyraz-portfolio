@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Announcement } from "@/components/announcement";
+import { MotionRoot } from "@/components/motion";
 import { NekoFollower } from "@/components/neko-follower";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavbar } from "@/components/site-navbar";
 import { SiteThemeContext } from "@/components/site-theme-context";
 import { ENABLE_NEKO_FOLLOWER } from "@/data/site-settings";
 import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
+import type { MenuCovers } from "@/lib/navigation";
 
 const AtaturkWidgetModal = dynamic(
   () => import("@/components/ataturk-widget-modal").then((mod) => mod.AtaturkWidgetModal),
@@ -18,6 +20,7 @@ const AtaturkWidgetModal = dynamic(
 type AppShellProps = {
   children: React.ReactNode;
   animationSources: AnimationSourceSearchItem[];
+  menuCovers: MenuCovers;
 };
 
 export type ThemeMode = "light" | "dark";
@@ -31,7 +34,7 @@ function getInitialTheme(): ThemeMode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function AppShell({ children, animationSources }: AppShellProps) {
+export function AppShell({ children, animationSources, menuCovers }: AppShellProps) {
   // The server always renders light; the stored theme is picked up after
   // hydration. The inline script in the layout prevents a flash meanwhile.
   const [theme, setTheme] = useState<ThemeMode | null>(null);
@@ -53,7 +56,13 @@ export function AppShell({ children, animationSources }: AppShellProps) {
     <SiteThemeContext.Provider value={activeTheme}>
       <AtaturkWidgetModal theme={activeTheme} />
       {ENABLE_NEKO_FOLLOWER ? <NekoFollower /> : null}
-      <SiteNavbar theme={activeTheme} onThemeChange={setTheme} animationSources={animationSources} />
+      <MotionRoot />
+      <SiteNavbar
+        theme={activeTheme}
+        onThemeChange={setTheme}
+        animationSources={animationSources}
+        menuCovers={menuCovers}
+      />
       <div className="page-column">
         <Announcement />
         <main className="min-w-0 pt-6">{children}</main>
