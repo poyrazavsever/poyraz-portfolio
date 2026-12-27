@@ -15,12 +15,12 @@ function FooterColumn({ title, links }: { title: string; links: MenuLink[] }) {
   return (
     <div>
       <p className="text-[13.5px] font-semibold text-white">{title}</p>
-      <ul className="mt-3">
+      <ul className="mt-1.5">
         {links.map((link) => (
           <li key={`${link.label}-${link.href}`}>
             <SmartLink
               href={link.href}
-              className="inline-block py-1 text-[13.5px] leading-snug text-white/60 no-underline transition-[color,translate] duration-200 hover:translate-x-0.5 hover:text-white"
+              className="inline-block py-0.5 text-[13.5px] leading-snug text-white/60 no-underline transition-[color,translate] duration-200 hover:translate-x-0.5 hover:text-white"
             >
               {link.label}
             </SmartLink>
@@ -49,20 +49,20 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className={`mt-28 ${s.footer}`}>
-      <div className="page-column pt-14 sm:pt-20">
+    <footer className={`mt-16 ${s.footer}`}>
+      <div className="page-column pt-8 sm:pt-10">
         <div
           data-reveal-group
-          className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <p className="max-w-[17ch] font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance text-white sm:text-[42px]">
+            <p className="font-display text-[26px] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance text-white sm:text-[32px]">
               {menuT("footerTitle")}
             </p>
-            <p className="mt-3 max-w-[42ch] text-[16px] leading-[1.6] text-pretty text-white/65">
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-[1.45] text-pretty text-white/65">
               {menuT("footerText")}
             </p>
-            <SmartLink href="/contact" className="btn btn-glow btn-nudge mt-6">
+            <SmartLink href="/contact" className="btn btn-glow btn-nudge mt-4">
               {menuT("footerCta")}
               <ArrowRight />
             </SmartLink>
@@ -85,7 +85,7 @@ export function SiteFooter() {
 
         <div
           data-reveal-group
-          className="mt-14 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-white/10 pt-9 sm:grid-cols-4"
+          className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-white/10 pt-5 sm:grid-cols-4"
         >
           <FooterColumn
             title={menuT("pages")}
@@ -111,11 +111,13 @@ export function SiteFooter() {
           <FooterColumn title={menuT("resources")} links={resources} />
           <FooterColumn
             title={menuT("accounts")}
-            links={accounts.columns.flatMap((column) => column.links)}
+            links={accounts.columns
+              .flatMap((column) => column.links)
+              .filter((link) => !socials.some((social) => social.href === link.href))}
           />
         </div>
 
-        <div className="mt-12 flex items-center justify-between gap-4 text-[13.5px] text-white/60">
+        <div className="mt-5 flex items-center justify-between gap-4 text-[13.5px] text-white/60">
           <p>{menuT("slogan")}</p>
           <button
             type="button"

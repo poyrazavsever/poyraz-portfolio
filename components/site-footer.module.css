@@ -10,7 +10,8 @@ html[data-poyraz-theme="dark"] .footer {
 
 .sign {
   container-type: inline-size;
-  margin-top: 24px;
+  max-width: 460px;
+  margin: 12px auto 0;
 }
 
 .stage {
