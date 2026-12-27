@@ -84,6 +84,6 @@ Open to sponsored videos, product reviews, short-form content and long-term part
 
 - [About](https://www.poyrazavsever.com/en/about): Education, experience and certificates
 - [Projects](https://www.poyrazavsever.com/en/projects): Case studies with architecture decisions and outcomes
-- [Community work](https://www.poyrazavsever.com/en/about/volunteer-community)
+- [Community work](https://www.poyrazavsever.com/en/about#volunteer-community)
 - [Resume (PDF)](https://www.poyrazavsever.com/en/resume.pdf)
 - [RSS](https://www.poyrazavsever.com/rss.xml)

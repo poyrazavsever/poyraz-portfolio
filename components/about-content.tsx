@@ -4,6 +4,8 @@ import { Icon } from "@iconify/react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { ReferenceCards } from "@/components/reference-cards";
+import { VolunteerCommunityContent } from "@/components/volunteer-community-content";
 import { Accordion } from "@/components/accordion";
 import { ExperienceList } from "@/components/experience-list";
 import {
@@ -39,6 +41,8 @@ export function AboutContent() {
           <SectionHeader title={t("experienceTitle")} />
           <ExperienceList />
         </section>
+
+        <VolunteerCommunityContent />
 
         <section id="education">
           <SectionHeader title={t("educationTitle")} />
@@ -172,22 +176,10 @@ export function AboutContent() {
           </ul>
         </section>
 
-        <ul data-reveal-group className="grid gap-x-10 sm:grid-cols-2">
-          {[
-            { href: "/about/references", title: "referencesTitle" },
-            { href: "/about/volunteer-community", title: "volunteerTitle" },
-          ].map((item) => (
-            <li key={item.href} className="border-t border-line">
-              <SmartLink
-                href={item.href}
-                className="group flex items-center justify-between py-4 text-[17px] font-semibold tracking-[-0.015em] text-foreground no-underline transition-colors hover:text-primary"
-              >
-                {t(item.title)}
-                <ArrowRight size={16} />
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
+        <section id="references">
+          <SectionHeader title={t("referencesTitle")} />
+          <ReferenceCards />
+        </section>
       </div>
     </div>
   );

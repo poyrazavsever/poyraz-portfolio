@@ -6,8 +6,14 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   compress: true,
   async redirects() {
-    // The videos and notes page was folded into the blog.
     return [
+      ...["references", "volunteer-community"].flatMap((section) =>
+        ["", "/:locale(tr|en)"].map((prefix) => ({
+          source: `${prefix}/about/${section}`,
+          destination: `${prefix ? "/:locale" : ""}/about#${section}`,
+          permanent: true,
+        })),
+      ),
       { source: "/content", destination: "/blog", permanent: true },
       { source: "/:locale(tr|en)/content", destination: "/:locale/blog", permanent: true },
     ];

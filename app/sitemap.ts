@@ -15,12 +15,6 @@ const LOCALES: SiteLocale[] = ["tr", "en"];
 const STATIC_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/about/references", changeFrequency: "monthly", priority: 0.5 },
-  {
-    path: "/about/volunteer-community",
-    changeFrequency: "monthly",
-    priority: 0.5,
-  },
   { path: "/blog", changeFrequency: "weekly", priority: 0.9 },
   { path: "/agenda", changeFrequency: "weekly", priority: 0.9 },
   { path: "/projects", changeFrequency: "monthly", priority: 0.8 },

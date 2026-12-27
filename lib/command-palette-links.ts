@@ -171,7 +171,7 @@ export function getCommandPaletteGroups(
       return {
         id: `reference-${item.id}`,
         label: `${locale === "tr" ? "Referans" : "Reference"}: ${item.author}`,
-        href: "/about/references",
+        href: `/about#${item.id}`,
         icon: "mdi:account-voice-outline",
         keywords: [
           role,
@@ -187,7 +187,7 @@ export function getCommandPaletteGroups(
       return {
         id: `volunteer-${item.id}`,
         label: item.title,
-        href: "/about/volunteer-community",
+        href: `/about#${item.id}`,
         icon: "mdi:hand-heart-outline",
         keywords: [
           timeline,

@@ -252,14 +252,14 @@ const STATIC_PAGE_LINKS = [
   {
     id: "references",
     label: "Referanslar",
-    href: "/about/references",
+    href: "/about#references",
     icon: "mdi:comment-quote-outline",
     keywords: ["referans", "references", "testimonial", "yorum"],
   },
   {
     id: "volunteerCommunity",
     label: "Gönüllülük ve Topluluk",
-    href: "/about/volunteer-community",
+    href: "/about#volunteer-community",
     icon: "mdi:account-group-outline",
     keywords: ["gönüllülük", "topluluk", "volunteer", "community"],
   },

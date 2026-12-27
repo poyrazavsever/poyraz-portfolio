@@ -3,6 +3,8 @@ import { TRACKED_SOCIAL_HREFS } from "@/lib/links";
 export type VolunteerCommunityItem = {
   id: string;
   title: string;
+  logo: string;
+  monochrome?: boolean;
   timeline: {
     tr: string;
     en: string;
@@ -18,6 +20,7 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "google-developer-student-club-tech-team-lead",
     title: "Google Developer Student Club — Tech Team Lead",
+    logo: "/communities/gdsc.svg",
     timeline: {
       tr: "2026 - Günümüz",
       en: "2026 - Present",
@@ -30,6 +33,8 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "shipin-tech-core-team",
     title: "Shipin — Tech Core Team Member",
+    logo: "/communities/shipin.webp",
+    monochrome: true,
     timeline: "2026 - 2026",
     focus: {
       tr: "Topluluğun organizasyon ve etkinlik süreçlerine destek olmak, teknik sunumlar gerçekleştirmek ve katılımcılara mentorluk yapmak.",
@@ -39,6 +44,7 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "youtube",
     title: "YouTube",
+    logo: "/communities/youtube.svg",
     timeline: {
       tr: "2025 - Günümüz",
       en: "2025 - Present",
@@ -52,6 +58,8 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "instagram",
     title: "Instagram",
+    logo: "/communities/instagram.svg",
+    monochrome: true,
     timeline: {
       tr: "2025 - Günümüz",
       en: "2025 - Present",
@@ -65,6 +73,8 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "ostim-debate-club",
     title: "Ostim Debate Club",
+    logo: "/communities/ostim-debate.svg",
+    monochrome: true,
     timeline: {
       tr: "2024 - Günümüz",
       en: "2024 - Present",
@@ -78,6 +88,7 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "huawei-student-developers",
     title: "Huawei Student Developers",
+    logo: "/communities/hsd.png",
     timeline: {
       tr: "2025 - 2026",
       en: "2025 - 2026",
@@ -91,6 +102,7 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "google-developer-student-club",
     title: "Google Developer Student Club",
+    logo: "/communities/gdsc.svg",
     timeline: {
       tr: "2025 - 2025",
       en: "2025 - 2025",
@@ -103,6 +115,8 @@ export const VOLUNTEER_COMMUNITY_ITEMS: VolunteerCommunityItem[] = [
   {
     id: "ottoqa-technology-team",
     title: "Ottoqa Technology Team",
+    logo: "/communities/ottoqa.svg",
+    monochrome: true,
     timeline: {
       tr: "2024 - Günümüz",
       en: "2024 - Present",

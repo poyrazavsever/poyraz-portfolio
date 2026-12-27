@@ -101,8 +101,8 @@ export function SiteFooter() {
           <FooterColumn
             title={menuT("more")}
             links={[
-              { label: t("references"), href: "/about/references" },
-              { label: t("volunteerCommunity"), href: "/about/volunteer-community" },
+              { label: t("references"), href: "/about#references" },
+              { label: t("volunteerCommunity"), href: "/about#volunteer-community" },
               { label: t("technologies"), href: "/technologies" },
               { label: t("mediaKit"), href: "/media-kit" },
               { label: t("links"), href: "/links" },

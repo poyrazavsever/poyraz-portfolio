@@ -142,11 +142,11 @@ export function getMenuGroups(
         {
           id: "people",
           title: t("people"),
-          href: "/about/volunteer-community",
+          href: "/about#volunteer-community",
           card: photo("/menu/community.webp"),
           links: [
-            { label: nav("references"), href: "/about/references" },
-            { label: nav("volunteerCommunity"), href: "/about/volunteer-community" },
+            { label: nav("references"), href: "/about#references" },
+            { label: nav("volunteerCommunity"), href: "/about#volunteer-community" },
             { label: nav("mediaKit"), href: "/media-kit" },
           ],
         },

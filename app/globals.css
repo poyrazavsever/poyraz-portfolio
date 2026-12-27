@@ -428,6 +428,10 @@ html[data-poyraz-theme="dark"] {
     mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   }
 
+  html[data-poyraz-theme="dark"] .community-ink {
+    filter: brightness(0) invert(1);
+  }
+
   html[data-poyraz-theme="dark"] .logo-on-light,
   html:not([data-poyraz-theme="dark"]) .logo-on-dark {
     display: none;
