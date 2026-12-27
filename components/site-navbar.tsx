@@ -133,13 +133,18 @@ export function SiteNavbar({
                 aria-label={t("home")}
                 className="flex size-9 shrink-0 items-center justify-center max-md:mr-auto"
               >
-                <Image
-                  src="/logo/head-96.png"
-                  alt=""
-                  width={34}
-                  height={34}
-                  className="size-[34px]"
-                />
+                <picture>
+                  <source media="(prefers-reduced-motion: reduce)" srcSet="/hero/avatar-still.webp" />
+                  <Image
+                    src="/hero/avatar.webp"
+                    alt=""
+                    width={256}
+                    height={281}
+                    unoptimized
+                    preload
+                    className="h-10 w-auto"
+                  />
+                </picture>
               </Link>
             }
             links={

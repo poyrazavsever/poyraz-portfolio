@@ -3,7 +3,7 @@ import { ProjectCard } from "@/components/project-card";
 import { SectionHeader } from "@/components/ui/primitives";
 import { ALL_PROJECTS } from "@/data/project-folders";
 
-const FEATURED = ["commit-kingdom", "tudi-daily", "ostim-employment", "bowl-bar", "targiz-app"];
+const FEATURED = ["commit-kingdom", "tudi-daily", "ostim-employment"];
 
 export function HomeProjectsSection() {
   const t = useTranslations("Landing");

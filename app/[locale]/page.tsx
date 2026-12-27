@@ -1,12 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { ExperienceList } from "@/components/experience-list";
 import { HomeJsonLd } from "@/components/json-ld";
 import { HomeHero } from "@/components/home-hero";
 import { HomePostsSection } from "@/components/home-posts-section";
 import { HomeProjectsSection } from "@/components/home-projects-section";
 import { HomeVideosSection } from "@/components/home-videos-section";
 import { NewsletterSubscriptionOptions } from "@/components/newsletter-subscription-options";
-import { ReferencesSection } from "@/components/references-section";
 import { SponsorMarquee } from "@/components/sponsor-marquee";
 import { SectionHeader } from "@/components/ui/primitives";
 import { getHomeBlogNews } from "@/data/blog";
@@ -43,18 +41,13 @@ export default async function Home({
       <HomeJsonLd locale={locale === "en" ? "en" : "tr"} description={seo("description")} />
       <HomeHero />
       <section>
-        <SectionHeader title={t("experience")} href="/about" linkLabel={t("experienceAll")} />
-        <ExperienceList />
-      </section>
-      <section>
         <SectionHeader title={t("workedWith")} />
         <div data-reveal>
           <SponsorMarquee />
         </div>
       </section>
-      <HomeProjectsSection />
       <HomePostsSection posts={posts} />
-      <ReferencesSection />
+      <HomeProjectsSection />
       <HomeVideosSection />
       <section>
         <SectionHeader title={t("newsletter")} />

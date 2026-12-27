@@ -20,10 +20,11 @@ export function LanguageSwitcher() {
           onClick={() => {
             if (locale !== item) router.replace(pathname, { locale: item });
           }}
-          className={`h-7 cursor-pointer rounded-[7px] px-1.5 transition-colors ${
+          className={`inline-flex h-7 items-center gap-1 cursor-pointer rounded-[7px] px-1.5 transition-colors ${
             locale === item ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >
+          <span aria-hidden="true" className="text-base leading-none">{item === "tr" ? "🇹🇷" : "🇬🇧"}</span>
           {item === "tr" ? "TR" : "EN"}
         </button>
       ))}
