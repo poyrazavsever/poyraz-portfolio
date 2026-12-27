@@ -1,4 +1,4 @@
-# Poyraz UI - Usage Guide (Detayli)
+# Drape UI - Usage Guide (Detayli)
 
 Bu dokuman, `d:/Poyraz/kodlama/poyraz-ui` reposunun guncel kaynak kodu uzerinden hazirlandi.
 Hedef: UI kitin hem kullanici (consumer) tarafini hem de bu repoyu gelistirme tarafini tek yerde toplamak.
@@ -9,7 +9,7 @@ Versiyon referansi: `2.0.1`
 
 ## 1) Proje Ozeti
 
-Poyraz UI, React tabanli, Tailwind CSS v4 ile calisan, atomic design yaklasimi kullanan bir UI kit.
+Drape UI, React tabanli, Tailwind CSS v4 ile calisan, atomic design yaklasimi kullanan bir UI kit.
 Repo iki ana amaca hizmet ediyor:
 
 1. npm paketi olarak dagitilan UI kutuphanesi (`src`, `components/ui`, `dist`)
@@ -35,7 +35,7 @@ poyraz-ui/
 |  |- layout.tsx           # next-themes + Toaster entegrasyonu
 |  `- page.tsx             # landing/showcase
 |- bin/
-|  `- cli.mjs              # npx poyraz-ui init
+|  `- cli.mjs              # npx @drapeui/core init
 |- components/
 |  |- ui/
 |  |  |- atoms/            # 17 atom dosyasi
@@ -65,11 +65,11 @@ poyraz-ui/
 ### 3.1 Paket kurulumu
 
 ```bash
-pnpm add poyraz-ui
+pnpm add @drapeui/core
 # veya
-npm install poyraz-ui
+npm install @drapeui/core
 # veya
-yarn add poyraz-ui
+yarn add @drapeui/core
 ```
 
 ### 3.2 Zorunlu peer dependencies
@@ -81,7 +81,7 @@ yarn add poyraz-ui
 Opsiyonel peer dependencies:
 
 - `react-hook-form`, `@hookform/resolvers`, `zod` (Form molecule icin)
-- `reactive-switcher` (hazir theme objectleriyle dinamik tema gecisi icin)
+- `@drapeui/switcher` (hazir theme objectleriyle dinamik tema gecisi icin)
 
 ### 3.3 CSS import (kritik)
 
@@ -89,7 +89,7 @@ Root global stylesheet dosyana ekle:
 
 ```css
 @import "tailwindcss";
-@import "poyraz-ui/preset.css";
+@import "@drapeui/core/preset.css";
 ```
 
 `preset.css` olmadan renk/font tokenlari dogru resolve edilmez.
@@ -97,7 +97,7 @@ Root global stylesheet dosyana ekle:
 ### 3.4 Hemen kullanim
 
 ```tsx
-import { Button, Card, CardContent } from "poyraz-ui/atoms";
+import { Button, Card, CardContent } from "@drapeui/core/atoms";
 
 export function Demo() {
   return (
@@ -116,24 +116,24 @@ export function Demo() {
 
 Paket 5 entry point sunuyor:
 
-- `poyraz-ui`
-- `poyraz-ui/atoms`
-- `poyraz-ui/molecules`
-- `poyraz-ui/organisms`
-- `poyraz-ui/themes`
+- `@drapeui/core`
+- `@drapeui/core/atoms`
+- `@drapeui/core/molecules`
+- `@drapeui/core/organisms`
+- `@drapeui/core/themes`
 
 Onerilen yaklasim:
 
 - Uretim projelerinde alt path importlarini kullan (`/atoms`, `/molecules`, `/organisms`)
-- Gecis surecinde hiz icin ana barrel (`poyraz-ui`) kullanabilirsin
+- Gecis surecinde hiz icin ana barrel (`@drapeui/core`) kullanabilirsin
 
 Ornek:
 
 ```tsx
-import { Button, Badge } from "poyraz-ui/atoms";
-import { Dialog } from "poyraz-ui/molecules";
-import { Navbar } from "poyraz-ui/organisms";
-import { poyrazLightTheme, poyrazDarkTheme } from "poyraz-ui/themes";
+import { Button, Badge } from "@drapeui/core/atoms";
+import { Dialog } from "@drapeui/core/molecules";
+import { Navbar } from "@drapeui/core/organisms";
+import { poyrazLightTheme, poyrazDarkTheme } from "@drapeui/core/themes";
 ```
 
 ---
@@ -168,8 +168,8 @@ Docs sitesi `next-themes` kullaniyor ve `html.dark` altinda `--poyraz-*` overrid
 Ornek:
 
 ```tsx
-import { ThemeProvider } from "reactive-switcher";
-import { poyrazThemes } from "poyraz-ui/themes";
+import { ThemeProvider } from "@drapeui/switcher";
+import { poyrazThemes } from "@drapeui/core/themes";
 
 export function AppTheme({ children }: { children: React.ReactNode }) {
   return <ThemeProvider themes={poyrazThemes}>{children}</ThemeProvider>;
@@ -280,13 +280,13 @@ Merkezi nav/registry:
 
 ---
 
-## 9) CLI: `npx poyraz-ui init`
+## 9) CLI: `npx @drapeui/core init`
 
 CLI (`bin/cli.mjs`) su adimlari yapar:
 
 1. CSS dosyasini otomatik tespit eder (`app/globals.css`, `src/app/globals.css` vb.)
-2. `@import "poyraz-ui/preset.css";` satirini ekler
-3. Opsiyonel olarak `reactive-switcher` tema dosyasi scaffold eder
+2. `@import "@drapeui/core/preset.css";` satirini ekler
+3. Opsiyonel olarak `@drapeui/switcher` tema dosyasi scaffold eder
 4. Layout icin ThemeProvider snippet'i gosterir
 
 Manual kurulum yerine hizli onboarding icin ideal.
@@ -385,10 +385,10 @@ Manual kurulum yerine hizli onboarding icin ideal.
 
 ### 14.1 Consumer app checklist
 
-1. `poyraz-ui` paketini kur
-2. `@import "poyraz-ui/preset.css";` ekle
-3. `poyraz-ui/atoms` veya `poyraz-ui/molecules` uzerinden import et
-4. Tema gerekiyorsa `--poyraz-*` override et veya `poyraz-ui/themes` kullan
+1. `@drapeui/core` paketini kur
+2. `@import "@drapeui/core/preset.css";` ekle
+3. `@drapeui/core/atoms` veya `@drapeui/core/molecules` uzerinden import et
+4. Tema gerekiyorsa `--poyraz-*` override et veya `@drapeui/core/themes` kullan
 
 ### 14.2 Repo contributor checklist
 

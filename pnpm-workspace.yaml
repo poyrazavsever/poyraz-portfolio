@@ -18,6 +18,4 @@ allowBuilds:
   unrs-resolver: true
 
 minimumReleaseAgeExclude:
-  - poyraz-ui@3.0.0
-  - poyraz-ui@3.0.1
-  - poyraz-ui@3.0.2
+  - '@drapeui/core@3.0.3'

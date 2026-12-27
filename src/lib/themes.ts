@@ -1,3 +1,3 @@
-import { poyrazLightTheme, poyrazDarkTheme, poyrazThemes } from "poyraz-ui/themes";
+import { poyrazLightTheme, poyrazDarkTheme, poyrazThemes } from "@drapeui/core/themes";
 
 export { poyrazLightTheme, poyrazDarkTheme, poyrazThemes };

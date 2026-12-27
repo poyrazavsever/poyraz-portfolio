@@ -50,11 +50,11 @@
 ## 📦 Installation
 
 ```bash
-npm install reactive-switcher
+npm install @drapeui/switcher
 # or
-pnpm add reactive-switcher
+pnpm add @drapeui/switcher
 # or
-yarn add reactive-switcher
+yarn add @drapeui/switcher
 ```
 
 ---
@@ -65,7 +65,7 @@ yarn add reactive-switcher
 
 ```typescript
 // themes.ts
-import { ThemesConfig } from "reactive-switcher";
+import { ThemesConfig } from "@drapeui/switcher";
 
 export const themes: ThemesConfig = {
   light: {
@@ -120,7 +120,7 @@ export const themes: ThemesConfig = {
 
 ```tsx
 // app/layout.tsx (Next.js)
-import { ThemeProvider } from "reactive-switcher";
+import { ThemeProvider } from "@drapeui/switcher";
 import { themes } from "./themes";
 
 export default function RootLayout({ children }) {
@@ -140,7 +140,7 @@ export default function RootLayout({ children }) {
 
 ```tsx
 "use client";
-import { useTheme, ThemeToggle } from "reactive-switcher";
+import { useTheme, ThemeToggle } from "@drapeui/switcher";
 
 export function Header() {
   const { theme, setTheme, toggleTheme } = useTheme();
@@ -219,7 +219,7 @@ const {
 ### Built-in Components
 
 ```tsx
-import { ThemeSwitcher, ThemeToggle } from "reactive-switcher";
+import { ThemeSwitcher, ThemeToggle } from "@drapeui/switcher";
 
 // Dropdown/Button switcher with multiple variants
 <ThemeSwitcher variant="buttons" />  // Side-by-side buttons
@@ -239,7 +239,7 @@ import { ThemeSwitcher, ThemeToggle } from "reactive-switcher";
 Apply different themes to different parts of your app:
 
 ```tsx
-import { ThemeProvider } from "reactive-switcher";
+import { ThemeProvider } from "@drapeui/switcher";
 import { themes } from "./themes";
 
 function App() {
@@ -342,11 +342,11 @@ MIT © [Poyraz Avsever](https://github.com/poyrazavsever)
 ## 📦 Kurulum
 
 ```bash
-npm install reactive-switcher
+npm install @drapeui/switcher
 # veya
-pnpm add reactive-switcher
+pnpm add @drapeui/switcher
 # veya
-yarn add reactive-switcher
+yarn add @drapeui/switcher
 ```
 
 ---
@@ -357,7 +357,7 @@ yarn add reactive-switcher
 
 ```typescript
 // themes.ts
-import { ThemesConfig } from "reactive-switcher";
+import { ThemesConfig } from "@drapeui/switcher";
 
 export const themes: ThemesConfig = {
   light: {
@@ -412,7 +412,7 @@ export const themes: ThemesConfig = {
 
 ```tsx
 // app/layout.tsx (Next.js)
-import { ThemeProvider } from "reactive-switcher";
+import { ThemeProvider } from "@drapeui/switcher";
 import { themes } from "./themes";
 
 export default function RootLayout({ children }) {
@@ -432,7 +432,7 @@ export default function RootLayout({ children }) {
 
 ```tsx
 "use client";
-import { useTheme, ThemeToggle } from "reactive-switcher";
+import { useTheme, ThemeToggle } from "@drapeui/switcher";
 
 export function Header() {
   const { theme, setTheme, toggleTheme } = useTheme();
@@ -562,11 +562,11 @@ MIT © [Poyraz Avsever](https://github.com/poyrazavsever)
 ## 📦 Installation
 
 ```bash
-npm install reactive-switcher
+npm install @drapeui/switcher
 # or
-pnpm add reactive-switcher
+pnpm add @drapeui/switcher
 # or
-yarn add reactive-switcher
+yarn add @drapeui/switcher
 ```
 
 ## 🚀 Quick Start
@@ -577,7 +577,7 @@ Create a file to define your theme configurations:
 
 ```typescript
 // themes.ts
-import { ThemesConfig } from "reactive-switcher";
+import { ThemesConfig } from "@drapeui/switcher";
 
 export const themes: ThemesConfig = {
   light: {
@@ -637,7 +637,7 @@ export const themes: ThemesConfig = {
 
 ```tsx
 // app/layout.tsx (Next.js) or main.tsx (Vite)
-import { ThemeProvider } from "reactive-switcher";
+import { ThemeProvider } from "@drapeui/switcher";
 import { themes } from "./themes";
 
 export default function RootLayout({ children }) {
@@ -658,7 +658,7 @@ export default function RootLayout({ children }) {
 ```tsx
 // components/Header.tsx
 "use client";
-import { useTheme, ThemeToggle } from "reactive-switcher";
+import { useTheme, ThemeToggle } from "@drapeui/switcher";
 
 export function Header() {
   const { theme, setTheme, toggleTheme } = useTheme();
@@ -842,7 +842,7 @@ Apply different themes to different parts of your app:
 ### Custom Theme Type
 
 ```typescript
-import { Theme, ThemesConfig } from "reactive-switcher";
+import { Theme, ThemesConfig } from "@drapeui/switcher";
 
 // Define your custom theme structure
 const myTheme: Theme = {
@@ -883,7 +883,7 @@ import {
   getSystemTheme,
   getStoredTheme,
   setStoredTheme,
-} from "reactive-switcher";
+} from "@drapeui/switcher";
 
 // Flatten nested colors to CSS variables
 const vars = flattenTheme(theme.colors);
@@ -908,7 +908,7 @@ setStoredTheme("theme-key", "dark");
 Full type definitions are included. Enable autocomplete for your theme tokens:
 
 ```typescript
-import { Theme, ThemesConfig } from 'reactive-switcher';
+import { Theme, ThemesConfig } from '@drapeui/switcher';
 
 // Your themes will have full type checking
 const themes: ThemesConfig = {

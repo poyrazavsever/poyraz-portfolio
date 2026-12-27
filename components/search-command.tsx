@@ -14,7 +14,7 @@ import {
   CommandPaletteItem,
   CommandPaletteList,
   CommandPaletteSeparator,
-} from "poyraz-ui/molecules";
+} from "@drapeui/core/molecules";
 import {
   getCommandPaletteGroups,
   type AnimationSourceSearchItem,

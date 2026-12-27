@@ -14,7 +14,7 @@ export type BookmarkItem = {
 export const BOOKMARKS: BookmarkItem[] = [
   {
     id: "bookmark-poyraz-ui",
-    title: "Poyraz UI",
+    title: "Drape UI",
     href: TRACKED_EXTERNAL_HREFS.uiKit,
     description: {
       tr: "Bu portfolyoda kullanılan tasarım sistemi için bileşen dokümantasyonu ve örnekleri.",
@@ -24,8 +24,8 @@ export const BOOKMARKS: BookmarkItem[] = [
   },
   {
     id: "bookmark-reactive-switcher",
-    title: "Reactive Switcher",
-    href: "https://reactive-switcher.poyrazavsever.com",
+    title: "Drape Switcher",
+    href: "https://switcher.drapeui.com",
     description: {
       tr: "Ölçeklenebilir açık ve koyu mod kurulumu için tema değiştirici paket dokümantasyonu.",
       en: "Theme switching package docs for scalable light and dark mode setup.",

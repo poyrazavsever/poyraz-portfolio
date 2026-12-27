@@ -28,7 +28,7 @@ export const TRACKED_SOCIAL_HREFS = {
 } as const;
 
 export const TRACKED_EXTERNAL_HREFS = {
-  uiKit: "https://ui.poyrazavsever.com",
+  uiKit: "https://drapeui.com",
   weeksJs: "https://js.poyrazavsever.com",
   cvTr: "/tr/resume.pdf",
   cvEn: "/en/resume.pdf",

@@ -116,7 +116,7 @@ export function getMenuGroups(
           links: [
             { label: nav("animationResources"), href: "/animation-sources" },
             { label: "52 Weeks of JS", href: TRACKED_EXTERNAL_HREFS.weeksJs },
-            { label: "Poyraz UI", href: TRACKED_EXTERNAL_HREFS.uiKit },
+            { label: "Drape UI", href: TRACKED_EXTERNAL_HREFS.uiKit },
           ],
         },
       ],

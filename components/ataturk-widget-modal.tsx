@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Script from "next/script";
 import Image from "next/image";
-import { Modal, ModalContent, ModalTrigger, ModalTitle } from "poyraz-ui/molecules";
-import { Skeleton } from "poyraz-ui/atoms";
+import { Modal, ModalContent, ModalTrigger, ModalTitle } from "@drapeui/core/molecules";
+import { Skeleton } from "@drapeui/core/atoms";
 import { useLocale, useTranslations } from "next-intl";
 import type { ThemeMode } from "@/components/app-shell";
 

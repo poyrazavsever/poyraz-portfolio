@@ -31,11 +31,11 @@ He also shares what he learns. His videos and articles cover JavaScript, web dev
 
 ## Open source
 
-- [Copy Any UI](https://github.com/poyrazavsever/copy-any-ui): Copies a website block into a Next.js project, or applies a theme or any DESIGN.md to an existing app, in one command. Has 130 blocks and 90 themes and works with shadcn/ui, Tailwind CSS, daisyUI, MUI, Mantine, Bootstrap and more. Written in Rust. npm: `copy-any-ui`. Formerly called Drape UI.
-- [Poyraz UI](https://ui.poyrazavsever.com): A compact React component library, installable from npm or as source through a shadcn-compatible registry. npm: `poyraz-ui`. [Source](https://github.com/poyrazavsever/poyraz-ui)
+- [Copy Any UI](https://github.com/poyrazavsever/copy-any-ui): Copies a website block into a Next.js project, or applies a theme or any DESIGN.md to an existing app, in one command. Has 130 blocks and 90 themes and works with shadcn/ui, Tailwind CSS, daisyUI, MUI, Mantine, Bootstrap and more. Written in Rust. npm: `copy-any-ui`.
+- [Drape UI](https://drapeui.com): A compact React component library, installable from npm or as source through a shadcn-compatible registry. npm: `@drapeui/core`. Formerly called Poyraz UI. [Source](https://github.com/poyrazavsever/drape-ui)
 - [Better Payment](https://better-payment.czaylabs.com): One type-safe API for Turkish payment providers and banks, including iyzico, PayTR, Parampos and Sipay. Zero runtime dependencies. npm: `better-payment`. [Source](https://github.com/czaydev/better-payment)
-- [Reactive Image](https://github.com/poyrazavsever/reactive-image): React image components with interactive variants. npm: `reactive-image`
-- [Reactive Switcher](https://github.com/poyrazavsever/reactive-switcher): Theme switching for React and Tailwind CSS. npm: `reactive-switcher`
+- [Drape Image](https://image.drapeui.com): React image components with interactive variants. npm: `@drapeui/image`. [Source](https://github.com/poyrazavsever/drape-image)
+- [Drape Switcher](https://switcher.drapeui.com): Theme switching for React and Tailwind CSS. npm: `@drapeui/switcher`. [Source](https://github.com/poyrazavsever/drape-switcher)
 - [Neta](https://www.takeneta.com): A self-hosted workspace for freelancers: tasks, projects, clients and finance. [Source](https://github.com/poyrazavsever/neta)
 - [Tab Audio Relay](https://github.com/poyrazavsever/tab-audio-relay): A browser extension that pauses your music when a lesson plays and resumes it when the lesson stops.
 - [Mockup Factory](https://github.com/poyrazavsever/mockup-factory): Places screenshots into device mockups, entirely in the browser.

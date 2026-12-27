@@ -1,7 +1,7 @@
 @import "tailwindcss";
-@import "poyraz-ui/preset.css";
+@import "@drapeui/core/preset.css";
 
-@source "../node_modules/poyraz-ui/dist";
+@source "../node_modules/@drapeui/core/dist";
 
 /*
  * Design system
