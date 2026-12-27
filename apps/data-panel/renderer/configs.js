@@ -438,6 +438,7 @@ export const COLLECTION_CONFIGS = {
     fields: [
       { key: "id", label: "ID", required: true, placeholder: "youtube" },
       { key: "title", label: "Title", required: true, placeholder: "YouTube" },
+      { key: "logo", label: "Logo", required: true, placeholder: "/communities/youtube.svg" },
       {
         key: "timeline",
         label: "Timeline",

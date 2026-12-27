@@ -71,16 +71,16 @@ export function SiteNavbar({
   return (
     <>
       <div className="page-column">
-        <div className="flex h-14 items-center justify-between gap-4">
+        <div className="flex h-14 items-center justify-between gap-1 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2">
             <a
               href={YOUTUBE_SUBSCRIBE_HREF}
               target="_blank"
               rel="noreferrer"
               aria-label={menuT("subscribeYoutube")}
-              className="btn btn-sm btn-glow"
+              className="btn btn-sm btn-glow max-[360px]:px-2!"
             >
-              <Icon icon="mdi:youtube" width={18} height={18} aria-hidden="true" />
+              <Icon icon="mdi:youtube" className="max-[360px]:hidden" width={18} height={18} aria-hidden="true" />
               {menuT("subscribe")}
             </a>
             {topLinks.map((item) => (

@@ -18,9 +18,9 @@ export function LanguageSwitcher() {
           aria-pressed={locale === item}
           aria-label={item === "tr" ? "Türkçe" : "English"}
           onClick={() => {
-            if (locale !== item) router.replace(pathname, { locale: item });
+            if (locale !== item) router.replace(pathname + window.location.hash, { locale: item });
           }}
-          className={`inline-flex h-7 items-center gap-1 cursor-pointer rounded-[7px] px-1.5 transition-colors ${
+          className={`inline-flex h-7 items-center cursor-pointer gap-1 rounded-[7px] px-1 sm:px-1.5 transition-colors ${
             locale === item ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
           }`}
         >

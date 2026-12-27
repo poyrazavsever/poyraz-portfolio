@@ -67,7 +67,7 @@ export function SiteFooter() {
               <ArrowRight />
             </SmartLink>
           </div>
-          <ul className="flex flex-wrap gap-2.5 sm:max-w-[150px] sm:justify-end">
+          <ul className="flex flex-wrap gap-2 sm:max-w-[150px] sm:gap-2.5 sm:justify-end">
             {socials.map((item) => (
               <li key={item.id}>
                 <SmartLink
