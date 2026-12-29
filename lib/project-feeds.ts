@@ -40,6 +40,8 @@ type GithubRepoApi = {
   language: string | null;
   stargazers_count: number;
   updated_at: string;
+  archived: boolean;
+  fork: boolean;
 };
 
 type NpmSearchResponse = {
@@ -67,7 +69,7 @@ type GithubEventApi = {
 export async function getGithubRepos(): Promise<GithubRepo[]> {
   try {
     const response = await fetch(
-      `https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=12&type=owner`,
+      `https://api.github.com/users/${USERNAME}/repos?sort=pushed&per_page=40&type=owner`,
       {
         next: { revalidate: 1800 },
         headers: {
@@ -80,7 +82,12 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
     if (!response.ok) return [];
     const data = (await response.json()) as GithubRepoApi[];
 
-    return data.map((repo) => ({
+    // Archived repositories, forks and the profile README are not worth a row.
+    const active = data
+      .filter((repo) => !repo.archived && !repo.fork && repo.name !== USERNAME)
+      .slice(0, 12);
+
+    return active.map((repo) => ({
       id: repo.id,
       name: repo.name,
       htmlUrl: repo.html_url,

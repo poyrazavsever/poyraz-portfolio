@@ -15,6 +15,9 @@ const FOLDERS = [
   ...PROJECT_FOLDERS.filter((folder) => folder.slug !== "products"),
 ];
 
+/** Longer folders show their first projects here and the rest on their own page. */
+const FOLDER_PREVIEW = 5;
+
 function RepoRow({
   href,
   name,
@@ -64,32 +67,35 @@ export async function ProjectsContent() {
       <ProjectFolderTabs active="all" />
 
       <div className="mt-10 flex flex-col gap-20 sm:gap-24">
-        {FOLDERS.map((folder, folderIndex) => (
-          <section key={folder.slug} id={folder.slug}>
-            <SectionHeader
-              title={getLocalizedValue(folder.title, locale)}
-              href={getProjectFolderPath(folder.slug)}
-              linkLabel={t("openFolder")}
-            />
-            <div data-reveal-group className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
-              {folder.items.map((project, index) => {
-                // An odd list starts with a full-width project so no row is left half empty.
-                const wide = index === 0 && folder.items.length % 2 === 1;
-                return (
-                  <div key={project.id} className={wide ? "sm:col-span-2" : ""}>
-                    <ProjectCard
-                      project={project}
-                      wide={wide}
-                      priority={folderIndex === 0 && index === 0}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+        {FOLDERS.map((folder, folderIndex) => {
+          const items = folder.items.slice(0, FOLDER_PREVIEW);
+          return (
+            <section key={folder.slug} id={folder.slug}>
+              <SectionHeader
+                title={getLocalizedValue(folder.title, locale)}
+                href={getProjectFolderPath(folder.slug)}
+                linkLabel={t("openFolder")}
+              />
+              <div data-reveal-group className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+                {items.map((project, index) => {
+                  // An odd list starts with a full-width project so no row is left half empty.
+                  const wide = index === 0 && items.length % 2 === 1;
+                  return (
+                    <div key={project.id} className={wide ? "sm:col-span-2" : ""}>
+                      <ProjectCard
+                        project={project}
+                        wide={wide}
+                        priority={folderIndex === 0 && index === 0}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
 
-        <section id="open-source">
+        <section id="github">
           <SectionHeader
             title={t("contributions")}
             href={TRACKED_SOCIAL_HREFS.github}
