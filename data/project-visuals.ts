@@ -3,11 +3,15 @@
  * screenshot; backgrounds come from scripts/build-pixel-art.py.
  */
 export type ProjectVisual = {
-  /** window: one browser shot. phones: app screens. extension: logo and popup. */
-  layout: "window" | "window-phone" | "windows" | "phones" | "extension";
+  /**
+   * window: one browser shot. phones: app screens. extension: logo and popup.
+   * picture: an image that is not a page. video: a YouTube cover.
+   */
+  layout: "window" | "window-phone" | "windows" | "phones" | "extension" | "picture" | "video";
   shots: string[];
-  /** Extension only: logo from its repository and the popup's own ratio. */
+  /** Extension only: logo from its repository. */
   logo?: string;
+  /** Extension and picture: the image's own ratio. */
   ratio?: string;
 };
 
@@ -21,7 +25,6 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
   "tudi-daily": { layout: "window", shots: [shot("tudi-daily")] },
   neta: { layout: "window", shots: [shot("neta")] },
   ohhike: { layout: "window", shots: [shot("ohhike")] },
-  "ataturk-chronology": { layout: "window", shots: [shot("ataturk-chronology")] },
   "targiz-app": {
     layout: "phones",
     shots: [shot("targiz-app-2"), shot("targiz-app-1"), shot("targiz-app-3")],
@@ -50,6 +53,36 @@ export const PROJECT_VISUALS: Record<string, ProjectVisual> = {
     shots: [shot("restaurant-menu-1"), shot("restaurant-menu-2"), shot("restaurant-menu-3")],
   },
   "my-akademi-portfolio": { layout: "window", shots: [shot("my-akademi-portfolio")] },
+  "copy-any-ui": {
+    layout: "windows",
+    shots: [shot("copy-any-ui-restaurant"), shot("copy-any-ui-law")],
+  },
+  "life-mentor-agent": { layout: "window", shots: [shot("life-mentor-agent")] },
+  "brand-anything": { layout: "picture", shots: [shot("brand-anything")], ratio: "1598 / 1026" },
+  "landing-kit": {
+    layout: "window-phone",
+    shots: [shot("landing-kit"), shot("landing-kit-admin")],
+  },
+  yayvio: { layout: "window", shots: [shot("yayvio")] },
+  "commit-kingdom-tracker": {
+    layout: "picture",
+    shots: [shot("commit-kingdom-tracker")],
+    ratio: "16 / 9",
+  },
+  "better-payment": { layout: "window", shots: [shot("better-payment")] },
+  "drape-ui": { layout: "window", shots: [shot("drape-ui")] },
+  "drape-switcher": { layout: "window", shots: [shot("drape-switcher")] },
+  "drape-image": { layout: "window", shots: [shot("drape-image")] },
+  "opus-vs-astra": { layout: "video", shots: [shot("video-opus-vs-astra")] },
+  "what-is-an-api": { layout: "video", shots: [shot("video-what-is-an-api")] },
+  "supabase-youtube": { layout: "video", shots: [shot("video-supabase-youtube")] },
+  "cloudflare-video-demo": { layout: "video", shots: [shot("video-cloudflare-video-demo")] },
+  "sunucu-nedir": { layout: "video", shots: [shot("video-sunucu-nedir")] },
+  "tek-sunucuda-kac-proje": { layout: "video", shots: [shot("video-tek-sunucuda-kac-proje")] },
+  "cicd-video-demo": { layout: "video", shots: [shot("video-cicd-video-demo")] },
+  "supabase-notlar": { layout: "video", shots: [shot("video-supabase-notlar")] },
+  "frontend-testing": { layout: "video", shots: [shot("video-frontend-testing")] },
+  "edit-flow": { layout: "video", shots: [shot("video-edit-flow")] },
 };
 
 export function getPixelBackground(name: string) {

@@ -12,10 +12,11 @@ type ProjectVisualProps = {
   className?: string;
 };
 
-/** Address shown in the browser frame; repositories and design files get none. */
+/** Address shown in the browser frame; repositories, packages, videos and design files get none. */
 function getHost(projectId: string) {
   const href = ALL_PROJECTS.find((item) => item.id === projectId)?.href;
-  if (!href?.startsWith("http") || /github\.com|figma\.com/.test(href)) return undefined;
+  if (!href?.startsWith("http") || /github\.com|figma\.com|npmjs\.com|youtu\.be/.test(href))
+    return undefined;
   return new URL(href).hostname.replace(/^www\./, "");
 }
 
@@ -88,8 +89,18 @@ export function ProjectVisual({
             )}
             {visual.layout === "windows" && (
               <>
-                {browser(visual.shots[0], "top-[9%] left-[6%] w-[72%]")}
-                {browser(visual.shots[1], "top-[40%] right-[6%] w-[60%]")}
+                {browser(
+                  visual.shots[0],
+                  wide
+                    ? "top-[9%] left-[6%] w-[72%] sm:top-[10%] sm:w-[56%]"
+                    : "top-[9%] left-[6%] w-[72%]",
+                )}
+                {browser(
+                  visual.shots[1],
+                  wide
+                    ? "top-[40%] right-[6%] w-[60%] sm:top-[26%] sm:w-[50%]"
+                    : "top-[40%] right-[6%] w-[60%]",
+                )}
               </>
             )}
             {visual.layout === "phones" &&
@@ -99,6 +110,30 @@ export function ProjectVisual({
                   `w-[25%] ${["top-[24%] left-[8%]", "top-[11%] left-[37.5%]", "top-[24%] left-[67%]"][index]}`,
                 ),
               )}
+            {(visual.layout === "picture" || visual.layout === "video") && (
+              <span
+                className={`absolute left-1/2 block -translate-x-1/2 overflow-hidden rounded-[10px] bg-panel shadow-[0_0_0_1px_rgb(12_12_16/0.12),0_18px_30px_-14px_rgb(12_12_16/0.55)] ${
+                  wide ? "top-[14%] w-[84%] sm:top-[9%] sm:w-[70%]" : "top-[14%] w-[84%]"
+                }`}
+                style={{ aspectRatio: visual.ratio ?? "16 / 9" }}
+              >
+                <Image
+                  src={visual.shots[0]}
+                  alt=""
+                  fill
+                  sizes={sizes}
+                  preload={priority}
+                  className="object-cover"
+                />
+                {visual.layout === "video" ? (
+                  <span className="absolute right-2.5 bottom-2.5 grid h-8 w-11 place-items-center rounded-[9px] bg-black/75 text-white">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                      <path d="M8 5.2v13.6L19 12z" />
+                    </svg>
+                  </span>
+                ) : null}
+              </span>
+            )}
             {visual.layout === "extension" && (
               <div className="absolute inset-0 flex items-center justify-center gap-[7%] px-[6%]">
                 {visual.logo ? (

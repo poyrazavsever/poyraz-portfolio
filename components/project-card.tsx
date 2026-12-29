@@ -13,6 +13,13 @@ type ProjectCardProps = {
   detailed?: boolean;
 };
 
+/** Links that carry the platform's own name instead of "Visit site". */
+const LINK_NAMES = [
+  ["figma.com", "Figma"],
+  ["github.com", "GitHub"],
+  ["npmjs.com", "npm"],
+] as const;
+
 export function ProjectCard({ project, wide, priority, detailed }: ProjectCardProps) {
   const locale = useLocale();
   const t = useTranslations("Landing");
@@ -23,7 +30,12 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
   const main = caseStudy ?? project.href;
   const Heading = detailed ? "h2" : "h3";
   const visual = (
-    <ProjectVisual projectId={project.id} fallback={project.image} wide={wide} priority={priority} />
+    <ProjectVisual
+      projectId={project.id}
+      fallback={project.image}
+      wide={wide}
+      priority={priority}
+    />
   );
 
   return (
@@ -70,11 +82,14 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
               href={project.href}
               className={`btn btn-sm btn-nudge ${caseStudy ? "btn-quiet" : "btn-line"}`}
             >
-              {project.href.includes("figma.com")
-                ? "Figma"
-                : project.href.includes("github.com")
-                  ? "GitHub"
-                  : t("visit")}
+              {LINK_NAMES.find(([host]) => project.href?.includes(host))?.[1] ??
+                (project.href.includes("youtu.be") ? t("watch") : t("visit"))}
+              <ArrowOut />
+            </SmartLink>
+          ) : null}
+          {project.repo ? (
+            <SmartLink href={project.repo} className="btn btn-sm btn-quiet btn-nudge">
+              GitHub
               <ArrowOut />
             </SmartLink>
           ) : null}

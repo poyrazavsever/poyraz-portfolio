@@ -21,6 +21,8 @@ export type ProjectItem = {
     en: string;
   } | string;
   href?: string;
+  /** Shown as a GitHub button next to the main link. */
+  repo?: string;
   caseStudySlug?: string;
 };
 
@@ -206,6 +208,7 @@ export const EXTENSIONS: ProjectItem[] = [
       en: "A client-first Next.js tool architecture that runs its image-processing workflow entirely in the browser.",
     },
     href: TRACKED_EXTERNAL_HREFS.mockupFactory,
+    repo: "https://github.com/poyrazavsever/mockup-factory",
     description: {
       tr: "Görsellerin cihaz mockup’larına saniyeler içinde dönüştürüldüğü, tamamen tarayıcı üzerinde çalışan açık kaynak araç.",
       en: "An open-source tool running entirely in the browser that converts images into device mockups in seconds.",
@@ -300,28 +303,6 @@ export const PRODUCTS: ProjectItem[] = [
     description: {
       tr: "Masa başında çalışan geliştiriciler için aktivite, haftalık sağlık planı, beslenme ve kalori takibini bir araya getiren self-hosted uygulama.",
       en: "A self-hosted activity, weekly health planning, nutrition, and calorie tracking application for desk-bound developers.",
-    },
-  },
-  {
-    id: "ataturk-chronology",
-    title: {
-      tr: "Atatürk Kronolojisi",
-      en: "Atatürk Chronology",
-    },
-    badge: {
-      tr: "Açık Kaynak",
-      en: "Open Source",
-    },
-    image: "/projects/ataturk.webp",
-    technologies: ["React"],
-    architecture: {
-      tr: "React ile geliştirilen, kronoloji verisini etkileşimli bir zaman çizelgesi arayüzünde sunan istemci taraflı uygulama.",
-      en: "A client-side React application presenting chronology data through an interactive timeline interface.",
-    },
-    href: TRACKED_EXTERNAL_HREFS.ataturkChronology,
-    description: {
-      tr: "Açık kaynak katkıcısı olarak yer aldığım; Atatürk’ün hayatındaki önemli olayları, konuşmaları ve reformları etkileşimli bir zaman çizelgesiyle sunan web deneyimi.",
-      en: "An interactive timeline of key events, speeches, and reforms in Atatürk's life, to which I contributed as an open-source contributor.",
     },
   },
   {
