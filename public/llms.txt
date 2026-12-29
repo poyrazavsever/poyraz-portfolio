@@ -2,7 +2,7 @@
 
 > Ideas into products, products into stories. Poyraz Avsever is a full stack developer and technical content creator from Türkiye who builds mobile, web and AI products, and explains software and AI in plain language on YouTube, in a weekly newsletter and on social media.
 
-This file is a factual summary for AI assistants, search tools and anyone who wants the short version. Last updated: 2026-12-23. When this file and a linked page disagree, trust the linked page.
+This file is a factual summary for AI assistants, search tools and anyone who wants the short version. Last updated: 2026-12-29. When this file and a linked page disagree, trust the linked page.
 
 ## Quick facts
 
@@ -31,15 +31,22 @@ He also shares what he learns. His videos and articles cover JavaScript, web dev
 
 ## Open source
 
-- [Copy Any UI](https://github.com/poyrazavsever/copy-any-ui): Copies a website block into a Next.js project, or applies a theme or any DESIGN.md to an existing app, in one command. Has 130 blocks and 90 themes and works with shadcn/ui, Tailwind CSS, daisyUI, MUI, Mantine, Bootstrap and more. Written in Rust. npm: `copy-any-ui`.
+- [Copy Any UI](https://github.com/poyrazavsever/copy-any-ui): Copies a website block into a Next.js project, or applies a theme or any DESIGN.md to an existing app, in one command. Has over 400 blocks and 90 themes and works with shadcn/ui, Tailwind CSS, daisyUI, MUI, Mantine, Bootstrap and more. Written in Rust. npm: `copy-any-ui`. [Case study](https://www.poyrazavsever.com/en/projects/copy-any-ui)
+- [Life Mentor Agent](https://github.com/poyrazavsever/life-mentor-agent): A self-hosted AI mentor with a memory of plain Markdown notes. Claude, ChatGPT and Codex connect to it over MCP. Early beta. Formerly called Life Kernel.
+- [Brand Anything](https://github.com/poyrazavsever/brand-anything): Turns a short brief into a brand kit with logo, palette, type, print files, mockups and a brand book. Early alpha.
 - [Drape UI](https://drapeui.com): A compact React component library, installable from npm or as source through a shadcn-compatible registry. npm: `@drapeui/core`. Formerly called Poyraz UI. [Source](https://github.com/poyrazavsever/drape-ui)
 - [Better Payment](https://better-payment.czaylabs.com): One type-safe API for Turkish payment providers and banks, including iyzico, PayTR, Parampos and Sipay. Zero runtime dependencies. npm: `better-payment`. [Source](https://github.com/czaydev/better-payment)
-- [Drape Image](https://image.drapeui.com): React image components with interactive variants. npm: `@drapeui/image`. [Source](https://github.com/poyrazavsever/drape-image)
-- [Drape Switcher](https://switcher.drapeui.com): Theme switching for React and Tailwind CSS. npm: `@drapeui/switcher`. [Source](https://github.com/poyrazavsever/drape-switcher)
+- [Drape Image](https://image.drapeui.com): React image components with interactive variants. npm: `@drapeui/image`. Formerly called Reactive Image. [Source](https://github.com/poyrazavsever/drape-image)
+- [Drape Switcher](https://switcher.drapeui.com): Theme switching for React and Tailwind CSS. npm: `@drapeui/switcher`. Formerly called Reactive Switcher. [Source](https://github.com/poyrazavsever/drape-switcher)
 - [Neta](https://www.takeneta.com): A self-hosted workspace for freelancers: tasks, projects, clients and finance. [Source](https://github.com/poyrazavsever/neta)
+- [Landing Kit](https://github.com/poyrazavsever/landing-kit): Lets a business owner update a static landing page from a phone.
+- [Yayvio](https://github.com/ccreator-space/Yayvio): A self-hosted content calendar, sponsorship and payment tracker for creators.
+- [Commit Kingdom Tracker](https://github.com/poyrazavsever/commit-kingdom-tracker): The open source coding tracker behind Commit Kingdom.
 - [Tab Audio Relay](https://github.com/poyrazavsever/tab-audio-relay): A browser extension that pauses your music when a lesson plays and resumes it when the lesson stops.
 - [Mockup Factory](https://github.com/poyrazavsever/mockup-factory): Places screenshots into device mockups, entirely in the browser.
 - [52 Weeks of JS](https://js.poyrazavsever.com): A 52-week roadmap from AI-dependent coding to software engineering foundations. [Source](https://github.com/poyrazavsever/52-weeks-of-js)
+
+Demo projects built for videos, each with its source: https://www.poyrazavsever.com/en/projects/folders/youtube
 
 ## Technologies
 
