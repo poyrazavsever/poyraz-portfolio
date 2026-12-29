@@ -7,12 +7,16 @@ import {
   WORK_PROJECTS,
   type ProjectItem,
 } from "@/data/projects";
+import { DRAPE_PROJECTS, OPEN_SOURCE_PROJECTS, VIDEO_PROJECTS } from "@/data/open-source-projects";
 
 export type ProjectFolderSlug =
   | "work"
   | "products"
+  | "open-source"
+  | "drape"
   | "freelance"
   | "extensions"
+  | "youtube"
   | "designs"
   | "my-akademi";
 
@@ -58,6 +62,32 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
     items: PRODUCTS,
   },
   {
+    slug: "open-source",
+    icon: "mdi:source-branch",
+    title: {
+      tr: "Açık Kaynak",
+      en: "Open Source",
+    },
+    description: {
+      tr: "Kodunu herkese açtığım araçlar ve katkı verdiğim projeler.",
+      en: "Tools whose code I share openly, and projects I contribute to.",
+    },
+    items: OPEN_SOURCE_PROJECTS,
+  },
+  {
+    slug: "drape",
+    icon: "mdi:palette-swatch-outline",
+    title: {
+      tr: "Drape",
+      en: "Drape",
+    },
+    description: {
+      tr: "React için hazırladığım arayüz paketleri. Poyraz UI, Reactive Switcher ve Reactive Image artık Drape adıyla devam ediyor.",
+      en: "My interface packages for React. Poyraz UI, Reactive Switcher and Reactive Image now continue under the Drape name.",
+    },
+    items: DRAPE_PROJECTS,
+  },
+  {
     slug: "freelance",
     icon: "mdi:handshake-outline",
     title: {
@@ -82,6 +112,19 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Browser extensions and small tools that run in the browser.",
     },
     items: EXTENSIONS,
+  },
+  {
+    slug: "youtube",
+    icon: "mdi:youtube",
+    title: {
+      tr: "YouTube Projeleri",
+      en: "YouTube Projects",
+    },
+    description: {
+      tr: "YouTube videolarım için hazırladığım demo ve test projeleri. Videoyu izleyip kodu kendin deneyebilirsin.",
+      en: "Demo and test projects I built for my YouTube videos. Watch the video, then try the code yourself.",
+    },
+    items: VIDEO_PROJECTS,
   },
   {
     slug: "designs",

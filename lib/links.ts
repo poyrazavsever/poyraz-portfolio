@@ -29,6 +29,10 @@ export const TRACKED_SOCIAL_HREFS = {
 
 export const TRACKED_EXTERNAL_HREFS = {
   uiKit: "https://drapeui.com",
+  drapeSwitcher: "https://switcher.drapeui.com",
+  drapeImage: "https://image.drapeui.com",
+  copyAnyUi: "https://www.npmjs.com/package/copy-any-ui",
+  betterPayment: "https://better-payment.czaylabs.com",
   weeksJs: "https://js.poyrazavsever.com",
   cvTr: "/tr/resume.pdf",
   cvEn: "/en/resume.pdf",
@@ -38,7 +42,6 @@ export const TRACKED_EXTERNAL_HREFS = {
   ostimEmployment: "https://ostimistihdam.com",
   ostimForeignTrade: "https://ostimdisticaret.net",
   arcForeignTrade: "https://arcforeigntrade.com",
-  ataturkChronology: "https://ataturk-kronolojisi.org",
   mockupFactory: "https://mockup-factory-mu.vercel.app/",
   ohhike: "https://www.ohhike.com",
   neta: "https://www.takeneta.com",
@@ -172,7 +175,7 @@ export const YOUTUBE_SUBSCRIBE_HREF =
 export const TOP_ICON_LINKS = [
   {
     id: "ui-kit",
-    label: "UI Kit",
+    label: "Drape UI",
     href: TRACKED_EXTERNAL_HREFS.uiKit,
     icon: "mdi:palette-swatch-outline",
     external: true,

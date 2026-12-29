@@ -83,9 +83,13 @@ export function getMenuGroups(
       match: ["/projects"],
       columns: [
         folderColumn("products", "commit-kingdom"),
-        folderColumn("work", "ostim-foreign-trade"),
-        folderColumn("freelance", "bowl-bar", [folderLink("my-akademi")]),
+        folderColumn("open-source", "copy-any-ui", [folderLink("drape")]),
+        folderColumn("work", "ostim-foreign-trade", [
+          folderLink("freelance"),
+          folderLink("my-akademi"),
+        ]),
         folderColumn("extensions", "shortcut-injector", [
+          folderLink("youtube"),
           folderLink("designs"),
           { label: t("allProjects"), href: "/projects" },
         ]),
