@@ -47,7 +47,7 @@ function Figure({
 }: {
   screenshot: Screenshot;
   projectId: string;
-  url: string;
+  url?: string;
   openLabel: string;
   compact?: boolean;
 }) {
@@ -105,7 +105,10 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
     namespace: "ProjectCaseStudy",
   });
 
-  const url = new URL(project.liveUrl).hostname.replace(/^www\./, "");
+  const isPackage = project.liveUrl.includes("npmjs.com");
+  const url = isPackage
+    ? undefined
+    : new URL(project.liveUrl).hostname.replace(/^www\./, "");
   // Three screenshots break up the text, the rest stay in the gallery. The home
   // page goes last because the cover above already shows it.
   const [home, ...inner] = project.screenshots;
@@ -154,7 +157,7 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
             rel="noopener noreferrer"
             className="btn btn-glow btn-nudge"
           >
-            {t("liveDemo")}
+            {isPackage ? "npm" : t("liveDemo")}
             <ArrowOut />
           </a>
           {project.sourceUrl ? (

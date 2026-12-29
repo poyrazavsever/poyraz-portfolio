@@ -1208,6 +1208,185 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
     },
   },
   {
+    slug: "copy-any-ui",
+    projectId: "copy-any-ui",
+    image: "/projects/case-studies/copy-any-ui/law.webp",
+    liveUrl: TRACKED_EXTERNAL_HREFS.copyAnyUi,
+    sourceUrl: "https://github.com/poyrazavsever/copy-any-ui",
+    applicationCategory: "DeveloperApplication",
+    technologies: ["Rust", "npm", "React", "Next.js", "CSS Modules", "Tailwind CSS", "shadcn/ui"],
+    title: { tr: "Copy Any UI", en: "Copy Any UI" },
+    eyebrow: { tr: "Açık kaynak komut satırı aracı", en: "Open source command-line tool" },
+    summary: {
+      tr: "Beğendiğin tasarımı tek komutla projene kopyalayan açık kaynak araç. 400'den fazla hazır blok ve 90 tema içeriyor, on farklı UI kitiyle çalışıyor.",
+      en: "An open source tool that copies a design you like into your project with one command. It has over 400 ready blocks and 90 themes and works with ten UI kits.",
+    },
+    role: { tr: "Fikir, tasarım ve geliştirme", en: "Idea, design and development" },
+    team: { tr: "Kişisel proje, dışarıdan katkıya açık", en: "Personal project, open to contributors" },
+    context: { tr: "npm'de yayında, MIT lisanslı", en: "Published on npm, MIT licensed" },
+    overview: {
+      tr: [
+        "İki ana komutu var. “add” komutu bir landing sayfasını, dashboard'u, hero'yu ya da tek bir bölümü kodu ve görselleriyle projeye kopyalıyor. “apply” ise var olan uygulamanın renklerini, yazı tiplerini, köşelerini ve hareketini seçtiğin tasarıma göre değiştiriyor.",
+        "Bloklar Next.js projesine doğrudan giriyor. Vue, Svelte, Astro ya da düz HTML kullanan projelerde araç, kaynağı ve ne yapılacağını anlatan bir dosyayı bırakıyor. Kodlama ajanı bloğu o projenin kendi diliyle yeniden yazıyor.",
+      ],
+      en: [
+        "It has two main commands. “add” copies a landing page, a dashboard, a hero or a single section into the project with its code and pictures. “apply” changes the colours, fonts, corners and motion of an existing app to match the design you pick.",
+        "Blocks drop straight into a Next.js project. In Vue, Svelte, Astro or plain HTML projects the tool leaves the source and a file explaining the job, and a coding agent rebuilds the block in that project's own framework.",
+      ],
+    },
+    problem: {
+      tr: "Beğendiğin bir tasarımı kendi projene taşımak çoğu zaman renkleri tek tek kopyalamak, yazı tipi aramak ve bileşenleri baştan yazmak demek. Her UI kitinin değişken adları da farklı olduğu için aynı tema bir projeden diğerine olduğu gibi geçmiyor.",
+      en: "Bringing a design you like into your own project often means copying colours one by one, hunting for fonts and rewriting components. Every UI kit also names its variables differently, so a theme doesn't move from one project to another as it is.",
+    },
+    constraints: {
+      tr: [
+        "Uygulamaya tasarımdan başka bir bağımlılık eklememek",
+        "Var olan bileşenlere dokunmamak",
+        "Açık ve koyu modda okunabilir kontrast",
+        "Yapılan değişikliğin tek komutla geri alınabilmesi",
+        "React dışındaki projelerde de işe yaraması",
+      ],
+      en: [
+        "Adding nothing to the app but the design",
+        "Leaving existing components untouched",
+        "Readable contrast in light and dark mode",
+        "Undoing a change with one command",
+        "Staying useful in projects that don't use React",
+      ],
+    },
+    decisions: [
+      {
+        title: { tr: "Rust ile tek program", en: "One program in Rust" },
+        description: {
+          tr: "Araç küçük, tek dosyalık bir program. npx ile kurulum yapmadan çalışıyor. Node.js kullanmayanlar programı doğrudan indirebiliyor.",
+          en: "The tool is one small program. It runs through npx without an install, and people without Node.js can download it directly.",
+        },
+      },
+      {
+        title: { tr: "Kitin kendi değişkenleri", en: "The kit's own variables" },
+        description: {
+          tr: "Araç projedeki UI kitini buluyor ve temayı o kitin zaten okuduğu değişkenlere yazıyor. shadcn/ui, daisyUI, Mantine, MUI, Chakra UI ve Bootstrap desteklenenler arasında.",
+          en: "The tool finds the project's UI kit and writes the theme into the variables that kit already reads. shadcn/ui, daisyUI, Mantine, MUI, Chakra UI and Bootstrap are among those supported.",
+        },
+      },
+      {
+        title: { tr: "Tasarım kaynağı DESIGN.md", en: "DESIGN.md as the source" },
+        description: {
+          tr: "Temalar DESIGN.md biçiminde tutuluyor. Galerideki 90 tasarımın yanında kendi dosyanı ya da herkese açık bir bağlantıyı da verebiliyorsun.",
+          en: "Themes use the DESIGN.md format. Besides the 90 designs in the gallery, you can point it at your own file or any public link.",
+        },
+      },
+      {
+        title: { tr: "Diğer framework'lerde ajan", en: "An agent for other frameworks" },
+        description: {
+          tr: "Her framework için ayrı sürüm tutmak yerine blok, bir talimat dosyasıyla geliyor. Claude Code, Cursor ya da Codex bloğu projenin kendi yapısına göre yazıyor.",
+          en: "Instead of keeping a version for every framework, a block ships with an instruction file. Claude Code, Cursor or Codex writes it the way the project is built.",
+        },
+      },
+    ],
+    designProcess: {
+      tr: "Bloklar şablon gibi durmasın diye her birinin kendi konusu, görselleri ve hareketi var: bir hukuk bürosu, bir çiçekçi, bir müzik festivali. Kopyaladıktan sonra kod tamamen projeye ait oluyor.",
+      en: "Each block has its own subject, pictures and motion so it doesn't feel like a template: a law office, a florist, a music festival. Once copied, the code belongs to the project.",
+    },
+    designSteps: {
+      tr: [
+        "Galeriden bloğu ya da temayı seçme",
+        "Temayı uygulamadan önce farkı --dry-run ile görme",
+        "Tek komutla projeye ekleme",
+        "Gerekirse undo ile önceki hâle dönme",
+      ],
+      en: [
+        "Pick a block or theme from the gallery",
+        "Preview a theme's changes with --dry-run",
+        "Add it to the project with one command",
+        "Go back with undo if needed",
+      ],
+    },
+    challenge: {
+      tr: "Bir tasarım dosyası her rengi tanımlamıyor. Çoğunda koyu mod yok, bazı renk çiftleri de okunacak kadar kontrast vermiyor. Aynı tasarımın on farklı kitte tutarlı görünmesi gerekiyordu.",
+      en: "A design file doesn't define every colour. Many have no dark mode, and some colour pairs don't have enough contrast to read. The same design also had to look consistent across ten different kits.",
+    },
+    solution: {
+      tr: "Araç eksik renkleri tasarımın kendi paletinden türetiyor ve diğer modu da oradan kuruyor. Metin çiftleri WCAG AA oranına (4.5:1) ulaşmıyorsa yalnızca rengin açıklığını değiştiriyor ve neyi değiştirdiğini söylüyor.",
+      en: "The tool derives missing colours from the design's own palette and builds the other mode from it too. When a text pair falls short of WCAG AA (4.5:1), it shifts only the colour's lightness and says what it changed.",
+    },
+    results: [
+      {
+        value: "400+",
+        label: { tr: "Hazır blok", en: "Ready blocks" },
+        description: {
+          tr: "Landing sayfaları, dashboard'lar, hero'lar, oyun ekranları ve tek tek bölümler.",
+          en: "Landing pages, dashboards, heroes, game screens and single sections.",
+        },
+      },
+      {
+        value: "90",
+        label: { tr: "Tema", en: "Themes" },
+        description: {
+          tr: "Her biri açık ve koyu modda kontrast kontrolünden geçiyor.",
+          en: "Each one passes the contrast checks in light and dark mode.",
+        },
+      },
+      {
+        value: "10",
+        label: { tr: "UI kiti", en: "UI kits" },
+        description: {
+          tr: "Hiç kit kullanmayan projelerde düz CSS değişkenleriyle çalışıyor.",
+          en: "Projects without a kit get plain CSS variables.",
+        },
+      },
+    ],
+    metricsNote: {
+      tr: "Sayılar projenin README dosyasından (Aralık 2026). Yeni bloklar eklendikçe artıyor.",
+      en: "The numbers come from the project's README (December 2026) and grow as new blocks are added.",
+    },
+    screenshotAlt: {
+      tr: "Copy Any UI hukuk bürosu bloğu",
+      en: "Copy Any UI law office block",
+    },
+    screenshots: [
+      {
+        src: "/projects/case-studies/copy-any-ui/law.webp",
+        width: 1660,
+        height: 934,
+        alt: { tr: "Hukuk bürosu landing sayfası", en: "Law office landing page" },
+        caption: { tr: "npx copy-any-ui add law", en: "npx copy-any-ui add law" },
+      },
+      {
+        src: "/projects/case-studies/copy-any-ui/festival.webp",
+        width: 1660,
+        height: 934,
+        alt: { tr: "Müzik festivali landing sayfası", en: "Music festival landing page" },
+        caption: { tr: "npx copy-any-ui add festival", en: "npx copy-any-ui add festival" },
+      },
+      {
+        src: "/projects/case-studies/copy-any-ui/furniture.webp",
+        width: 1660,
+        height: 934,
+        alt: { tr: "Mobilya mağazası landing sayfası", en: "Furniture shop landing page" },
+        caption: { tr: "npx copy-any-ui add furniture", en: "npx copy-any-ui add furniture" },
+      },
+      {
+        src: "/projects/case-studies/copy-any-ui/florist.webp",
+        width: 1660,
+        height: 934,
+        alt: { tr: "Çiçekçi landing sayfası", en: "Florist landing page" },
+        caption: { tr: "npx copy-any-ui add florist", en: "npx copy-any-ui add florist" },
+      },
+      {
+        src: "/projects/case-studies/copy-any-ui/vet.webp",
+        width: 1660,
+        height: 934,
+        alt: { tr: "Veteriner landing sayfası", en: "Vet landing page" },
+        caption: { tr: "npx copy-any-ui add vet", en: "npx copy-any-ui add vet" },
+      },
+    ],
+    sourceNote: {
+      tr: "Kodun tamamı GitHub'da, MIT lisansıyla açık.",
+      en: "All of the code is open on GitHub under the MIT license.",
+    },
+  },
+  {
     slug: "commit-kingdom",
     projectId: "commit-kingdom",
     image: "/projects/commitkingdom.png",
