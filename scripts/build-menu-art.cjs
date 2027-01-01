@@ -1,5 +1,5 @@
 /**
- * Renders the two "Accounts" visuals of the mega menu: glossy app tiles over
+ * Renders the "Accounts" and "Content" visuals of the menus: glossy app tiles over
  * the site's pixel art. Usage: node scripts/build-menu-art.cjs
  */
 const fs = require("node:fs");
@@ -20,6 +20,16 @@ const ART = {
       ["ic:baseline-tiktok", "#2b2b30,#050506", "fff", 80, 32, 138, 12],
       ["ri:twitter-x-fill", "#34343a,#0b0b0d", "fff", 23, 82, 112, 9],
       ["mdi:linkedin", "#2d8be0,#0a5cab", "fff", 78, 80, 118, -9],
+    ],
+  },
+  writing: {
+    background: "supabase-youtube",
+    tiles: [
+      ["lucide:pen-line", "#ffffff,#dedee3", "111", 50, 50, 210, -6],
+      ["simple-icons:substack", "#ff8a4c,#f2570f", "fff", 20, 32, 128, -12],
+      ["lucide:rss", "#ffb347,#f26b0f", "fff", 80, 34, 128, 12],
+      ["bi:medium", "#34343a,#0b0b0d", "fff", 22, 82, 116, 9],
+      ["lucide:newspaper", "#3f86ff,#0f4fe0", "fff", 78, 81, 118, -9],
     ],
   },
   code: {
