@@ -31,7 +31,7 @@ const PANE_SIZE: Record<number, { width: string; card: string }> = {
 
 const EXTENSION_LOGOS = Object.values(PROJECT_VISUALS).flatMap((visual) => visual.logo ?? []);
 
-function CardArt({ card }: { card: MenuCard }) {
+export function CardArt({ card }: { card: MenuCard }) {
   if (card.kind === "photo") {
     return (
       <>

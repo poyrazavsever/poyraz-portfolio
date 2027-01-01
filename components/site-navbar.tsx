@@ -4,11 +4,12 @@ import { Icon } from "@iconify/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import type { ThemeMode } from "@/components/app-shell";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MegaMenu } from "@/components/mega-menu";
+import { MobileMenu } from "@/components/mobile-menu";
 import { SmartLink } from "@/components/ui/primitives";
 import type { AnimationSourceSearchItem } from "@/lib/command-palette-links";
 import { getResumeHref, YOUTUBE_SUBSCRIBE_HREF } from "@/lib/links";
@@ -55,18 +56,7 @@ export function SiteNavbar({
     { id: "cv", href: getResumeHref(locale), label: t("resume"), icon: "lucide:file-text" },
   ];
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [mobileOpen]);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   return (
     <>
@@ -129,7 +119,6 @@ export function SiteNavbar({
             brand={
               <Link
                 href="/"
-                onClick={() => setMobileOpen(false)}
                 aria-label={t("home")}
                 className="flex size-9 shrink-0 items-center justify-center max-md:mr-auto"
               >
@@ -173,83 +162,25 @@ export function SiteNavbar({
                   type="button"
                   aria-expanded={mobileOpen}
                   aria-controls="mobile-menu"
-                  aria-label={mobileOpen ? menuT("close") : t("menu")}
-                  onClick={() => setMobileOpen((value) => !value)}
+                  aria-label={t("menu")}
+                  onClick={() => setMobileOpen(true)}
                   className="btn btn-icon btn-quiet md:hidden"
                 >
-                  <Icon icon={mobileOpen ? "lucide:x" : "lucide:menu"} width={19} height={19} />
+                  <Icon icon="lucide:menu" width={19} height={19} />
                 </button>
               </div>
             }
           />
-
-          {mobileOpen ? (
-            <div
-              id="mobile-menu"
-              className="mt-2 max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain rounded-[14px] border border-line bg-background px-4 pb-4 md:hidden"
-            >
-              {groups.map((group) => (
-                <details key={group.id} name="mobile-menu" className="group border-b border-line">
-                  <summary className="flex h-13 cursor-pointer list-none items-center justify-between text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
-                    {group.label}
-                    <Icon
-                      icon="lucide:chevron-down"
-                      width={17}
-                      height={17}
-                      className="text-muted-foreground transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-5 pb-5">
-                    {group.columns.map((column) => (
-                      <div key={column.id} className="min-w-0">
-                        <SmartLink
-                          href={column.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="block py-1 text-[14px] font-semibold text-foreground no-underline"
-                        >
-                          {column.title}
-                        </SmartLink>
-                        {column.links.map((link) => (
-                          <SmartLink
-                            key={`${link.label}-${link.href}`}
-                            href={link.href}
-                            onClick={() => setMobileOpen(false)}
-                            className="block py-1.5 text-[14px] leading-snug text-muted-foreground no-underline"
-                          >
-                            {link.label}
-                          </SmartLink>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              ))}
-              <Link
-                href="/contact"
-                onClick={() => setMobileOpen(false)}
-                className="flex h-13 items-center border-b border-line text-[16px] font-semibold text-foreground no-underline"
-              >
-                {t("contact")}
-              </Link>
-              <div className="flex flex-wrap gap-2 pt-4">
-                {topLinks.map((item) => (
-                  <SmartLink key={item.id} href={item.href} className="btn btn-sm btn-line">
-                    <Icon
-                      icon={item.icon}
-                      width={14}
-                      height={14}
-                      className="text-primary"
-                      aria-hidden="true"
-                    />
-                    {item.label}
-                  </SmartLink>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
       </header>
 
+      <MobileMenu
+        open={mobileOpen}
+        onClose={closeMobile}
+        groups={groups}
+        pathname={pathname}
+        topLinks={topLinks}
+      />
       <SearchCommand
         open={searchOpen}
         onOpenChange={setSearchOpen}

@@ -29,6 +29,8 @@ export type MenuGroup = {
   /** Paths that light this item up in the bar. */
   match: string[];
   columns: MenuColumn[];
+  /** Art of the phone menu tile, when it differs from the first column's. */
+  tile?: MenuCard;
 };
 
 type Translate = (key: string) => string;
@@ -100,6 +102,7 @@ export function getMenuGroups(
       label: nav("content"),
       href: "/blog",
       match: ["/blog", "/agenda", "/animation-sources"],
+      tile: photo("/menu/writing.webp"),
       columns: [
         {
           id: "blog",

@@ -1,0 +1,101 @@
+/* Native dialog: it lives in the top layer, so opening it never moves the page. */
+.dialog {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--poyraz-background);
+  color: var(--poyraz-foreground);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.22s ease, transform 0.32s var(--ease), display 0.32s allow-discrete,
+    overlay 0.32s allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* Only very short screens (a phone on its side) ever need this. */
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 20px max(16px, env(safe-area-inset-bottom));
+  background: var(--poyraz-background);
+  transition: transform 0.42s var(--ease), opacity 0.3s ease, visibility 0s;
+}
+
+.view[inert] {
+  visibility: hidden;
+  transition: transform 0.42s var(--ease), opacity 0.3s ease, visibility 0s 0.42s;
+}
+
+.root[inert] {
+  opacity: 0;
+  transform: translateX(-22%);
+}
+
+.detail[inert] {
+  transform: translateX(100%);
+}
+
+.thumb {
+  height: clamp(54px, 13dvh, 116px);
+}
+
+.tab {
+  transition: opacity 0.2s ease;
+}
+
+.tab[aria-selected="false"] {
+  opacity: 0.55;
+}
+
+.tab[aria-selected="true"] .thumb {
+  outline: 2px solid var(--poyraz-primary);
+  outline-offset: 2px;
+}
+
+.row {
+  animation: row-in 0.34s var(--ease) both;
+  animation-delay: calc(var(--i) * 24ms);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .view,
+  .view[inert],
+  .tab {
+    transition: none;
+  }
+
+  .row {
+    animation: none;
+  }
+}
