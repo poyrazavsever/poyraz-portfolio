@@ -77,7 +77,8 @@
     "timelineLabel": "Zaman Çizelgesi:",
     "linkLabel": "Bağlantı:",
     "focusLabel": "Odak:",
-    "backToAbout": "<- Hakkımda'ya dön"
+    "backToAbout": "<- Hakkımda'ya dön",
+    "faqTitle": "Kısa sorular, kısa cevaplar"
   },
   "Projects": {
     "sections": {
@@ -128,7 +129,12 @@
     "screenshots": "Ekran görüntüleri",
     "openScreenshot": "Tam boyutta aç",
     "technologies": "Kullanılan teknolojiler",
-    "repository": "Kaynak kod durumu"
+    "repository": "Kaynak kod durumu",
+    "timeline": "Zaman çizelgesi",
+    "limits": "Şu an yapmadıkları",
+    "period": "Tarih",
+    "ongoing": "sürüyor",
+    "watchVideo": "Videoyu izle"
   },
   "Blog": {
     "recentPosts": "Son Yazılar",
@@ -213,12 +219,12 @@
   },
   "Seo": {
     "home": {
-      "title": "Poyraz Avsever | Portfolyo",
-      "description": "Poyraz Avsever, Omedya'da çalışan full-stack geliştirici ve teknoloji içerik üreticisi. Projeleri, yazıları ve videoları bu sitede."
+      "title": "Poyraz Avsever | Full-Stack Geliştirici ve İçerik Üreticisi",
+      "description": "Poyraz Avsever, Omedya'da çalışan full-stack geliştirici ve teknoloji içerik üreticisi. Projelerini, yazılarını ve videolarını burada topluyor."
     },
     "about": {
-      "title": "Hakkımda",
-      "description": "Poyraz Avsever kimdir? Deneyimi, eğitimi, sertifikaları ve topluluk çalışmaları."
+      "title": "Hakkımda: Deneyim, Eğitim ve Sertifikalar",
+      "description": "Poyraz Avsever kimdir? Omedya'daki işi, yazılım mühendisliği eğitimi, sertifikaları, referansları ve topluluk çalışmaları."
     },
     "references": {
       "title": "Referanslar",
@@ -229,16 +235,16 @@
       "description": "Poyraz Avsever'in yer aldığı topluluklar, düzenlediği etkinlikler ve gönüllülük çalışmaları."
     },
     "blog": {
-      "title": "Blog",
-      "description": "Frontend, JavaScript, web mimarisi, kullanıcı deneyimi ve yazılım geliştirme üzerine teknik yazılar."
+      "title": "Blog: Yazılım ve Web Geliştirme Yazıları",
+      "description": "Poyraz Avsever'in JavaScript, React, Git, sistem tasarımı ve yapay zekâ araçları üzerine sade bir dille yazdığı Türkçe teknik yazılar."
     },
     "projects": {
-      "title": "Projeler",
-      "description": "Poyraz Avsever'in web uygulamaları, mobil ürünleri, açık kaynak araçları, tarayıcı eklentileri ve tasarımları."
+      "title": "Projeler: Ürünler, Açık Kaynak ve Müşteri İşleri",
+      "description": "Poyraz Avsever'in ürünleri, açık kaynak araçları ve müşteri işleri. Her projenin mimarisi, tarihçesi ve ekran görüntüleri kendi sayfasında."
     },
     "gallery": {
       "title": "Galeri",
-      "description": "Poyraz Avsever'in etkinlik, sunum, proje ve topluluk çalışmalarından seçilmiş görseller."
+      "description": "Poyraz Avsever'in konuştuğu ve düzenlediği etkinliklerden, sunumlardan, projelerden ve topluluk buluşmalarından seçilmiş fotoğraflar."
     },
     "technologies": {
       "title": "Kullandığım Teknolojiler",
@@ -250,7 +256,7 @@
     },
     "contact": {
       "title": "İletişim",
-      "description": "Proje, iş birliği ve profesyonel iletişim için Poyraz Avsever'e e-posta veya sosyal medya üzerinden ulaşın."
+      "description": "Proje, iş birliği veya sponsorluk için Poyraz Avsever'e ulaş. E-posta adresi ve sosyal medya hesapları bu sayfada."
     }
   },
   "Metadata": {
@@ -323,7 +329,11 @@
     "visit": "Siteyi aç",
     "watch": "Videoyu izle",
     "intro": "Ben Poyraz, <b>Omedya'da full-stack geliştiriciyim.</b> Ekiplerle ve tek başıma ürünler geliştirip yayına alıyorum. Nasıl yaptığımı da YouTube'da 10.000'den fazla kişiye sade bir dille anlatıyorum.",
-    "aboutCta": "Beni tanı",
-    "projectsCta": "Projelerime bak"
+    "projectsCta": "Projelerime bak",
+    "details": "Detaylar",
+    "askPrompt": "Poyraz Avsever kimdir? Projelerini, deneyimini ve ürettiği içerikleri kısaca anlat. Kaynak olarak https://www.poyrazavsever.com ve https://www.poyrazavsever.com/llms.txt adreslerine bak.",
+    "askChatgpt": "ChatGPT'ye sor",
+    "askGemini": "Gemini'ye sor",
+    "askClaude": "Claude'a sor"
   }
 }

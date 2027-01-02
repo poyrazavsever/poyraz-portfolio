@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Icon } from "@iconify/react";
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { BrowserFrame, PhoneFrame } from "@/components/device-frame";
 import { ProjectVisual } from "@/components/project-visual";
@@ -51,7 +52,9 @@ function Figure({
   openLabel: string;
   compact?: boolean;
 }) {
-  const isPhone = screenshot.width < 900 && screenshot.height > screenshot.width * 1.5;
+  const isPhone =
+    screenshot.frame === "phone" ||
+    (!screenshot.frame && screenshot.width < 900 && screenshot.height > screenshot.width * 1.5);
   const sizes = compact ? "(max-width: 640px) 80vw, 350px" : "(max-width: 880px) 84vw, 660px";
 
   return (
@@ -77,6 +80,23 @@ function Figure({
               sizes="260px"
               className="mx-auto mt-[7%] w-[34%]"
             />
+          ) : screenshot.frame === "plain" ? (
+            <span
+              className={`relative block overflow-hidden rounded-[10px] bg-panel shadow-[0_0_0_1px_rgb(12_12_16/0.12),0_18px_30px_-14px_rgb(12_12_16/0.55)] ${
+                compact
+                  ? "mx-auto mt-[9%] w-[84%]"
+                  : "mx-auto mt-[9%] w-[84%] sm:mt-[4%] sm:w-[74%]"
+              }`}
+              style={{ aspectRatio: `${screenshot.width} / ${screenshot.height}` }}
+            >
+              <Image
+                src={screenshot.src}
+                alt={screenshot.alt}
+                fill
+                sizes={sizes}
+                className="object-cover"
+              />
+            </span>
           ) : (
             <BrowserFrame
               src={screenshot.src}
@@ -99,20 +119,36 @@ function Figure({
   );
 }
 
+/** "2026-12" becomes a month, "2026-12-09" a full date. */
+function formatDate(value: string, locale: string, style: "long" | "short" = "long") {
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
+    day: value.length > 7 ? "numeric" : undefined,
+    month: style,
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(value.length > 7 ? value : `${value}-01`));
+}
+
 export async function ProjectCaseStudyContent({ project }: { project: ProjectCaseStudy }) {
   const t = await getTranslations({
     locale: project.locale,
     namespace: "ProjectCaseStudy",
   });
 
-  const isPackage = project.liveUrl.includes("npmjs.com");
-  const url = isPackage
-    ? undefined
-    : new URL(project.liveUrl).hostname.replace(/^www\./, "");
-  // Three screenshots break up the text, the rest stay in the gallery. The home
-  // page goes last because the cover above already shows it.
+  const { liveUrl } = project;
+  const liveName = liveUrl?.includes("npmjs.com")
+    ? "npm"
+    : liveUrl?.includes("figma.com")
+      ? "Figma"
+      : null;
+  const url = liveUrl && !liveName ? new URL(liveUrl).hostname.replace(/^www\./, "") : undefined;
+  // Full studies: three screenshots break up the text and the rest stay in the
+  // gallery. Their home page goes last because the cover above already shows it.
   const [home, ...inner] = project.screenshots;
-  const [afterOverview, afterDecisions, afterSolution, ...gallery] = [...inner, home];
+  const [afterOverview, afterDecisions, ...others] = project.compact
+    ? project.screenshots
+    : [...inner, home];
+  const [afterSolution, ...gallery] = project.compact ? [undefined, ...others] : others;
   const figure = (screenshot: Screenshot | undefined, compact = false) =>
     screenshot ? (
       <Figure
@@ -138,9 +174,31 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
         project.team
       ),
     },
-    { icon: "lucide:compass", label: t("context"), value: project.context },
+    ...(project.compact
+      ? []
+      : [{ icon: "lucide:compass", label: t("context"), value: project.context }]),
+    ...(project.start
+      ? [
+          {
+            icon: "lucide:calendar-days",
+            label: t("period"),
+            value:
+              project.start === project.end
+                ? formatDate(project.start, project.locale)
+                : `${formatDate(project.start, project.locale)} – ${
+                    project.end ? formatDate(project.end, project.locale) : t("ongoing")
+                  }`,
+          },
+        ]
+      : []),
     { icon: "lucide:layers", label: t("technologies"), value: project.technologies.join(", ") },
   ];
+
+  const links = [
+    { label: liveName ?? t("liveDemo"), href: liveUrl },
+    { label: t("watchVideo"), href: project.videoUrl },
+    { label: t("sourceCode"), href: project.sourceUrl },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href));
 
   return (
     <article>
@@ -151,30 +209,22 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
       >
         <p className="mt-3 text-[14px] text-muted-foreground">{project.eyebrow}</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-glow btn-nudge"
-          >
-            {isPackage ? "npm" : t("liveDemo")}
-            <ArrowOut />
-          </a>
-          {project.sourceUrl ? (
+          {links.map((link, index) => (
             <a
-              href={project.sourceUrl}
+              key={link.href}
+              href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-line btn-nudge"
+              className={`btn btn-nudge ${index === 0 ? "btn-glow" : "btn-line"}`}
             >
-              {t("sourceCode")}
+              {link.label}
               <ArrowOut />
             </a>
-          ) : null}
+          ))}
         </div>
       </PageHeader>
 
-      <div className="enter" style={{ "--i": 4 } as CSSProperties}>
+      <div data-project-cover className="enter" style={{ "--i": 4 } as CSSProperties}>
         <ProjectVisual projectId={project.projectId} fallback={project.image} wide priority />
       </div>
 
@@ -205,27 +255,29 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
 
         {figure(afterOverview)}
 
-        <Section icon="lucide:puzzle" title={t("problemConstraints")}>
-          <p className={BODY}>{project.problem}</p>
-          <h3 className="mt-7 text-[15px] font-semibold">{t("constraints")}</h3>
-          <ul className="mt-3 grid gap-2.5">
-            {project.constraints.map((item) => (
-              <li
-                key={item}
-                className="flex gap-3 rounded-[12px] bg-panel px-4 py-3 text-[15px] leading-[1.6] text-foreground/85"
-              >
-                <Icon
-                  icon="lucide:lock-keyhole"
-                  width={16}
-                  height={16}
-                  className="mt-1 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </Section>
+        {project.problem && project.constraints ? (
+          <Section icon="lucide:puzzle" title={t("problemConstraints")}>
+            <p className={BODY}>{project.problem}</p>
+            <h3 className="mt-7 text-[15px] font-semibold">{t("constraints")}</h3>
+            <ul className="mt-3 grid gap-2.5">
+              {project.constraints.map((item) => (
+                <li
+                  key={item}
+                  className="flex gap-3 rounded-[12px] bg-panel px-4 py-3 text-[15px] leading-[1.6] text-foreground/85"
+                >
+                  <Icon
+                    icon="lucide:lock-keyhole"
+                    width={16}
+                    height={16}
+                    className="mt-1 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
 
         <Section icon="lucide:network" title={t("architectureDecisions")}>
           <ul className="space-y-6">
@@ -247,59 +299,112 @@ export async function ProjectCaseStudyContent({ project }: { project: ProjectCas
 
         {figure(afterDecisions)}
 
-        <Section icon="lucide:pen-tool" title={t("designProcess")}>
-          <p className={BODY}>{project.designProcess}</p>
-          <ol className="mt-6">
-            {project.designSteps.map((step, index) => (
-              <li
-                key={step}
-                className="relative flex gap-3.5 pb-5 text-[15.5px] leading-[1.65] text-foreground/85 before:absolute before:top-7 before:bottom-1 before:left-3 before:w-px before:bg-line last:pb-0 last:before:hidden"
-              >
-                <span
-                  className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-panel font-mono text-[12px] text-foreground"
-                  aria-hidden="true"
+        {project.designProcess && project.designSteps ? (
+          <Section icon="lucide:pen-tool" title={t("designProcess")}>
+            <p className={BODY}>{project.designProcess}</p>
+            <ol className="mt-6">
+              {project.designSteps.map((step, index) => (
+                <li
+                  key={step}
+                  className="relative flex gap-3.5 pb-5 text-[15.5px] leading-[1.65] text-foreground/85 before:absolute before:top-7 before:bottom-1 before:left-3 before:w-px before:bg-line last:pb-0 last:before:hidden"
                 >
-                  {index + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </Section>
+                  <span
+                    className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-panel font-mono text-[12px] text-foreground"
+                    aria-hidden="true"
+                  >
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </Section>
+        ) : null}
 
-        <Section icon="lucide:mountain" title={t("challenge")}>
-          <p className={BODY}>{project.challenge}</p>
-        </Section>
+        {project.challenge ? (
+          <Section icon="lucide:mountain" title={t("challenge")}>
+            <p className={BODY}>{project.challenge}</p>
+          </Section>
+        ) : null}
 
-        <Section icon="lucide:lightbulb" title={t("solution")}>
-          <p className={BODY}>{project.solution}</p>
-        </Section>
+        {project.solution ? (
+          <Section icon="lucide:lightbulb" title={t("solution")}>
+            <p className={BODY}>{project.solution}</p>
+          </Section>
+        ) : null}
 
         {figure(afterSolution)}
 
-        <Section icon="lucide:chart-no-axes-column-increasing" title={t("results")}>
-          <dl>
-            {project.results.map((result) => (
-              <div
-                key={result.label}
-                className="grid gap-x-6 gap-y-1 border-b border-line py-4 first:pt-0 sm:grid-cols-[120px_minmax(0,1fr)]"
-              >
-                <dd className="font-display text-[28px] leading-none font-extrabold tracking-[-0.035em] tabular-nums">
-                  {result.value}
-                </dd>
-                <dt className="text-[15px] font-semibold">
-                  {result.label}
-                  <span className="mt-0.5 block text-[14.5px] leading-[1.55] font-normal text-muted-foreground">
-                    {result.description}
+        {project.results ? (
+          <Section icon="lucide:chart-no-axes-column-increasing" title={t("results")}>
+            <dl>
+              {project.results.map((result) => (
+                <div
+                  key={result.label}
+                  className="grid gap-x-6 gap-y-1 border-b border-line py-4 first:pt-0 sm:grid-cols-[120px_minmax(0,1fr)]"
+                >
+                  <dd className="font-display text-[28px] leading-none font-extrabold tracking-[-0.035em] tabular-nums">
+                    {result.value}
+                  </dd>
+                  <dt className="text-[15px] font-semibold">
+                    {result.label}
+                    <span className="mt-0.5 block text-[14.5px] leading-[1.55] font-normal text-muted-foreground">
+                      {result.description}
+                    </span>
+                  </dt>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-[13.5px] leading-[1.6] text-muted-foreground">
+              {project.metricsNote}
+            </p>
+          </Section>
+        ) : null}
+
+        {project.timeline.length ? (
+          <Section icon="lucide:calendar-clock" title={t("timeline")}>
+            <ol>
+              {project.timeline.map((entry) => (
+                <li
+                  key={entry.date + entry.text}
+                  className="grid gap-x-6 gap-y-0.5 border-b border-line py-3 first:pt-0 last:border-b-0 sm:grid-cols-[130px_minmax(0,1fr)]"
+                >
+                  <time
+                    dateTime={entry.date}
+                    className="text-[14px] leading-[1.7] text-muted-foreground tabular-nums"
+                  >
+                    {formatDate(entry.date, project.locale, "short")}
+                  </time>
+                  <span className="text-[15.5px] leading-[1.6] text-pretty text-foreground/85">
+                    {entry.text}
                   </span>
-                </dt>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-[13.5px] leading-[1.6] text-muted-foreground">
-            {project.metricsNote}
-          </p>
-        </Section>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        ) : null}
+
+        {project.limits.length ? (
+          <Section icon="lucide:circle-slash" title={t("limits")}>
+            <ul className="space-y-2.5">
+              {project.limits.map((limit) => (
+                <li
+                  key={limit}
+                  className="flex gap-3 text-[15.5px] leading-[1.6] text-foreground/85"
+                >
+                  <Icon
+                    icon="lucide:minus"
+                    width={16}
+                    height={16}
+                    className="mt-[5px] shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  {limit}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
 
         {gallery.length ? (
           <section className="border-t border-line pt-7">

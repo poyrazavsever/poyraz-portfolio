@@ -95,8 +95,8 @@ export const PROJECT_FOLDERS: ProjectFolder[] = [
       en: "Freelance",
     },
     description: {
-      tr: "İşletmeler için yaptığım web siteleri.",
-      en: "Websites I built for businesses.",
+      tr: "İşletmeler için tasarlayıp geliştirdiğim, içeriğini kendilerinin güncelleyebildiği web siteleri.",
+      en: "Websites I designed and built for businesses, with content they can update themselves.",
     },
     items: FREELANCE_PROJECTS,
   },

@@ -1,3 +1,9 @@
+import { CASE_STUDY_HISTORY } from "@/data/project-details/history";
+import { PRODUCT_DETAILS } from "@/data/project-details/products";
+import { TOOL_DETAILS } from "@/data/project-details/tools";
+import type { ProjectDetail, ProjectHistory, Text } from "@/data/project-details/types";
+import { VIDEO_DETAILS } from "@/data/project-details/videos";
+import { ALL_PROJECTS } from "@/data/project-folders";
 import { TRACKED_EXTERNAL_HREFS } from "@/lib/links";
 
 export type ProjectCaseStudyLocale = "tr" | "en";
@@ -23,16 +29,25 @@ type LocalizedScreenshot = {
   height: number;
   alt: LocalizedText;
   caption: LocalizedText;
+  /** Left out, the frame follows from the size. */
+  frame?: "browser" | "phone" | "plain";
 };
 
 type ProjectCaseStudyDefinition = {
   slug: string;
   projectId: string;
   image: string;
-  liveUrl: string;
+  /** Where the running product, package or design file is. */
+  liveUrl?: string;
+  videoUrl?: string;
   sourceUrl?: string;
   teamUrl?: string;
   applicationCategory: string;
+  platform?: string;
+  languages?: string[];
+  license?: string;
+  /** A short detail page rather than a full case study. */
+  compact?: boolean;
   technologies: string[];
   title: LocalizedText;
   eyebrow: LocalizedText;
@@ -41,15 +56,15 @@ type ProjectCaseStudyDefinition = {
   team: LocalizedText;
   context: LocalizedText;
   overview: LocalizedList;
-  problem: LocalizedText;
-  constraints: LocalizedList;
+  problem?: LocalizedText;
+  constraints?: LocalizedList;
   decisions: LocalizedDecision[];
-  designProcess: LocalizedText;
-  designSteps: LocalizedList;
-  challenge: LocalizedText;
-  solution: LocalizedText;
-  results: LocalizedResult[];
-  metricsNote: LocalizedText;
+  designProcess?: LocalizedText;
+  designSteps?: LocalizedList;
+  challenge?: LocalizedText;
+  solution?: LocalizedText;
+  results?: LocalizedResult[];
+  metricsNote?: LocalizedText;
   screenshotAlt: LocalizedText;
   screenshots: LocalizedScreenshot[];
   sourceNote: LocalizedText;
@@ -85,15 +100,15 @@ export type ProjectCaseStudy = Omit<
   team: string;
   context: string;
   overview: string[];
-  problem: string;
-  constraints: string[];
+  problem?: string;
+  constraints?: string[];
   decisions: Array<{ title: string; description: string }>;
-  designProcess: string;
-  designSteps: string[];
-  challenge: string;
-  solution: string;
-  results: Array<{ value: string; label: string; description: string }>;
-  metricsNote: string;
+  designProcess?: string;
+  designSteps?: string[];
+  challenge?: string;
+  solution?: string;
+  results?: Array<{ value: string; label: string; description: string }>;
+  metricsNote?: string;
   screenshotAlt: string;
   screenshots: Array<{
     src: string;
@@ -101,8 +116,14 @@ export type ProjectCaseStudy = Omit<
     height: number;
     alt: string;
     caption: string;
+    frame?: LocalizedScreenshot["frame"];
   }>;
   sourceNote: string;
+  /** YYYY-MM-DD of the first and last commit. */
+  start?: string;
+  end?: string;
+  timeline: Array<{ date: string; text: string }>;
+  limits: string[];
 };
 
 const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
@@ -2038,6 +2059,19 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
         },
       },
       {
+        src: "/projects/case-studies/my-akademi-portfolio/home-hero.webp",
+        width: 1440,
+        height: 900,
+        alt: {
+          tr: "Portfolyo sitesinin koyu temalı açılış ekranı",
+          en: "Opening screen of the portfolio site in a dark theme",
+        },
+        caption: {
+          tr: "Ziyaretçinin gördüğü açılış ekranı. Metinler ve görsel panelden geliyor.",
+          en: "The opening screen visitors see. Its text and photo come from the panel.",
+        },
+      },
+      {
         src: "/projects/case-studies/my-akademi-portfolio/admin-dashboard.webp",
         width: 1440,
         height: 1000,
@@ -2374,10 +2408,86 @@ const PROJECT_CASE_STUDIES: ProjectCaseStudyDefinition[] = [
   },
 ];
 
+const both = ([tr, en]: Text): LocalizedText => ({ tr, en });
+
+const isHost = (url: string | undefined, host: string) => Boolean(url?.includes(host));
+
+/** Fills a short detail page with what the project list already knows. */
+function fromDetail(detail: ProjectDetail): ProjectCaseStudyDefinition {
+  const item = ALL_PROJECTS.find((project) => project.id === detail.id);
+  if (!item) throw new Error(`Unknown project: ${detail.id}`);
+
+  const slug = detail.slug ?? detail.id;
+  const title =
+    typeof item.title === "string" ? { tr: item.title, en: item.title } : item.title;
+  const isVideo = isHost(item.href, "youtu.be");
+  const isRepository = isHost(item.href, "github.com");
+
+  return {
+    slug,
+    projectId: detail.id,
+    image: item.image,
+    liveUrl: isVideo || isRepository ? undefined : item.href,
+    videoUrl: isVideo ? item.href : undefined,
+    sourceUrl: item.repo ?? (isRepository ? item.href : undefined),
+    applicationCategory: detail.category,
+    platform: detail.platform,
+    languages: detail.languages,
+    license: detail.license,
+    compact: true,
+    technologies: detail.technologies ?? item.technologies,
+    title,
+    eyebrow: both(detail.context),
+    summary: item.description,
+    role: both(detail.role),
+    team: both(detail.team),
+    context: both(detail.context),
+    overview: {
+      tr: detail.overview.map(([tr]) => tr),
+      en: detail.overview.map(([, en]) => en),
+    },
+    decisions: detail.decisions.map((decision) => ({
+      title: both(decision.title),
+      description: both(decision.text),
+    })),
+    screenshotAlt: {
+      tr: `${title.tr} ekran görüntüsü`,
+      en: `${title.en} screenshot`,
+    },
+    screenshots: (detail.shots ?? []).map((shot) => ({
+      src: `/projects/case-studies/${slug}/${shot.file}.webp`,
+      width: shot.size[0],
+      height: shot.size[1],
+      alt: {
+        tr: `${title.tr}: ${shot.caption[0]}`,
+        en: `${title.en}: ${shot.caption[1]}`,
+      },
+      caption: both(shot.caption),
+      frame: shot.frame,
+    })),
+    sourceNote: both(detail.source),
+  };
+}
+
+const DETAILS = [...PRODUCT_DETAILS, ...TOOL_DETAILS, ...VIDEO_DETAILS];
+
+const PAGES: ProjectCaseStudyDefinition[] = [
+  ...PROJECT_CASE_STUDIES,
+  ...DETAILS.map(fromDetail),
+];
+
+const HISTORY: Record<string, ProjectHistory> = {
+  ...CASE_STUDY_HISTORY,
+  ...Object.fromEntries(DETAILS.map((detail) => [detail.slug ?? detail.id, detail])),
+};
+
 function localizeDefinition(
   definition: ProjectCaseStudyDefinition,
   locale: ProjectCaseStudyLocale,
 ): ProjectCaseStudy {
+  const history = HISTORY[definition.slug];
+  const index = locale === "tr" ? 0 : 1;
+
   return {
     ...definition,
     locale,
@@ -2388,22 +2498,22 @@ function localizeDefinition(
     team: definition.team[locale],
     context: definition.context[locale],
     overview: definition.overview[locale],
-    problem: definition.problem[locale],
-    constraints: definition.constraints[locale],
+    problem: definition.problem?.[locale],
+    constraints: definition.constraints?.[locale],
     decisions: definition.decisions.map((decision) => ({
       title: decision.title[locale],
       description: decision.description[locale],
     })),
-    designProcess: definition.designProcess[locale],
-    designSteps: definition.designSteps[locale],
-    challenge: definition.challenge[locale],
-    solution: definition.solution[locale],
-    results: definition.results.map((result) => ({
+    designProcess: definition.designProcess?.[locale],
+    designSteps: definition.designSteps?.[locale],
+    challenge: definition.challenge?.[locale],
+    solution: definition.solution?.[locale],
+    results: definition.results?.map((result) => ({
       value: result.value,
       label: result.label[locale],
       description: result.description[locale],
     })),
-    metricsNote: definition.metricsNote[locale],
+    metricsNote: definition.metricsNote?.[locale],
     screenshotAlt: definition.screenshotAlt[locale],
     screenshots: definition.screenshots.map((screenshot) => ({
       src: screenshot.src,
@@ -2411,12 +2521,20 @@ function localizeDefinition(
       height: screenshot.height,
       alt: screenshot.alt[locale],
       caption: screenshot.caption[locale],
+      frame: screenshot.frame,
     })),
     sourceNote: definition.sourceNote[locale],
+    start: history?.start,
+    end: history?.end,
+    timeline: (history?.timeline ?? []).map((entry) => ({
+      date: entry.date,
+      text: entry.text[index],
+    })),
+    limits: (history?.limits ?? []).map((limit) => limit[index]),
   };
 }
 
-export const PROJECT_CASE_STUDY_SLUGS = PROJECT_CASE_STUDIES.map(
+export const PROJECT_CASE_STUDY_SLUGS = PAGES.map(
   (project) => project.slug,
 );
 
@@ -2424,12 +2542,12 @@ export function getProjectCaseStudy(
   slug: string,
   locale: ProjectCaseStudyLocale,
 ) {
-  const project = PROJECT_CASE_STUDIES.find((item) => item.slug === slug);
+  const project = PAGES.find((item) => item.slug === slug);
   return project ? localizeDefinition(project, locale) : undefined;
 }
 
 export function listProjectCaseStudies(locale: ProjectCaseStudyLocale) {
-  return PROJECT_CASE_STUDIES.map((project) =>
+  return PAGES.map((project) =>
     localizeDefinition(project, locale),
   );
 }

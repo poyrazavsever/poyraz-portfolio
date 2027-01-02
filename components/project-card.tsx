@@ -73,7 +73,7 @@ export function ProjectCard({ project, wide, priority, detailed }: ProjectCardPr
         <div className={`mt-3.5 flex shrink-0 flex-wrap gap-2 ${wide ? "sm:mt-0" : ""}`}>
           {caseStudy ? (
             <SmartLink href={caseStudy} className="btn btn-sm btn-line btn-nudge">
-              {t("caseStudy")}
+              {project.shortPage ? t("details") : t("caseStudy")}
               <ArrowRight size={14} />
             </SmartLink>
           ) : null}

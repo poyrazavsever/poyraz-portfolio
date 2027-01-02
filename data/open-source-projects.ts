@@ -27,22 +27,27 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "life-mentor-agent",
-    title: "Life Mentor Agent",
-    badge: "Beta",
+    caseStudySlug: "mentor-agent",
+    shortPage: true,
+    title: "Mentor Agent",
+    badge: { tr: "Eski adı Life Mentor Agent", en: "Formerly Life Mentor Agent" },
     image: shot("life-mentor-agent"),
     technologies: ["TypeScript", "Node.js", "MCP", "Markdown", "Docker"],
     description: {
-      tr: "Hayatını hatırlayan, kendi bilgisayarında çalışan bir yapay zekâ mentoru. Notların düz Markdown dosyaları olarak sende kalıyor. Claude, ChatGPT ve Codex aynı hafızaya MCP ile bağlanıyor.",
-      en: "A self-hosted AI mentor that remembers your life. Your notes stay with you as plain Markdown files, and Claude, ChatGPT and Codex reach the same memory over MCP.",
+      tr: "Hayatını hatırlayan, kendi bilgisayarında çalışan bir yapay zekâ mentoru. Notların düz Markdown dosyaları olarak sende kalıyor. Claude ve Codex gibi araçlar aynı hafızaya MCP ile bağlanıyor.",
+      en: "A self-hosted AI mentor that remembers your life. Your notes stay with you as plain Markdown files, and tools such as Claude and Codex reach the same memory over MCP.",
     },
     architecture: {
       tr: "Ortak çekirdek arama, yazma, izin ve kayıt işlerini yürütüyor. MCP sunucusu, REST API, komut satırı ve piksel kütüphane arayüzü bu çekirdeği kullanıyor. Her yazma işlemi önizlenebiliyor ve kayda geçiyor.",
       en: "A shared core handles search, writes, permissions and the audit log. The MCP server, REST API, CLI and pixel library interface all use it. Every write can be previewed and is logged.",
     },
-    href: github("life-mentor-agent"),
+    href: "https://poyrazavsever.github.io/mentor-agent/",
+    repo: github("mentor-agent"),
   },
   {
     id: "brand-anything",
+    caseStudySlug: "brand-anything",
+    shortPage: true,
     title: "Brand Anything",
     badge: "Alpha",
     image: shot("brand-anything"),
@@ -59,6 +64,8 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "landing-kit",
+    caseStudySlug: "landing-kit",
+    shortPage: true,
     title: "Landing Kit",
     image: shot("landing-kit"),
     technologies: ["Express.js", "SQLite", "React", "Vite", "Docker"],
@@ -74,6 +81,8 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "yayvio",
+    caseStudySlug: "yayvio",
+    shortPage: true,
     title: "Yayvio",
     image: shot("yayvio"),
     technologies: ["React", "TypeScript", "Hono", "SQLite", "Docker"],
@@ -89,6 +98,8 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "commit-kingdom-tracker",
+    caseStudySlug: "commit-kingdom-tracker",
+    shortPage: true,
     title: "Commit Kingdom Tracker",
     image: shot("commit-kingdom-tracker"),
     technologies: ["Go", "Electron", "VS Code", "JetBrains"],
@@ -104,6 +115,8 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "better-payment",
+    caseStudySlug: "better-payment",
+    shortPage: true,
     title: "Better Payment",
     badge: { tr: "Katkıcı", en: "Contributor" },
     image: shot("better-payment"),
@@ -124,6 +137,8 @@ export const OPEN_SOURCE_PROJECTS: ProjectItem[] = [
 export const DRAPE_PROJECTS: ProjectItem[] = [
   {
     id: "drape-ui",
+    caseStudySlug: "drape-ui",
+    shortPage: true,
     title: "Drape UI",
     badge: { tr: "Eski adı Poyraz UI", en: "Formerly Poyraz UI" },
     image: shot("drape-ui"),
@@ -141,6 +156,8 @@ export const DRAPE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "drape-switcher",
+    caseStudySlug: "drape-switcher",
+    shortPage: true,
     title: "Drape Switcher",
     badge: { tr: "Eski adı Reactive Switcher", en: "Formerly Reactive Switcher" },
     image: shot("drape-switcher"),
@@ -158,6 +175,8 @@ export const DRAPE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "drape-image",
+    caseStudySlug: "drape-image",
+    shortPage: true,
     title: "Drape Image",
     badge: { tr: "Eski adı Reactive Image", en: "Formerly Reactive Image" },
     image: shot("drape-image"),
@@ -179,6 +198,8 @@ export const DRAPE_PROJECTS: ProjectItem[] = [
 export const VIDEO_PROJECTS: ProjectItem[] = [
   {
     id: "opus-vs-astra",
+    caseStudySlug: "opus-vs-astra",
+    shortPage: true,
     title: "Opus 5.6 vs Astra 6.3",
     image: shot("video-opus-vs-astra"),
     technologies: ["Claude Opus 5.6", "Astra 6.3", "Higgsfield"],
@@ -195,6 +216,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "what-is-an-api",
+    caseStudySlug: "what-is-an-api",
+    shortPage: true,
     title: "What is an API?",
     image: shot("video-what-is-an-api"),
     technologies: ["React", "Node.js", "Express.js"],
@@ -211,6 +234,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "supabase-youtube",
+    caseStudySlug: "supabase-youtube",
+    shortPage: true,
     title: "Supabase YouTube",
     image: shot("video-supabase-youtube"),
     technologies: ["Next.js", "Supabase", "TypeScript", "Tailwind CSS"],
@@ -227,6 +252,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "cloudflare-video-demo",
+    caseStudySlug: "cloudflare-video-demo",
+    shortPage: true,
     title: "Cloudflare Video Demo",
     image: shot("video-cloudflare-video-demo"),
     technologies: ["Cloudflare Workers", "JavaScript"],
@@ -243,6 +270,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "sunucu-nedir",
+    caseStudySlug: "sunucu-nedir",
+    shortPage: true,
     title: { tr: "Sunucu Nedir?", en: "What Is a Server?" },
     image: shot("video-sunucu-nedir"),
     technologies: ["Python", "SQLite", "Docker", "Caddy"],
@@ -259,6 +288,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "tek-sunucuda-kac-proje",
+    caseStudySlug: "tek-sunucuda-kac-proje",
+    shortPage: true,
     title: { tr: "Tek Sunucuda Kaç Proje?", en: "How Many Projects on One Server?" },
     image: shot("video-tek-sunucuda-kac-proje"),
     technologies: ["Python", "SQLite", "Linux"],
@@ -275,6 +306,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "cicd-video-demo",
+    caseStudySlug: "cicd-video-demo",
+    shortPage: true,
     title: { tr: "CI/CD Nedir?", en: "What Is CI/CD?" },
     image: shot("video-cicd-video-demo"),
     technologies: ["GitHub Actions", "Vite", "Node.js", "Nginx"],
@@ -291,6 +324,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "supabase-notlar",
+    caseStudySlug: "supabase-notlar",
+    shortPage: true,
     title: { tr: "Supabase Notlar", en: "Supabase Notes" },
     image: shot("video-supabase-notlar"),
     technologies: ["Next.js", "Supabase", "Docker", "Caddy"],
@@ -307,6 +342,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "frontend-testing",
+    caseStudySlug: "frontend-testing",
+    shortPage: true,
     title: "Frontend Testing",
     image: shot("video-frontend-testing"),
     technologies: ["Next.js", "Vitest", "React Testing Library", "Playwright"],
@@ -323,6 +360,8 @@ export const VIDEO_PROJECTS: ProjectItem[] = [
   },
   {
     id: "edit-flow",
+    caseStudySlug: "edit-flow",
+    shortPage: true,
     title: "Edit Flow",
     image: shot("video-edit-flow"),
     technologies: ["Claude Code", "HyperFrames", "GSAP", "FFmpeg"],

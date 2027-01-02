@@ -23,7 +23,10 @@ export type ProjectItem = {
   href?: string;
   /** Shown as a GitHub button next to the main link. */
   repo?: string;
+  /** Page under /projects that tells the whole story. */
   caseStudySlug?: string;
+  /** That page is a short detail page, not a full case study. */
+  shortPage?: boolean;
 };
 
 const OSTIM_TECHNOLOGIES = [
@@ -83,6 +86,8 @@ export const WORK_PROJECTS: ProjectItem[] = [
   },
   {
     id: "ostim-foreign-trade",
+    caseStudySlug: "ostim-foreign-trade",
+    shortPage: true,
     title: {
       tr: "OSTİM Dış Ticaret",
       en: "OSTİM Foreign Trade",
@@ -136,6 +141,8 @@ export const FREELANCE_PROJECTS: ProjectItem[] = [
   },
   {
     id: "arc-foreign-trade",
+    caseStudySlug: "arc-foreign-trade",
+    shortPage: true,
     title: "ARC Foreign Trade",
     badge: {
       tr: "Kurumsal Site",
@@ -158,13 +165,15 @@ export const FREELANCE_PROJECTS: ProjectItem[] = [
 export const EXTENSIONS: ProjectItem[] = [
   {
     id: "shortcut-injector",
+    caseStudySlug: "shortcut-injector",
+    shortPage: true,
     title: "Shortcut Injector",
     badge: {
       tr: "Çapraz Tarayıcı",
       en: "Cross-Browser",
     },
     image: "/projects/quick-fill.png",
-    technologies: ["JavaScript"],
+    technologies: ["React", "TypeScript"],
     architecture: {
       tr: "Tarayıcı eklentisi API'leriyle çalışan, kısayol tanımlarını form alanlarına bağlayan çapraz tarayıcı JavaScript yapısı.",
       en: "A cross-browser JavaScript extension architecture that connects shortcut definitions to form fields through browser extension APIs.",
@@ -177,6 +186,8 @@ export const EXTENSIONS: ProjectItem[] = [
   },
   {
     id: "tab-audio-relay",
+    caseStudySlug: "tab-audio-relay",
+    shortPage: true,
     title: "Tab Audio Relay",
     badge: {
       tr: "Çapraz Tarayıcı",
@@ -196,6 +207,8 @@ export const EXTENSIONS: ProjectItem[] = [
   },
   {
     id: "mockup-factory",
+    caseStudySlug: "mockup-factory",
+    shortPage: true,
     title: "Mockup Factory",
     badge: {
       tr: "Açık Kaynak",
@@ -333,6 +346,8 @@ export const PRODUCTS: ProjectItem[] = [
 export const DESIGNS: ProjectItem[] = [
   {
     id: "hsd-website",
+    caseStudySlug: "hsd-website",
+    shortPage: true,
     title: "HSD Community Website",
     badge: "Figma",
     image: "/projects/hsd.png",
@@ -342,6 +357,7 @@ export const DESIGNS: ProjectItem[] = [
       en: "A component-based design file organized directly in Figma across components, dashboard, landing page, and profile screens.",
     },
     href: TRACKED_EXTERNAL_HREFS.hsdFigma,
+    repo: "https://github.com/poyrazavsever/HSD-Frontend",
     description: {
       tr: "HSD Community için Web Site tasarımı. Bileşenler, kontrol paneli, açılış sayfası, profil sayfaları.",
       en: "Web Site design for HSD Community. Components, dashboard, landing page, profile pages.",
@@ -349,6 +365,8 @@ export const DESIGNS: ProjectItem[] = [
   },
   {
     id: "restaurant-menu",
+    caseStudySlug: "restaurant-menu",
+    shortPage: true,
     title: "Restaurant Menu UI Design",
     badge: "Figma",
     image: "/projects/menu.png",

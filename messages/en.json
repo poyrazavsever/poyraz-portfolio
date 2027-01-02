@@ -77,7 +77,8 @@
     "timelineLabel": "Timeline:",
     "linkLabel": "Link:",
     "focusLabel": "Focus:",
-    "backToAbout": "<- Back to About"
+    "backToAbout": "<- Back to About",
+    "faqTitle": "Short questions, short answers"
   },
   "Projects": {
     "sections": {
@@ -128,7 +129,12 @@
     "screenshots": "Screenshots",
     "openScreenshot": "Open full size",
     "technologies": "Technology stack",
-    "repository": "Source code status"
+    "repository": "Source code status",
+    "timeline": "Timeline",
+    "limits": "What it doesn't do yet",
+    "period": "Dates",
+    "ongoing": "ongoing",
+    "watchVideo": "Watch video"
   },
   "Blog": {
     "recentPosts": "Recent Posts",
@@ -213,12 +219,12 @@
   },
   "Seo": {
     "home": {
-      "title": "Poyraz Avsever | Portfolio",
+      "title": "Poyraz Avsever | Full-Stack Developer and Content Creator",
       "description": "Poyraz Avsever is a full-stack developer at Omedya and a technology content creator. Find his projects, articles and videos on this site."
     },
     "about": {
-      "title": "About",
-      "description": "Who is Poyraz Avsever? His experience, education, certificates and community work."
+      "title": "About: Experience, Education and Certificates",
+      "description": "Who is Poyraz Avsever? Work at Omedya, a software engineering degree, certificates, references and community work on one page."
     },
     "references": {
       "title": "References",
@@ -229,16 +235,16 @@
       "description": "Poyraz Avsever's communities, events and volunteer work, with dates and roles for each one."
     },
     "blog": {
-      "title": "Blog",
-      "description": "Technical articles about frontend development, JavaScript, web architecture, user experience, and software engineering."
+      "title": "Blog: Software and Web Development",
+      "description": "Technical articles by Poyraz Avsever on JavaScript, React, Git, system design and AI tools, written in plain language. Most are in Turkish."
     },
     "projects": {
-      "title": "Projects",
-      "description": "Web apps, mobile products, open-source tools, browser extensions and designs by Poyraz Avsever."
+      "title": "Projects: Products, Open Source and Client Work",
+      "description": "Products, open source tools and client work by Poyraz Avsever. Each project has its own page with architecture, history and screenshots."
     },
     "gallery": {
       "title": "Gallery",
-      "description": "Selected images from Poyraz Avsever's events, presentations, projects, and community work."
+      "description": "Photos from the events, talks, projects and community meetups that Poyraz Avsever has spoken at or helped organise."
     },
     "technologies": {
       "title": "Technologies I Use",
@@ -250,7 +256,7 @@
     },
     "contact": {
       "title": "Contact",
-      "description": "Contact Poyraz Avsever by email or social media for projects, collaborations, and professional opportunities."
+      "description": "Get in touch with Poyraz Avsever about a project, a collaboration or a sponsorship. Email and social accounts are on this page."
     }
   },
   "Metadata": {
@@ -323,7 +329,11 @@
     "visit": "Visit site",
     "watch": "Watch video",
     "intro": "I'm Poyraz, <b>a full-stack developer at Omedya.</b> I build and ship products, with teams and on my own. I also explain how I do it, in plain language, to more than 10,000 people on YouTube.",
-    "aboutCta": "Get to know me",
-    "projectsCta": "See my projects"
+    "projectsCta": "See my projects",
+    "details": "Details",
+    "askPrompt": "Who is Poyraz Avsever? Briefly describe the projects, work experience and content. Use https://www.poyrazavsever.com and https://www.poyrazavsever.com/llms.txt as sources.",
+    "askChatgpt": "Ask ChatGPT",
+    "askGemini": "Ask Gemini",
+    "askClaude": "Ask Claude"
   }
 }
