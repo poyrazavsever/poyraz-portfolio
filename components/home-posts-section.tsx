@@ -42,7 +42,6 @@ export function HomePostsSection({ posts }: { posts: Post[] }) {
       <SectionHeader title={t("writing")} href="/blog" linkLabel={t("writingAll")} />
       <div className="grid gap-x-10 gap-y-5 md:grid-cols-2 md:items-start">
         <SmartLink
-          data-reveal
           href={posts[active].href}
           className="group block text-foreground no-underline"
         >
@@ -62,6 +61,8 @@ export function HomePostsSection({ posts }: { posts: Post[] }) {
                 className={s.cover}
               >
                 <Image
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : index === active ? "auto" : "low"}
                   src={post.image}
                   alt=""
                   unoptimized={direct.includes(post.id)}

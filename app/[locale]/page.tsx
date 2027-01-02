@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HomeJsonLd } from "@/components/json-ld";
 import { HomeHero } from "@/components/home-hero";
 import { HomePostsSection } from "@/components/home-posts-section";
@@ -9,6 +10,10 @@ import { SponsorMarquee } from "@/components/sponsor-marquee";
 import { SectionHeader } from "@/components/ui/primitives";
 import { getHomeBlogNews } from "@/data/blog";
 import { getStaticPageMetadata } from "@/lib/seo";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export async function generateMetadata({
   params,
@@ -30,6 +35,7 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const [posts, t, seo] = await Promise.all([
     getHomeBlogNews(locale, 5),
     getTranslations({ locale, namespace: "Landing" }),
@@ -42,9 +48,7 @@ export default async function Home({
       <HomeHero />
       <section>
         <SectionHeader title={t("workedWith")} />
-        <div data-reveal>
-          <SponsorMarquee />
-        </div>
+        <SponsorMarquee />
       </section>
       <HomePostsSection posts={posts} />
       <HomeProjectsSection />

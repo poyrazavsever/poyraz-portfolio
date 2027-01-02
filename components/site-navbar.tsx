@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import type { ThemeMode } from "@/components/app-shell";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -43,9 +43,24 @@ export function SiteNavbar({
   const locale = useLocale();
   const t = useTranslations("Nav");
   const menuT = useTranslations("Menu");
+  const widgetT = useTranslations("AtaturkWidget");
+  const [widgetOpen, setWidgetOpen] = useState(false);
   const shortcut = useKeyboardShortcutLabel();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      if (!isShortcut) return;
+
+      event.preventDefault();
+      setSearchOpen((current) => !current);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const groups = useMemo(
     () => getMenuGroups(locale, menuT, t, menuCovers),
@@ -93,7 +108,28 @@ export function SiteNavbar({
           <div className="flex items-center gap-1.5">
             {/* Sits in this row on narrow screens, floats beside the column on wide ones. */}
             <span className="mr-1 size-8 shrink-0 lg:contents">
-              <AtaturkWidgetModal theme={theme} />
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={widgetOpen}
+                onClick={() => setWidgetOpen(true)}
+                title={widgetT("title")}
+                className={`flex size-8 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:fixed lg:bottom-4 lg:left-4 lg:size-11 ${widgetOpen ? "lg:z-40" : "lg:z-[80]"}`}
+                aria-label={widgetT("title")}
+              >
+                <div className="relative h-full w-full">
+                  <Image
+                    src="/ataturk.webp"
+                    alt={widgetT("alt")}
+                    fill
+                    sizes="44px"
+                    className="object-cover"
+                  />
+                </div>
+              </button>
+              {widgetOpen && (
+                <AtaturkWidgetModal theme={theme} onOpenChange={setWidgetOpen} />
+              )}
             </span>
             <LanguageSwitcher />
             <button
@@ -123,14 +159,14 @@ export function SiteNavbar({
                 className="flex size-9 shrink-0 items-center justify-center max-md:mr-auto"
               >
                 <picture>
-                  <source media="(prefers-reduced-motion: reduce)" srcSet="/hero/avatar-still.webp" />
+                  <source media="(prefers-reduced-motion: reduce)" srcSet="/hero/avatar-still-small.webp" />
                   <Image
-                    src="/hero/avatar.webp"
+                    src="/hero/avatar-small.webp"
                     alt=""
                     width={256}
                     height={281}
                     unoptimized
-                    preload
+                    loading="eager"
                     className="h-10 w-auto"
                   />
                 </picture>
@@ -181,11 +217,13 @@ export function SiteNavbar({
         pathname={pathname}
         topLinks={topLinks}
       />
-      <SearchCommand
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        animationSources={animationSources}
-      />
+      {searchOpen && (
+        <SearchCommand
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          animationSources={animationSources}
+        />
+      )}
     </>
   );
 }

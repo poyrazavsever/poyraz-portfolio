@@ -21,31 +21,51 @@ export function NewsletterSubscribeForm({
   const t = useTranslations("Home");
   const theme = useSiteTheme();
   // Substack shows its cover picture until its styles arrive, so wait for them.
+  const [requested, setRequested] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (!requested) return;
     const fallback = setTimeout(() => setReady(true), 6000);
     return () => clearTimeout(fallback);
-  }, []);
+  }, [requested]);
   const baseUrl = SUBSTACK_EMBED_URLS[publication];
   const embedUrl = `${baseUrl}?transparent=1`;
+
+  const title = publication === "blog" ? t("blogNewsletterEmbedTitle") : t("agendaNewsletterEmbedTitle");
+
+  if (!requested) {
+    return (
+      <div className={`h-[4.25rem] w-full ${className}`}>
+        <button
+          type="button"
+          className="btn btn-glow"
+          aria-label={`${t("subscribe")} — ${title}`}
+          onClick={() => setRequested(true)}
+        >
+          {t("subscribe")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
       className={`relative h-[4.25rem] w-full overflow-clip ${className}`}
     >
+      {!ready && (
+        <span role="status" className="text-sm text-muted-foreground">
+          {t("newsletterLoading")}
+        </span>
+      )}
       <iframe
         src={embedUrl}
-        title={
-          publication === "blog"
-            ? t("blogNewsletterEmbedTitle")
-            : t("agendaNewsletterEmbedTitle")
-        }
+        title={title}
         width="480"
         height="132"
         frameBorder="0"
         scrolling="no"
-        loading="lazy"
+        autoFocus
         onLoad={() => setReady(true)}
         style={{
           border: 0,

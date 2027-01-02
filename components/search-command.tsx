@@ -2,7 +2,7 @@
 
 import { Icon } from "@iconify/react";
 import { useRouter } from "@/i18n/routing";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CommandPalette,
@@ -51,19 +51,6 @@ export function SearchCommand({
     }
     onOpenChange(nextOpen);
   }, [onOpenChange]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const isShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-      if (!isShortcut) return;
-
-      event.preventDefault();
-      handleOpenChange(!open);
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, handleOpenChange]);
 
   const filteredGroups = useMemo(() => {
     const value = query.trim().toLowerCase();

@@ -24,11 +24,11 @@ export function HomeHero() {
 
   return (
     <section className="pt-3 sm:pt-7">
-      <h1 className="enter font-display text-[20px] leading-[1.2] font-bold tracking-[-0.035em] text-balance text-foreground/60 sm:text-[clamp(20px,3.1vw,27px)]">
+      <h1 className="font-display text-[20px] leading-[1.2] font-bold tracking-[-0.035em] text-balance text-foreground/60 sm:text-[clamp(20px,3.1vw,27px)]">
         {t("headline")}
       </h1>
 
-      <RevealPanel state="in" text={text} className="mt-5">
+      <RevealPanel state="still" text={text} className="mt-5">
         <p className="max-w-[60ch] text-[17px] leading-[1.6] text-pretty text-foreground/85 sm:text-[18px]">
           <RevealText text={text} />
         </p>

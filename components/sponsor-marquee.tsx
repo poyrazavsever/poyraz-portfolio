@@ -27,8 +27,8 @@ function Row({ hidden = false }: { hidden?: boolean }) {
                 key={suffix}
                 src={`/sponsors/color/${logo.file}${suffix}.png`}
                 alt={suffix ? "" : sponsor.name}
-                width={logo.width * 2}
-                height={logo.height * 2}
+                width={logo.width}
+                height={logo.height}
                 style={{ width: logo.width, height: logo.height }}
                 className={`max-w-none object-contain ${suffix ? "logo-on-dark" : "logo-on-light"}`}
               />

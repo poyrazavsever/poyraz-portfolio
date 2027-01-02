@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -139,6 +139,8 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as "tr" | "en")) {
     notFound();
   }
+
+  setRequestLocale(locale);
 
   // Provide messages for NextIntlClientProvider
   const [messages, animationSources, [latestPost]] = await Promise.all([
