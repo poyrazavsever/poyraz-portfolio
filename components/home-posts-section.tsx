@@ -39,7 +39,7 @@ export function HomePostsSection({ posts }: { posts: Post[] }) {
 
   return (
     <section>
-      <SectionHeader title={t("writing")} href="/blog" linkLabel={t("writingAll")} />
+      <SectionHeader reveal={false} title={t("writing")} href="/blog" linkLabel={t("writingAll")} />
       <div className="grid gap-x-10 gap-y-5 md:grid-cols-2 md:items-start">
         <SmartLink
           href={posts[active].href}

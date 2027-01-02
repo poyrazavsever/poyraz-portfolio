@@ -86,6 +86,7 @@ type MegaMenuProps = {
 
 export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMenuProps) {
   const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const [active, setActive] = useState(0);
   const headerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -157,6 +158,7 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
   }, [open, active]);
 
   const show = (index: number) => {
+    setHasOpened(true);
     setActive(index);
     setOpen(true);
   };
@@ -304,7 +306,7 @@ export function MegaMenu({ groups, pathname, label, brand, links, end }: MegaMen
                   aria-hidden="true"
                 >
                   <span className={s.reveal}>
-                    <CardArt card={column.card} />
+                    {hasOpened && <CardArt card={column.card} />}
                   </span>
                 </SmartLink>
                 <div className={`${s.links} px-2 pt-3.5`}>

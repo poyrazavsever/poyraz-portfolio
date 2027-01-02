@@ -47,7 +47,7 @@ export default async function Home({
       <HomeJsonLd locale={locale === "en" ? "en" : "tr"} description={seo("description")} />
       <HomeHero />
       <section>
-        <SectionHeader title={t("workedWith")} />
+        <SectionHeader reveal={false} title={t("workedWith")} />
         <SponsorMarquee />
       </section>
       <HomePostsSection posts={posts} />

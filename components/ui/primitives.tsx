@@ -41,6 +41,7 @@ export function ArrowOut({ size = 14 }: { size?: number }) {
 }
 
 export function SectionHeader({
+  reveal = true,
   title,
   href,
   linkLabel,
@@ -51,10 +52,11 @@ export function SectionHeader({
   href?: string;
   linkLabel?: string;
   action?: ReactNode;
+  reveal?: boolean;
   id?: string;
 }) {
   return (
-    <div data-reveal className="mb-5 flex items-baseline justify-between gap-4">
+    <div data-reveal={reveal ? "" : undefined} className="mb-5 flex items-baseline justify-between gap-4">
       <h2
         id={id}
         className="font-display text-[19px] font-bold tracking-[-0.025em] text-foreground"

@@ -47,6 +47,9 @@ export function MobileMenu({ open, onClose, groups, pathname, topLinks }: Mobile
     };
   }, [open, onClose]);
 
+  // Keep the aria-controls target in the DOM without mounting hidden tiles.
+  if (!open) return <dialog id="mobile-menu" ref={dialogRef} />;
+
   const openGroup = (index: number) => {
     setGroupIndex(index);
     setColumnIndex(0);

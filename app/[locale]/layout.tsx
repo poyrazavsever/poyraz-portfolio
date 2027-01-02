@@ -24,8 +24,9 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-jakarta",
+  display: "optional",
 });
 
 /** Applies the stored theme before first paint. */
