@@ -1,6 +1,5 @@
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
-import { RevealAction, RevealPanel, RevealText } from "@/components/text-reveal";
 import { ArrowRight, SmartLink } from "@/components/ui/primitives";
 
 /**
@@ -19,7 +18,6 @@ const ASSISTANTS = [
 
 export function HomeHero() {
   const t = useTranslations("Landing");
-  const text = t.raw("intro") as string;
   const prompt = encodeURIComponent(t("askPrompt"));
 
   return (
@@ -28,11 +26,13 @@ export function HomeHero() {
         {t("headline")}
       </h1>
 
-      <RevealPanel state="still" text={text} className="mt-5">
+      <div className="mt-5">
         <p className="max-w-[60ch] text-[17px] leading-[1.6] text-pretty text-foreground/85 sm:text-[18px]">
-          <RevealText text={text} />
+          {t.rich("intro", {
+            b: (words) => <span className="mark bg-[var(--tint)] font-medium">{words}</span>,
+          })}
         </p>
-        <RevealAction className="mt-6 flex flex-wrap gap-2.5">
+        <div className="mt-6 flex flex-wrap gap-2.5">
           {ASSISTANTS.map((assistant) => (
             <a
               key={assistant.id}
@@ -41,7 +41,9 @@ export function HomeHero() {
               rel="noopener noreferrer"
               className="btn btn-line"
             >
-              <Icon icon={assistant.icon} width={17} height={17} aria-hidden="true" />
+              <span className="size-[17px] shrink-0" aria-hidden="true">
+                <Icon icon={assistant.icon} width={17} height={17} />
+              </span>
               {t(assistant.id)}
             </a>
           ))}
@@ -49,8 +51,8 @@ export function HomeHero() {
             {t("projectsCta")}
             <ArrowRight />
           </SmartLink>
-        </RevealAction>
-      </RevealPanel>
+        </div>
+      </div>
     </section>
   );
 }
