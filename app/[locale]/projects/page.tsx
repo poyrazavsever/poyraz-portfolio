@@ -1,15 +1,11 @@
 import { ProjectsContent } from "@/components/projects-content";
-import { ProjectsJsonLd } from "@/components/json-ld";
+import { BreadcrumbJsonLd, ProjectsJsonLd } from "@/components/json-ld";
 import { ALL_PROJECTS } from "@/data/project-folders";
 import { getLocalizedValue } from "@/lib/locale";
 import { getLocalizedUrl, getStaticPageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return getStaticPageMetadata({
     locale,
@@ -18,11 +14,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function ProjectsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const siteLocale = locale === "en" ? "en" : "tr";
   const t = await getTranslations({
@@ -33,7 +25,9 @@ export default async function ProjectsPage({
     name: getLocalizedValue(project.title, siteLocale),
     description: getLocalizedValue(project.description, siteLocale),
     image: project.image,
-    url: project.href,
+    url: project.caseStudySlug
+      ? getLocalizedUrl(siteLocale, `/projects/${project.caseStudySlug}`)
+      : project.href,
     technologies: project.technologies,
   }));
 
@@ -45,6 +39,11 @@ export default async function ProjectsPage({
         url={getLocalizedUrl(siteLocale, "/projects")}
         locale={siteLocale}
         projects={projects}
+      />
+      <BreadcrumbJsonLd
+        locale={siteLocale}
+        url={getLocalizedUrl(siteLocale, "/projects")}
+        title={t("title")}
       />
       <ProjectsContent />
     </>

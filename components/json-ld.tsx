@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { ABOUT_FAQ } from "@/data/about-faq";
+import type { ProjectCaseStudy } from "@/data/project-case-studies";
 import { TRACKED_SOCIAL_HREFS } from "@/lib/links";
-import { SITE_URL, getLocalizedUrl, type SiteLocale } from "@/lib/seo";
+import { SITE_URL, getLocalizedUrl, getProjectOgImage, type SiteLocale } from "@/lib/seo";
 
 function serializeJsonLd(data: object) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -22,10 +24,19 @@ const PERSON = {
   "@type": "Person",
   "@id": `${SITE_URL}/#person`,
   name: "Poyraz Avsever",
+  givenName: "Poyraz",
+  familyName: "Avsever",
+  alternateName: "poyrazavsever",
+  description:
+    "Full-stack developer and technology content creator from Türkiye who builds web, mobile and AI products and explains software in plain language.",
   url: SITE_URL,
   image: `${SITE_URL}/logo/logo.webp`,
   jobTitle: "Full Stack Developer",
-  worksFor: { "@type": "Organization", name: "Omedya Bilişim A.Ş." },
+  worksFor: { "@type": "Organization", name: "Omedya Bilişim A.Ş.", url: "https://omedya.com" },
+  hasOccupation: [
+    { "@type": "Occupation", name: "Full Stack Developer" },
+    { "@type": "Occupation", name: "Technology Content Creator" },
+  ],
   affiliation: { "@type": "CollegeOrUniversity", name: "OSTİM Teknik Üniversitesi" },
   address: { "@type": "PostalAddress", addressLocality: "Ankara", addressCountry: "TR" },
   knowsLanguage: ["tr", "en"],
@@ -38,9 +49,24 @@ const PERSON = {
     "Angular",
     ".NET",
     "React Native",
+    "PostgreSQL",
+    "Docker",
+    "Model Context Protocol",
+    "Self-hosting",
   ],
   sameAs: Object.values(TRACKED_SOCIAL_HREFS),
 };
+
+/** Built with others, or only contributed to. */
+const TEAM_PROJECTS = new Set([
+  "ostim-web-portal",
+  "ostim-employment",
+  "ostim-foreign-trade",
+  "targiz-app",
+  "tudi-daily",
+  "better-payment",
+  "hsd-website",
+]);
 
 const SECTION_NAMES: Record<string, Record<SiteLocale, string>> = {
   about: { tr: "Hakkımda", en: "About" },
@@ -82,6 +108,25 @@ export function BreadcrumbJsonLd({
   return <JsonLd data={{ "@context": "https://schema.org", ...breadcrumbs(locale, url, title) }} />;
 }
 
+export function AboutFaqJsonLd({ locale }: { locale: SiteLocale }) {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": `${getLocalizedUrl(locale, "/about")}#faq`,
+        inLanguage: languageOf(locale),
+        about: { "@id": PERSON["@id"] },
+        mainEntity: ABOUT_FAQ.map((item) => ({
+          "@type": "Question",
+          name: item.question[locale],
+          acceptedAnswer: { "@type": "Answer", text: item.answer[locale] },
+        })),
+      }}
+    />
+  );
+}
+
 export function HomeJsonLd({ locale, description }: { locale: SiteLocale; description: string }) {
   return (
     <JsonLd
@@ -96,6 +141,11 @@ export function HomeJsonLd({ locale, description }: { locale: SiteLocale; descri
             description,
             inLanguage: ["tr-TR", "en-US"],
             publisher: { "@id": PERSON["@id"] },
+            potentialAction: {
+              "@type": "SearchAction",
+              target: `${getLocalizedUrl(locale, "/blog")}?search={search_term_string}`,
+              "query-input": "required name=search_term_string",
+            },
           },
           {
             "@type": "ProfilePage",
@@ -112,6 +162,19 @@ export function HomeJsonLd({ locale, description }: { locale: SiteLocale; descri
   );
 }
 
+/** Articles hosted on this site, as list entries; the others live on Substack. */
+export function getListedArticles(
+  articles: Array<{ title: string; href: string; external?: boolean }>,
+  locale: string,
+) {
+  return articles
+    .filter((article) => !article.external)
+    .map((article) => ({
+      name: article.title,
+      url: getLocalizedUrl(locale === "en" ? "en" : "tr", article.href),
+    }));
+}
+
 /** Page type, language and place in the site for pages without a richer entity. */
 export async function PageJsonLd({
   locale,
@@ -121,9 +184,12 @@ export async function PageJsonLd({
   namespace = page ? `Seo.${page}` : undefined,
   title,
   description,
+  items,
 }: {
   locale: string;
   path: string;
+  /** Entries of a list page, in the order they are shown. */
+  items?: Array<{ name: string; url: string }>;
   type?: "WebPage" | "CollectionPage" | "ContactPage" | "ImageGallery" | "ProfilePage";
   /** Key under the Seo messages. */
   page?: string;
@@ -152,6 +218,19 @@ export async function PageJsonLd({
             ...(type === "ProfilePage"
               ? { mainEntity: PERSON }
               : { about: { "@id": PERSON["@id"] } }),
+            ...(items?.length
+              ? {
+                  mainEntity: {
+                    "@type": "ItemList",
+                    numberOfItems: items.length,
+                    itemListElement: items.map((item, index) => ({
+                      "@type": "ListItem",
+                      position: index + 1,
+                      ...item,
+                    })),
+                  },
+                }
+              : {}),
           },
           breadcrumbs(siteLocale, url, name),
         ],
@@ -221,52 +300,81 @@ export function ProjectsJsonLd({
 }
 
 export function ProjectCaseStudyJsonLd({
-  name,
-  description,
+  project,
   url,
-  liveUrl,
-  image,
-  locale,
-  applicationCategory,
-  technologies,
-  features,
 }: {
-  name: string;
-  description: string;
+  project: ProjectCaseStudy;
   url: string;
-  liveUrl: string;
-  image: string;
-  locale: "tr" | "en";
-  applicationCategory: string;
-  technologies: string[];
-  features: string[];
 }) {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "@id": `${url}#software-application`,
-    name,
-    description,
+  const person = { "@type": "Person", "@id": PERSON["@id"], name: PERSON.name, url: SITE_URL };
+  // Team products and contributions name Poyraz as a contributor, not the only author.
+  const contributed = TEAM_PROJECTS.has(project.projectId);
+  const image = `${SITE_URL}${getProjectOgImage(project.slug)}`;
+  const isDesign = project.liveUrl?.includes("figma.com");
+  const appId = `${url}#software-application`;
+  const codeId = `${url}#source-code`;
+  const shared = {
+    name: project.title,
+    description: project.summary,
     url,
-    sameAs: liveUrl,
-    image: image.startsWith("http") ? image : `${SITE_URL}${image}`,
-    inLanguage: locale === "tr" ? "tr-TR" : "en-US",
-    applicationCategory,
-    operatingSystem: "Web",
-    keywords: technologies,
-    featureList: features,
-    author: {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: "Poyraz Avsever",
-      url: SITE_URL,
-    },
+    image,
+    keywords: project.technologies,
+    // For a contribution the start date is when Poyraz joined, not when the project began.
+    ...(project.projectId === "better-payment" ? {} : { dateCreated: project.start }),
+    ...(project.license === "MIT" ? { license: "https://opensource.org/license/mit" } : {}),
+    ...(contributed ? { contributor: person } : { author: person, creator: person }),
   };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": `${url}#page`,
+            url,
+            name: project.title,
+            description: project.summary,
+            inLanguage: languageOf(project.locale),
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            primaryImageOfPage: image,
+            author: { "@id": PERSON["@id"] },
+            mainEntity: { "@id": appId },
+          },
+          {
+            "@type": isDesign ? "CreativeWork" : "SoftwareApplication",
+            "@id": appId,
+            ...shared,
+            ...(isDesign
+              ? {}
+              : {
+                  applicationCategory: project.applicationCategory,
+                  operatingSystem: project.platform ?? "Web",
+                  featureList: (project.results ?? project.decisions).map((item) =>
+                    "title" in item ? item.title : item.description,
+                  ),
+                  screenshot: project.screenshots.map((shot) => `${SITE_URL}${shot.src}`),
+                }),
+            sameAs: [project.liveUrl, project.sourceUrl].filter(Boolean),
+            ...(project.videoUrl
+              ? { subjectOf: { "@type": "CreativeWork", url: project.videoUrl } }
+              : {}),
+          },
+          ...(project.sourceUrl
+            ? [
+                {
+                  "@type": "SoftwareSourceCode",
+                  "@id": codeId,
+                  ...shared,
+                  codeRepository: project.sourceUrl,
+                  programmingLanguage: project.languages,
+                  targetProduct: { "@id": appId },
+                },
+              ]
+            : []),
+        ],
+      }}
     />
   );
 }
@@ -292,14 +400,15 @@ export function ArticleJsonLd({
 }: ArticleJsonLdProps) {
   const data = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
     headline: title,
     description,
     url,
     mainEntityOfPage: url,
     image: image.startsWith("http") ? image : `${SITE_URL}${image}`,
     datePublished,
-    dateModified: datePublished,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     inLanguage: locale === "tr" ? "tr-TR" : "en-US",
     author: {
       "@type": "Person",

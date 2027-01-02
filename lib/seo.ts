@@ -53,6 +53,9 @@ export function getLocalizedUrl(locale: SiteLocale, path: string) {
   return getAbsoluteUrl(getLocalizedPath(locale, path));
 }
 
+/** Share image of a project page, built by scripts/build-project-og.mjs. */
+export const getProjectOgImage = (slug: string) => `/og/projects/${slug}.jpg`;
+
 /** Cuts a description at a word so search results never show half a sentence. */
 export function clipDescription(value: string, max = 158) {
   const text = value.replace(/\s+/g, " ").trim();
@@ -100,17 +103,20 @@ export function createPageMetadata({
   description,
   path,
   absoluteTitle = false,
+  image = "/og.png",
 }: {
   locale: SiteLocale;
   title: string;
   description: string;
   path: string;
   absoluteTitle?: boolean;
+  /** Share image, 1200 x 630. */
+  image?: string;
 }): Metadata {
   const url = getLocalizedUrl(locale, path);
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: absoluteTitle ? { absolute: title } : fitTitle(title),
     description,
     alternates: createAlternates(locale, { tr: path, en: path }),
     openGraph: {
@@ -123,10 +129,10 @@ export function createPageMetadata({
       description,
       images: [
         {
-          url: "/og.png",
+          url: image,
           width: 1200,
           height: 630,
-          alt: "Poyraz Avsever",
+          alt: image === "/og.png" ? "Poyraz Avsever" : title,
         },
       ],
     },
@@ -135,7 +141,7 @@ export function createPageMetadata({
       title,
       description,
       creator: "@poyrazavsever",
-      images: ["/og.png"],
+      images: [image],
     },
   };
 }

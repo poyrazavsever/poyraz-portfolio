@@ -15,6 +15,7 @@ import {
   SectionHeader,
   SmartLink,
 } from "@/components/ui/primitives";
+import { ABOUT_FAQ } from "@/data/about-faq";
 import { BOOKMARKS } from "@/data/bookmarks";
 import { certificates } from "@/data/certificates";
 import { EDUCATION } from "@/data/education";
@@ -67,6 +68,25 @@ export function AboutContent() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="faq">
+          <SectionHeader title={t("faqTitle")} />
+          <dl data-reveal-group>
+            {ABOUT_FAQ.map((item) => (
+              <div
+                key={item.question.en}
+                className="grid gap-x-10 gap-y-1.5 border-t border-line py-4 last:border-b md:grid-cols-[230px_minmax(0,1fr)]"
+              >
+                <dt className="text-[15px] leading-snug font-semibold text-balance">
+                  {getLocalizedValue(item.question, locale)}
+                </dt>
+                <dd className="text-[15px] leading-[1.6] text-pretty text-muted-foreground">
+                  {getLocalizedValue(item.answer, locale)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section id="certificates">

@@ -1,4 +1,4 @@
-import { PageJsonLd } from "@/components/json-ld";
+import { getListedArticles, PageJsonLd } from "@/components/json-ld";
 import { BlogContent } from "@/components/blog-content";
 import { getBlogPageData } from "@/data/blog";
 import { getStaticPageMetadata } from "@/lib/seo";
@@ -31,7 +31,13 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
 
   return (
     <>
-      <PageJsonLd locale={locale} page="blog" path="/blog" type="CollectionPage" />
+      <PageJsonLd
+        locale={locale}
+        page="blog"
+        path="/blog"
+        type="CollectionPage"
+        items={getListedArticles(data.articles, locale)}
+      />
       <BlogContent data={data} />
     </>
   );

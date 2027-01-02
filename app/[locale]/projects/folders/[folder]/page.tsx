@@ -8,7 +8,13 @@ import {
   PROJECT_FOLDER_SLUGS,
 } from "@/data/project-folders";
 import { getLocalizedValue } from "@/lib/locale";
-import { clipDescription, createPageMetadata, getLocalizedUrl, type SiteLocale } from "@/lib/seo";
+import {
+  clipDescription,
+  createPageMetadata,
+  getLocalizedUrl,
+  getProjectOgImage,
+  type SiteLocale,
+} from "@/lib/seo";
 
 type ProjectFolderPageProps = {
   params: Promise<{ locale: string; folder: string }>;
@@ -46,6 +52,9 @@ export async function generateMetadata({ params }: ProjectFolderPageProps): Prom
     title,
     description: clipDescription(`${description} ${names}.`),
     path,
+    image: folder.items[0]?.caseStudySlug
+      ? getProjectOgImage(folder.items[0].caseStudySlug)
+      : undefined,
   });
 }
 
@@ -67,7 +76,9 @@ export default async function ProjectFolderPage({ params }: ProjectFolderPagePro
           name: getLocalizedValue(project.title, siteLocale),
           description: getLocalizedValue(project.description, siteLocale),
           image: project.image,
-          url: project.href,
+          url: project.caseStudySlug
+            ? getLocalizedUrl(siteLocale, `/projects/${project.caseStudySlug}`)
+            : project.href,
           technologies: project.technologies,
         }))}
       />

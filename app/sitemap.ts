@@ -7,10 +7,14 @@ import { getProjectFolderPath, PROJECT_FOLDERS } from "@/data/project-folders";
 import {
   getAbsoluteUrl,
   getLocalizedUrl,
+  getProjectOgImage,
   type SiteLocale,
 } from "@/lib/seo";
 
 const LOCALES: SiteLocale[] = ["tr", "en"];
+
+/** Change this when the text of the project pages changes. */
+const PROJECTS_UPDATED = new Date("2027-01-02");
 
 const STATIC_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
@@ -132,10 +136,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
         return {
           url: getLocalizedUrl(locale, path),
+          lastModified: PROJECTS_UPDATED,
           changeFrequency: "monthly" as const,
-          priority: 0.8,
+          priority: project.compact ? 0.6 : 0.8,
           alternates: { languages: getLanguageLinks(paths) },
-          images: [getAbsoluteUrl(project.image)],
+          images: [
+            getAbsoluteUrl(getProjectOgImage(project.slug)),
+            ...project.screenshots.map((shot) => getAbsoluteUrl(shot.src)),
+          ],
         };
       }),
   );
@@ -147,6 +155,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       return LOCALES.map((locale) => ({
         url: getLocalizedUrl(locale, path),
+        lastModified: PROJECTS_UPDATED,
         changeFrequency: "monthly" as const,
         priority: 0.7,
         alternates: { languages },

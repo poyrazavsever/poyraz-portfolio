@@ -1,5 +1,5 @@
 import { AboutContent } from "@/components/about-content";
-import { PageJsonLd } from "@/components/json-ld";
+import { AboutFaqJsonLd, PageJsonLd } from "@/components/json-ld";
 import { getStaticPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,6 +13,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <PageJsonLd locale={locale} page="about" path="/about" type="ProfilePage" />
+      <AboutFaqJsonLd locale={locale === "en" ? "en" : "tr"} />
       <AboutContent />
     </>
   );

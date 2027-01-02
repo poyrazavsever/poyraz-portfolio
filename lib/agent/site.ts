@@ -31,10 +31,7 @@ const PAGES = [
 ] as const;
 
 export async function listAgentDocuments(): Promise<AgentDocument[]> {
-  const [posts, sources] = await Promise.all([
-    listBlogDetails(),
-    listAnimationSources(),
-  ]);
+  const [posts, sources] = await Promise.all([listBlogDetails(), listAnimationSources()]);
 
   return [
     ...PAGES.map(([path, title, description]) => ({
@@ -49,7 +46,18 @@ export async function listAgentDocuments(): Promise<AgentDocument[]> {
         url: getLocalizedUrl(locale, `/projects/${project.slug}`),
         title: project.title,
         description: project.summary,
-        text: [project.role, project.team, ...project.overview, project.problem, project.solution].join("\n"),
+        text: [
+          project.role,
+          project.team,
+          ...project.overview,
+          project.problem,
+          project.solution,
+          ...project.decisions.map((item) => `${item.title}: ${item.description}`),
+          ...project.timeline.map((entry) => `${entry.date}: ${entry.text}`),
+          ...project.limits,
+        ]
+          .filter(Boolean)
+          .join("\n"),
         lang: locale,
       })),
     ),

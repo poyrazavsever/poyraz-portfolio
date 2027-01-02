@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageJsonLd } from "@/components/json-ld";
+import { getListedArticles, PageJsonLd } from "@/components/json-ld";
 import { getTranslations } from "next-intl/server";
 import { BlogContent } from "@/components/blog-content";
 import { getAgendaPageData } from "@/data/blog";
@@ -36,7 +36,13 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
 
   return (
     <>
-      <PageJsonLd locale={locale} namespace="Agenda" path="/agenda" type="CollectionPage" />
+      <PageJsonLd
+        locale={locale}
+        namespace="Agenda"
+        path="/agenda"
+        type="CollectionPage"
+        items={getListedArticles(data.articles, locale)}
+      />
       <BlogContent data={data} section="agenda" />
     </>
   );

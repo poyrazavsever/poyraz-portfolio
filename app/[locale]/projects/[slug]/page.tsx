@@ -7,7 +7,7 @@ import {
   PROJECT_CASE_STUDY_SLUGS,
   type ProjectCaseStudyLocale,
 } from "@/data/project-case-studies";
-import { clipDescription, createAlternates, getAbsoluteUrl, getLocalizedUrl } from "@/lib/seo";
+import { clipDescription, createPageMetadata, getLocalizedUrl, getProjectOgImage } from "@/lib/seo";
 
 type ProjectCaseStudyPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -32,39 +32,27 @@ export async function generateMetadata({ params }: ProjectCaseStudyPageProps): P
     };
   }
 
-  const path = `/projects/${project.slug}`;
-  const url = getLocalizedUrl(siteLocale, path);
-  const socialImageUrl = getAbsoluteUrl(project.image);
+  const suffix = project.compact
+    ? project.eyebrow
+    : siteLocale === "en"
+      ? "Case study"
+      : "Vaka çalışması";
 
-  return {
-    title: `${project.title}: ${siteLocale === "en" ? "Case Study" : "Vaka Çalışması"}`,
-    description: clipDescription(project.summary),
-    alternates: createAlternates(siteLocale, { tr: path, en: path }),
-    openGraph: {
-      title: project.title,
-      description: project.summary,
-      url,
-      siteName: "Poyraz Avsever",
-      type: "website",
-      locale: siteLocale === "en" ? "en_US" : "tr_TR",
-      alternateLocale: siteLocale === "en" ? ["tr_TR"] : ["en_US"],
-      images: [
-        {
-          url: socialImageUrl,
-          width: 1080,
-          height: 1080,
-          alt: project.screenshotAlt,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: project.title,
-      description: project.summary,
-      creator: "@poyrazavsever",
-      images: [{ url: socialImageUrl, alt: project.screenshotAlt }],
-    },
-  };
+  const title = `${project.title}: ${suffix}`;
+  // A one-line summary is too short for a search result, so the story starts there.
+  const description =
+    project.summary.length < 110 ? `${project.summary} ${project.overview[0]}` : project.summary;
+
+  return createPageMetadata({
+    locale: siteLocale,
+    title:
+      title.length > 62
+        ? `${project.title}: ${project.technologies.slice(0, 3).join(", ")}`
+        : title,
+    description: clipDescription(description),
+    path: `/projects/${project.slug}`,
+    image: getProjectOgImage(project.slug),
+  });
 }
 
 export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyPageProps) {
@@ -78,17 +66,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
 
   return (
     <>
-      <ProjectCaseStudyJsonLd
-        name={project.title}
-        description={project.summary}
-        url={url}
-        liveUrl={project.liveUrl}
-        image={project.image}
-        locale={siteLocale}
-        applicationCategory={project.applicationCategory}
-        technologies={project.technologies}
-        features={project.results.map((result) => result.description)}
-      />
+      <ProjectCaseStudyJsonLd project={project} url={url} />
       <BreadcrumbJsonLd locale={siteLocale} url={url} title={project.title} />
       <ProjectCaseStudyContent project={project} />
     </>
