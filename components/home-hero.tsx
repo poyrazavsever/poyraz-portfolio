@@ -1,10 +1,26 @@
+import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import { RevealAction, RevealPanel, RevealText } from "@/components/text-reveal";
 import { ArrowRight, SmartLink } from "@/components/ui/primitives";
 
+/**
+ * Each link opens the assistant with the question already asked. The Gemini app
+ * has no prompt parameter, so that one goes to Google's AI Mode, which runs on Gemini.
+ */
+const ASSISTANTS = [
+  { id: "askChatgpt", icon: "simple-icons:openai", base: "https://chatgpt.com/?q=" },
+  {
+    id: "askGemini",
+    icon: "material-icon-theme:gemini-ai",
+    base: "https://www.google.com/search?udm=50&q=",
+  },
+  { id: "askClaude", icon: "logos:claude-icon", base: "https://claude.ai/new?q=" },
+] as const;
+
 export function HomeHero() {
   const t = useTranslations("Landing");
   const text = t.raw("intro") as string;
+  const prompt = encodeURIComponent(t("askPrompt"));
 
   return (
     <section className="pt-3 sm:pt-7">
@@ -17,11 +33,19 @@ export function HomeHero() {
           <RevealText text={text} />
         </p>
         <RevealAction className="mt-6 flex flex-wrap gap-2.5">
-          <SmartLink href="/about" className="btn btn-glow btn-nudge">
-            {t("aboutCta")}
-            <ArrowRight />
-          </SmartLink>
-          <SmartLink href="/projects" className="btn btn-line btn-nudge">
+          {ASSISTANTS.map((assistant) => (
+            <a
+              key={assistant.id}
+              href={assistant.base + prompt}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-line"
+            >
+              <Icon icon={assistant.icon} width={17} height={17} aria-hidden="true" />
+              {t(assistant.id)}
+            </a>
+          ))}
+          <SmartLink href="/projects" className="btn btn-quiet btn-nudge">
             {t("projectsCta")}
             <ArrowRight />
           </SmartLink>
